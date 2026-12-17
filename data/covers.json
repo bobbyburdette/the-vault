@@ -981,7 +981,8 @@
   "museSource": "marketplace listing image (eBay)",
   "museSourceUrl": "https://i.ebayimg.com/thumbs/images/g/oXoAAOSwoTVlWluR/s-l500.jpg",
   "museApproved": null,
-  "review": "pending"
+  "review": "approved",
+  "approvedNote": "Marketplace listing photo, approved by Bobby Dec 17, 2026"
  },
  "dead-in-cornell-volume-2": {
   "file": "/covers/dead-in-cornell-volume-2.webp",
@@ -989,7 +990,8 @@
   "museSource": "marketplace listing image (CloudFront CDN)",
   "museSourceUrl": "https://d1e9ycqe323hkh.cloudfront.net/items/301798926762.jpg",
   "museApproved": null,
-  "review": "pending"
+  "review": "approved",
+  "approvedNote": "Marketplace listing photo, approved by Bobby Dec 17, 2026"
  },
  "dead-set": {
   "file": "/covers/dead-set.webp",
@@ -1513,7 +1515,8 @@
   "museSource": "marketplace listing image (Etsy)",
   "museSourceUrl": "https://i.etsystatic.com/20488031/r/il/e636fc/6771917897/il_1080xN.6771917897_hy0s.jpg",
   "museApproved": null,
-  "review": "pending"
+  "review": "approved",
+  "approvedNote": "Marketplace listing photo, approved by Bobby Dec 17, 2026"
  },
  "enjoying-the-ride": {
   "file": "/covers/enjoying-the-ride.webp",
@@ -2118,7 +2121,8 @@
   "museSource": "marketplace listing image (CloudFront CDN)",
   "museSourceUrl": "https://d1e9ycqe323hkh.cloudfront.net/items/385632646781.jpg",
   "museApproved": null,
-  "review": "pending"
+  "review": "approved",
+  "approvedNote": "Marketplace listing photo, approved by Bobby Dec 17, 2026"
  },
  "live-dead": {
   "file": "/covers/live-dead.webp",
@@ -2142,7 +2146,8 @@
   "museSource": "marketplace listing image (CloudFront CDN)",
   "museSourceUrl": "https://d4q8jbdc3dbnf.cloudfront.net/user/817012/c666ed4bc68323135ae614a4a8a3a51b.jpg",
   "museApproved": null,
-  "review": "pending"
+  "review": "approved",
+  "approvedNote": "Marketplace listing photo, approved by Bobby Dec 17, 2026"
  },
  "live-phish-02-28-03": {
   "file": "/covers/live-phish-02-28-03.webp",

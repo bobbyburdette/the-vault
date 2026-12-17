@@ -45,9 +45,37 @@ server.listen(0, async () => {
         const got = (await p.textContent(`[data-count="${key}"]`)).trim();
         check(`${name} ${key}`, got === want, got === want ? '' : `got "${got}", want "${want}"`);
       }
+      // Board: every title has one card, toggles and search filter it.
+      const visible = sel => p.$$eval(sel, els => els.filter(e => !e.hidden && e.offsetParent !== null).length);
+      check(`${name} 399 cards`, (await p.$$eval('.card', els => els.length)) === 399);
+      check(`${name} grids split 352/23/24`, (await visible('#grid-official .card')) === 352 && (await visible('#grid-unofficial .card')) === 23 && (await visible('#grid-circulating .card')) === 24);
+      const covers = await p.$$eval('.card img.cover', els => els.length);
+      check(`${name} covers on cards`, covers === 366, `${covers}`);
+      await p.click('[data-band="phish"]'); await p.waitForTimeout(200);
+      const phish = await visible('.card');
+      check(`${name} Phish filter`, phish === 97, `${phish}`);
+      await p.click('[data-band="all"]'); await p.click('[data-own="have"]'); await p.waitForTimeout(200);
+      const have = await visible('.card');
+      check(`${name} Have filter`, have === 59, `${have}`);
+      await p.click('[data-own="have"]'); await p.fill('#q', 'cornell'); await p.waitForTimeout(400);
+      const hits = await p.$$eval('.card:not([hidden]) .title', els => els.map(e => e.textContent));
+      check(`${name} search cornell`, hits.some(h => /Cornell/.test(h)), hits.join(' | '));
+      await p.fill('#q', 'zzzz nothing'); await p.waitForTimeout(400);
+      check(`${name} empty state`, await p.isVisible('#empty'));
+      await p.click('#clear'); await p.waitForTimeout(200);
+      check(`${name} clear restores all`, (await visible('.card')) === 399);
       check(`${name} no page errors`, !errors.length, errors.join(' | '));
       check(`${name} no missing files`, !missing.length, missing.join(' | '));
       await p.screenshot({ path: path.join(SHOTS, `header-${name}.png`) });
+      await p.evaluate(() => window.scrollTo(0, document.querySelector('#board').offsetTop + 300));
+      await p.waitForTimeout(700);
+      await p.screenshot({ path: path.join(SHOTS, `board-${name}.png`) });
+      await p.click('#fbtn'); await p.click('.opt[data-series="daves"]'); await p.click('[data-own="need"]'); await p.waitForTimeout(500);
+      await p.evaluate(() => window.scrollTo(0, document.querySelector('#board').offsetTop));
+      await p.waitForTimeout(500);
+      await p.screenshot({ path: path.join(SHOTS, `board-filtered-${name}.png`) });
+      await p.click('.opt[data-series="any"]'); await p.click('[data-own="need"]'); await p.click('#fbtn');
+      await p.evaluate(() => window.scrollTo(0, 0));
       await p.click('.appendix summary');
       await p.waitForTimeout(300);
       await p.screenshot({ path: path.join(SHOTS, `full-${name}.png`), fullPage: true });

@@ -122,14 +122,196 @@ function drawEq() {
 let eqWidth = 0;
 addEventListener('resize', () => { if (innerWidth !== eqWidth) { eqWidth = innerWidth; drawEq(); } });
 
+// Board: cards, search, band and owned toggles, Filters panel, sort. State lives in the URL query.
+const FMT = { cd: 'CD', vinyl: 'LP', dvd: 'DVD' };
+const SERIES = [
+  ['any', 'Any', () => true],
+  ['studio', 'Studio', t => t.grp === 'studio'],
+  ['live', 'Live albums', t => t.grp === 'live'],
+  ['dicks', "Dick's Picks", t => t.series === "Dick's Picks"],
+  ['daves', "Dave's Picks", t => t.series === "Dave's Picks"],
+  ['roadtrips', 'Road Trips', t => t.series === 'Road Trips'],
+  ['vault', 'View from the Vault', t => t.series === 'View from the Vault'],
+  ['livephish', 'Live Phish', t => t.series === 'Live Phish CD series'],
+  ['lponlp', 'LP on LP', t => t.series === 'LP on LP'],
+  ['comp', 'Compilations and boxes', t => t.grp === 'compilation'],
+  ['films', 'Films and docs', t => t.grp === 'official' || t.grp === 'documentary'],
+];
+const FORMATS = [['all', 'All'], ['cd', 'CD'], ['vinyl', 'Vinyl'], ['dvd', 'DVD']];
+const SORTS = [['played', 'Date played'], ['year', 'Release year'], ['priority', 'Priority'], ['acquired', 'Recently acquired'], ['title', 'Title']];
+const PRIORITY = { must: 0, nice: 1, completist: 2 };
+const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+const DEFAULTS = { q: '', band: 'all', own: '', fmt: 'all', series: 'any', sort: 'played' };
+const state = { ...DEFAULTS };
+let cards = [];
+
+const esc = s => String(s ?? '').replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+const norm = s => String(s ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ');
+const pad = n => String(n).padStart(2, '0');
+
+// Best guess at when the music was played: concertSort, else the first date in the concert label, else the release year.
+function playedKey(t) {
+  if (t.concertSort) return t.concertSort;
+  const m = /([A-Z][a-z]{2})[a-z]*\.? (\d{1,2})(?:[^,]*)?, (\d{4})/.exec(t.concertLabel || '');
+  if (m && MONTHS[m[1].toLowerCase()]) return `${m[3]}-${pad(MONTHS[m[1].toLowerCase()])}-${pad(m[2])}`;
+  return t.releaseYear ? `${t.releaseYear}-99` : '9999';
+}
+
+function subLine(t) {
+  if (t.concertLabel) return t.concertLabel.split('. ')[0];
+  if (t.venue) return t.venue;
+  return t.type ? t.type[0].toUpperCase() + t.type.slice(1) : '';
+}
+
+function cardHtml(t, cover) {
+  const unoff = UNOFFICIAL_STRIP.has(t.grp);
+  const bandName = t.band === 'dead' ? 'Grateful Dead' : 'Phish';
+  const label = unoff ? (t.grp === 'bootleg' ? 'Bootleg' : 'Unofficial') : t.grp === 'circulating' ? 'Circulating' : (t.band === 'dead' ? 'Dead' : 'Phish');
+  const chips = formats(t).map(f => {
+    const s = statusOf(t, f);
+    return `<span class="chip ${s}" title="${FMT[f]}: ${s}">${s === 'have' ? '&#10003; ' : ''}${FMT[f]}</span>`;
+  }).join('');
+  const art = cover
+    ? `<img class="cover" src="${cover}?v=1" alt="" loading="lazy" decoding="async" width="500" height="500">`
+    : `<div class="tile"><span class="ts"><b>${bandName}</b><br>${esc(t.series && !/^Unofficial/.test(t.series) ? t.series : t.type)}</span><span class="tt">${esc(t.title)}</span></div>`;
+  return `<article class="card ${t.band}${unoff ? ' unofficial' : ''}">${art}<div class="body">
+    <div class="meta"><span class="b">${label}</span><span>${t.releaseYear || ''}</span></div>
+    <h3 class="title">${esc(t.title)}</h3><div class="sub">${esc(subLine(t))}</div><div class="chips">${chips}</div></div></article>`;
+}
+
+function buildBoard(titles, covers) {
+  const homes = { official: $('#grid-official'), unofficial: $('#grid-unofficial'), circulating: $('#grid-circulating') };
+  const frag = { official: [], unofficial: [], circulating: [] };
+  cards = titles.map(t => {
+    const home = t.grp === 'circulating' ? 'circulating' : UNOFFICIAL_STRIP.has(t.grp) ? 'unofficial' : 'official';
+    const c = covers[t.slugKey];
+    frag[home].push(cardHtml(t, c && c.review === 'approved' && c.file));
+    return {
+      t, home,
+      text: norm([t.title, t.venue, t.concertLabel, t.series, t.catalogNo, t.releaseLabel, t.label, t.highlights, t.releaseYear].join(' ')),
+      played: playedKey(t),
+      priority: PRIORITY[t.priorityUser || t.prioritySuggested] ?? 3,
+    };
+  });
+  for (const k in homes) homes[k].innerHTML = frag[k].join('');
+  for (const k in homes) [...homes[k].children].forEach((el, i) => { cards.filter(c => c.home === k)[i].el = el; });
+}
+
+function matches(c) {
+  const t = c.t, s = state;
+  if (s.band !== 'all' && t.band !== s.band) return false;
+  const fmts = formats(t);
+  const pool = s.fmt === 'all' ? fmts : fmts.includes(s.fmt) ? [s.fmt] : null;
+  if (!pool) return false;
+  if (s.own === 'have' && !pool.some(f => statusOf(t, f) === 'have')) return false;
+  if (s.own === 'need' && !pool.some(f => ['need', 'ordered'].includes(statusOf(t, f)))) return false;
+  if (s.series !== 'any' && !SERIES.find(x => x[0] === s.series)[2](t)) return false;
+  if (s.q) for (const w of norm(s.q).split(' ').filter(Boolean)) if (!c.text.includes(w)) return false;
+  return true;
+}
+
+const SORTERS = {
+  played: (a, b) => a.played.localeCompare(b.played),
+  year: (a, b) => (a.t.releaseYear || 9999) - (b.t.releaseYear || 9999) || a.played.localeCompare(b.played),
+  priority: (a, b) => a.priority - b.priority || a.played.localeCompare(b.played),
+  acquired: (a, b) => (b.t.dateAcquired || '').localeCompare(a.t.dateAcquired || '') || a.played.localeCompare(b.played),
+  title: (a, b) => a.t.title.localeCompare(b.t.title),
+};
+
+function renderOpts() {
+  const bandOk = t => state.band === 'all' || t.band === state.band;
+  const opt = (group, key, label) => `<button type="button" class="opt${state[group] === key ? ' on' : ''}" data-${group}="${key}">${esc(label)}</button>`;
+  $('[data-group="fmt"]').innerHTML = FORMATS.map(([k, l]) => opt('fmt', k, l)).join('');
+  $('[data-group="series"]').innerHTML = SERIES.filter(([k, , fn]) => k === 'any' || k === state.series || cards.some(c => bandOk(c.t) && fn(c.t))).map(([k, l]) => opt('series', k, l)).join('');
+  $('[data-group="sort"]').innerHTML = SORTS.map(([k, l]) => opt('sort', k, l)).join('');
+}
+
+function apply({ push = true } = {}) {
+  const shown = { official: 0, unofficial: 0, circulating: 0 };
+  const order = [...cards].sort(SORTERS[state.sort]);
+  for (const c of order) {
+    const ok = matches(c);
+    c.el.hidden = !ok;
+    if (ok) shown[c.home]++;
+    c.el.parentNode.appendChild(c.el);
+  }
+  const totals = { official: 0, unofficial: 0, circulating: 0 };
+  cards.forEach(c => totals[c.home]++);
+  const filtered = Object.keys(DEFAULTS).some(k => k !== 'sort' && state[k] !== DEFAULTS[k]);
+  $('#result').textContent = filtered
+    ? `Showing ${shown.official} of ${totals.official} official · ${shown.unofficial} unofficial · ${shown.circulating} circulating`
+    : `${totals.official} official titles · ${totals.unofficial} unofficial · ${totals.circulating} circulating`;
+  $('#empty').hidden = shown.official + shown.unofficial + shown.circulating > 0;
+  for (const k of ['unofficial', 'circulating']) {
+    $(`#${k}`).hidden = !shown[k];
+    $(`#grid-${k}`).hidden = !shown[k];
+  }
+  $('#grid-official').hidden = !shown.official;
+  $$('[data-band]').forEach(b => b.classList.toggle('on', b.dataset.band === state.band));
+  $$('[data-own]').forEach(b => b.classList.toggle('on', b.dataset.own === state.own));
+  const extra = ['fmt', 'series'].filter(k => state[k] !== DEFAULTS[k]).length + (state.sort !== DEFAULTS.sort ? 1 : 0);
+  $('#fcount').textContent = extra || '';
+  renderOpts();
+  if (push) {
+    const qs = new URLSearchParams(Object.entries(state).filter(([k, v]) => v !== DEFAULTS[k])).toString();
+    history.replaceState(null, '', qs ? `?${qs}${location.hash}` : location.pathname + location.hash);
+  }
+}
+
+function wireBoard() {
+  const params = new URLSearchParams(location.search);
+  for (const k in DEFAULTS) if (params.has(k)) state[k] = params.get(k);
+  if (!SORTERS[state.sort]) state.sort = DEFAULTS.sort;
+  if (!SERIES.some(s => s[0] === state.series)) state.series = 'any';
+  const q = $('#q');
+  q.value = state.q;
+  let timer;
+  q.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => { state.q = q.value.trim(); apply(); }, 120); });
+  document.addEventListener('keydown', e => {
+    if (e.key === '/' && document.activeElement !== q && !/input|textarea/i.test(document.activeElement.tagName)) { e.preventDefault(); q.focus(); }
+  });
+  $('.cbar').addEventListener('click', e => {
+    const b = e.target.closest('[data-band],[data-own]');
+    if (!b) return;
+    if (b.dataset.band) state.band = b.dataset.band;
+    else state.own = state.own === b.dataset.own ? '' : b.dataset.own;
+    apply();
+  });
+  $('.quiet').addEventListener('click', e => { if (e.target.closest('[aria-disabled="true"]')) e.preventDefault(); });
+  const panel = $('#fpanel'), fbtn = $('#fbtn');
+  fbtn.addEventListener('click', () => { panel.hidden = !panel.hidden; fbtn.setAttribute('aria-expanded', String(!panel.hidden)); });
+  panel.addEventListener('click', e => {
+    const b = e.target.closest('.opt');
+    if (!b) return;
+    const [k, v] = Object.entries(b.dataset)[0];
+    state[k] = v;
+    apply();
+  });
+  const reset = () => { Object.assign(state, DEFAULTS, { sort: state.sort }); q.value = ''; apply(); };
+  $('#clear').addEventListener('click', reset);
+  $('.unofficial-strip').addEventListener('click', e => {
+    e.preventDefault();
+    Object.assign(state, DEFAULTS, { sort: state.sort });
+    q.value = '';
+    apply();
+    $('#unofficial').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+}
+
 async function init() {
   eqWidth = innerWidth;
   drawEq();
-  const catalog = await (await fetch('/data/catalog.json?v=1')).json();
+  const [catalog, covers] = await Promise.all([
+    fetch('/data/catalog.json?v=1').then(r => r.json()),
+    fetch('/data/covers.json?v=1').then(r => r.json()),
+  ]);
   const titles = merged(catalog, loadStore());
   const c = counts(titles);
   renderHeader(c);
   renderAppendix(catalog, c);
+  buildBoard(titles, covers);
+  wireBoard();
+  apply({ push: false });
 }
 
 init();

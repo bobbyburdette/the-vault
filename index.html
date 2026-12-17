@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,600,100,1;0,9..144,700,100,1;1,9..144,700,100,1&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/style.css?v=2">
+<link rel="stylesheet" href="/style.css?v=3">
 </head>
 <body>
 <div class="topline" aria-hidden="true"><span class="tl-dead"><i></i><i></i><i></i></span><span class="tl-phish"></span></div>
@@ -66,8 +66,29 @@
   </div>
 
   <section class="board" id="board">
-    <p class="pending">Board layout goes here once you pick it.</p>
-    <span id="unofficial"></span>
+    <div class="bar-wrap">
+      <div class="cbar">
+        <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg><input id="q" type="search" placeholder="Title, date, venue, volume" autocomplete="off" aria-label="Search the Vault"></label>
+        <button type="button" class="fbtn" id="fbtn" aria-expanded="false" aria-controls="fpanel">Filters <span class="fcount" id="fcount"></span><span aria-hidden="true" class="caret">&#9662;</span></button>
+        <div class="scroller">
+          <div class="seg" role="group" aria-label="Band"><button type="button" data-band="all" class="on">All</button><button type="button" data-band="dead">Dead</button><button type="button" data-band="phish">Phish</button></div>
+          <div class="seg" role="group" aria-label="Owned"><button type="button" data-own="have">Have</button><button type="button" data-own="need">Need</button></div>
+          <nav class="quiet" aria-label="Lists"><a href="#" aria-disabled="true" title="Next piece">Have list</a><a href="#" aria-disabled="true" title="Next piece">Need list</a><a href="#" aria-disabled="true" title="Next piece">+ Add a find</a></nav>
+        </div>
+      </div>
+      <div class="fpanel" id="fpanel" hidden>
+        <div><h4>Format</h4><div class="opts" data-group="fmt"></div></div>
+        <div><h4>Series</h4><div class="opts" data-group="series"></div></div>
+        <div><h4>Sort</h4><div class="opts" data-group="sort"></div></div>
+      </div>
+      <p class="result" id="result" aria-live="polite"></p>
+    </div>
+    <div class="grid" id="grid-official"></div>
+    <p class="empty" id="empty" hidden>Nothing matches. <button type="button" id="clear">Clear search and filters</button></p>
+    <div class="sect" id="unofficial"><h2>Unofficial and bootlegs</h2><span>Never counted in official math</span></div>
+    <div class="grid" id="grid-unofficial"></div>
+    <div class="sect" id="circulating"><h2>Circulating DVDs</h2><span>Shortlist, not counted</span></div>
+    <div class="grid" id="grid-circulating"></div>
   </section>
 
   <details class="appendix" id="appendix">
@@ -113,6 +134,6 @@
   </details>
 </main>
 
-<script src="/app.js?v=2"></script>
+<script src="/app.js?v=3"></script>
 </body>
 </html>
