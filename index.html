@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,600,100,1;0,9..144,700,100,1;1,9..144,700,100,1&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/style.css?v=5">
+<link rel="stylesheet" href="/style.css?v=6">
 </head>
 <body>
 <div class="topline" aria-hidden="true"><span class="tl-dead"><i></i><i></i><i></i></span><span class="tl-phish"></span></div>
@@ -73,7 +73,7 @@
         <div class="scroller">
           <div class="seg" role="group" aria-label="Band"><button type="button" data-band="all" class="on">All</button><button type="button" data-band="dead">Dead</button><button type="button" data-band="phish">Phish</button></div>
           <div class="seg" role="group" aria-label="Owned"><button type="button" data-own="have">Have</button><button type="button" data-own="need">Need</button></div>
-          <nav class="quiet" aria-label="Lists"><a href="?view=have" data-view="have">Have list</a><a href="?view=need" data-view="need">Need list</a><a href="#" aria-disabled="true" title="Next piece">+ Add a find</a></nav>
+          <nav class="quiet" aria-label="Lists"><a href="?view=have" data-view="have">Have list</a><a href="?view=need" data-view="need">Need list</a><a href="#add" data-add>+ Add a find</a></nav>
         </div>
       </div>
       <div class="fpanel" id="fpanel" hidden>
@@ -86,6 +86,8 @@
     <section class="vlist" id="vlist" hidden></section>
     <div class="grid" id="grid-official"></div>
     <p class="empty" id="empty" hidden>Nothing matches. <button type="button" id="clear">Clear search and filters</button></p>
+    <div class="sect" id="finds"><h2>Your finds</h2><span>Yours, not counted in official math</span></div>
+    <div class="grid" id="grid-finds"></div>
     <div class="sect" id="unofficial"><h2>Unofficial and bootlegs</h2><span>Never counted in official math</span></div>
     <div class="grid" id="grid-unofficial"></div>
     <div class="sect" id="circulating"><h2>Circulating DVDs</h2><span>Shortlist, not counted</span></div>
@@ -143,8 +145,9 @@
 
 <div id="editor-wrap" class="ed-wrap" hidden><div id="editor" class="editor" role="dialog" aria-modal="true" aria-labelledby="ed-title"></div></div>
 <div id="import-wrap" class="imp-wrap" hidden><div id="import-body" class="imp" role="dialog" aria-modal="true"></div></div>
+<div id="add-wrap" class="imp-wrap" hidden><div id="add-body" class="imp add" role="dialog" aria-modal="true" aria-labelledby="add-title"></div></div>
 <div id="toast" class="toast" role="status" hidden></div>
 <datalist id="conditions"><option value="Sealed"><option value="M"><option value="NM"><option value="VG+"><option value="VG"><option value="G+"><option value="G"></datalist>
-<script src="/app.js?v=5"></script>
+<script src="/app.js?v=6"></script>
 </body>
 </html>

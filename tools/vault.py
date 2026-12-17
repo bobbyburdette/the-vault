@@ -6,7 +6,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CATALOG = ROOT / 'data' / 'catalog.json'
 
 # Groups that never touch official completion math.
-NON_OFFICIAL = {'unofficial', 'bootleg', 'circulating'}
+NON_OFFICIAL = {'unofficial', 'bootleg', 'circulating', 'find'}
 # Groups shown in the tan Unofficial strip.
 UNOFFICIAL_STRIP = {'unofficial', 'bootleg'}
 # Personal fields kept out of the public catalog. They live in the owner's browser storage.
@@ -24,6 +24,8 @@ def status(t, fmt):
 def counts(titles):
     out = {'slots': 0, 'have': 0, 'band': {}, 'format': {}, 'unofficial_have': 0, 'unofficial_hunting': 0}
     for t in titles:
+        if t.get('isCustom'):  # your finds never count
+            continue
         if t['grp'] in UNOFFICIAL_STRIP:
             sts = [status(t, f) for f in formats(t)]
             if 'have' in sts:

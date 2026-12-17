@@ -314,3 +314,21 @@ body.locked{overflow:hidden}
   .lgroup h3{font-size:18px}
 }
 @media (min-width:651px){.scroller{display:contents}}
+
+/* Your finds: band colors stay, the label says it is yours. */
+.card.find .meta .b{color:var(--text)}
+#finds span{color:var(--muted)}
+.ed-find{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:10px;margin-bottom:12px}
+.ed-find .ed-wide:last-child{grid-column:1/-1}
+.ed-row{display:flex;flex-wrap:wrap;gap:10px}
+.ed-delete{margin-left:auto}
+.ed-delete.armed{border-color:#ff5a63;color:#ff5a63}
+.imp.add{width:min(520px,100%)}
+.add-form{display:grid;gap:14px}
+.add-row{display:flex;flex-wrap:wrap;gap:12px}
+.add-row>.ed-field{flex:0 0 auto}
+.add-row>.add-grow{flex:1 1 200px}
+.add-row input[name="year"]{width:90px}
+.add-err{color:#ffd166 !important;margin:0 !important}
+.add-err[hidden]{display:none}
+.ed-seg button[aria-pressed="false"]{color:var(--muted)}
