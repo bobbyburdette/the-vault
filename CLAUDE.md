@@ -14,6 +14,8 @@ Grateful Dead and Phish collection tracker. Sibling of First Last Best: same fon
 - Official math counts a format slot only if the title came out in that format and it is not Skip. It leaves out `grp` unofficial, bootleg and circulating. Approved Dec 17, 2026: 52 of 462 (Dead 43 of 346, Phish 9 of 116). The Muse export said 472 because it counted the 10 unofficial DVDs as official; that was the bug, not the rule.
 - Unofficial strip: `grp` unofficial and bootleg. Owned if any format is have, hunting if any is need or ordered. Currently 9 owned, 14 hunting.
 - Circulating DVDs are a shortlist, never in completion math.
+- Your tracking (status per format, editions, condition, price, date, priority, notes) saves in browser storage under `vault-v1`, as changes on top of the catalog keyed by slugKey. Export writes the full catalog in the Muse export shape; import previews the count changes before it replaces anything. Browser storage is per device and can be cleared, so export after real changes.
+- Covers: `data/covers.json` says where each came from and whether it is approved; only approved covers show. `tools/fetch_covers.py` finds covers for new titles, `tools/review_covers.py` builds a contact sheet to approve them.
 - Left out by design: singles, promos, digital-only releases, cassettes.
 
 ## Working with the owner

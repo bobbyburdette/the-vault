@@ -14,9 +14,24 @@ const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const formats = t => t.mediums.split(',').filter(Boolean);
 const statusOf = (t, f) => t[STATUS_FIELD[f]];
 
+// Fields you own. Everything else in a title is catalog fact and comes from the repo.
+const TRACKING = ['cdStatus', 'vinylStatus', 'status', 'cdEdition', 'vinylEdition', 'editionOwned',
+  'condition', 'pricePaid', 'dateAcquired', 'priorityUser', 'userNotes'];
+const STATUSES = ['have', 'need', 'ordered', 'skip'];
+let CATALOG, STORE, COVERS, BASE;
+
 function loadStore() {
-  try { return JSON.parse(localStorage.getItem(STORE_KEY)) || { tracking: {}, custom: [] }; }
-  catch { return { tracking: {}, custom: [] }; }
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE_KEY));
+    if (s && typeof s.tracking === 'object') return { custom: [], ...s };
+  } catch {}
+  return { tracking: {}, custom: [], lastExport: null, updated: null };
+}
+
+function saveStore() {
+  STORE.updated = new Date().toISOString();
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(STORE)); return true; }
+  catch { toast('Could not save in this browser. Export now so nothing is lost.'); return false; }
 }
 
 // Catalog titles with your edits applied, plus your custom finds.
@@ -174,27 +189,34 @@ function cardHtml(t, cover) {
   const art = cover
     ? `<img class="cover" src="${cover}?v=1" alt="" loading="lazy" decoding="async" width="500" height="500">`
     : `<div class="tile"><span class="ts"><b>${bandName}</b><br>${esc(t.series && !/^Unofficial/.test(t.series) ? t.series : t.type)}</span><span class="tt">${esc(t.title)}</span></div>`;
-  return `<article class="card ${t.band}${unoff ? ' unofficial' : ''}">${art}<div class="body">
+  return `<article class="card ${t.band}${unoff ? ' unofficial' : ''}" data-slug="${esc(t.slugKey)}" tabindex="0" role="button" aria-label="${esc(t.title)}, open to edit">${art}<div class="body">
     <div class="meta"><span class="b">${label}</span><span>${t.releaseYear || ''}</span></div>
     <h3 class="title">${esc(t.title)}</h3><div class="sub">${esc(subLine(t))}</div><div class="chips">${chips}</div></div></article>`;
 }
 
-function buildBoard(titles, covers) {
+const coverOf = slug => { const c = COVERS[slug]; return c && c.review === 'approved' && c.file; };
+const homeOf = t => t.grp === 'circulating' ? 'circulating' : UNOFFICIAL_STRIP.has(t.grp) ? 'unofficial' : 'official';
+
+function cardModel(t) {
+  return {
+    t, home: homeOf(t),
+    text: norm([t.title, t.venue, t.concertLabel, t.series, t.catalogNo, t.releaseLabel, t.label, t.highlights, t.releaseYear, t.userNotes, t.cdEdition, t.vinylEdition, t.editionOwned].join(' ')),
+    played: playedKey(t),
+    priority: PRIORITY[t.priorityUser || t.prioritySuggested] ?? 3,
+  };
+}
+
+function buildBoard(titles) {
   const homes = { official: $('#grid-official'), unofficial: $('#grid-unofficial'), circulating: $('#grid-circulating') };
   const frag = { official: [], unofficial: [], circulating: [] };
   cards = titles.map(t => {
-    const home = t.grp === 'circulating' ? 'circulating' : UNOFFICIAL_STRIP.has(t.grp) ? 'unofficial' : 'official';
-    const c = covers[t.slugKey];
-    frag[home].push(cardHtml(t, c && c.review === 'approved' && c.file));
-    return {
-      t, home,
-      text: norm([t.title, t.venue, t.concertLabel, t.series, t.catalogNo, t.releaseLabel, t.label, t.highlights, t.releaseYear].join(' ')),
-      played: playedKey(t),
-      priority: PRIORITY[t.priorityUser || t.prioritySuggested] ?? 3,
-    };
+    const c = cardModel(t);
+    frag[c.home].push(cardHtml(t, coverOf(t.slugKey)));
+    return c;
   });
   for (const k in homes) homes[k].innerHTML = frag[k].join('');
-  for (const k in homes) [...homes[k].children].forEach((el, i) => { cards.filter(c => c.home === k)[i].el = el; });
+  const bySlug = new Map($$('.card[data-slug]').map(el => [el.dataset.slug, el]));
+  cards.forEach(c => { c.el = bySlug.get(c.t.slugKey); });
 }
 
 function matches(c) {
@@ -298,19 +320,306 @@ function wireBoard() {
   });
 }
 
+
+// Editor: tap a card to change its tracking. Every change saves to browser storage right away.
+const PRIORITIES = [['must', 'Must'], ['nice', 'Nice'], ['completist', 'Completist']];
+const EDITION_FIELD = { cd: 'cdEdition', vinyl: 'vinylEdition', dvd: 'editionOwned' };
+const STATUS_LABEL = { have: 'Have', need: 'Need', ordered: 'Ordered', skip: 'Skip' };
+let editing = null, lastFocus = null;
+
+const cardFor = slug => cards.find(c => c.t.slugKey === slug);
+
+function toast(msg) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => { el.hidden = true; }, 3200);
+}
+
+// Write one tracking field. A value equal to the catalog's is dropped from storage, so storage only holds your changes.
+function setField(slug, field, value) {
+  const c = cardFor(slug);
+  if (!c) return;
+  if (c.t.isCustom) {
+    const i = STORE.custom.findIndex(x => x.slugKey === slug);
+    STORE.custom[i] = { ...STORE.custom[i], [field]: value };
+  } else {
+    const t = STORE.tracking[slug] = { ...(STORE.tracking[slug] || {}) };
+    if ((BASE[slug][field] ?? '') === value) delete t[field]; else t[field] = value;
+    if (!Object.keys(t).length) delete STORE.tracking[slug];
+  }
+  saveStore();
+  refreshTitle(slug);
+}
+
+function currentTitles() {
+  return merged(CATALOG, STORE);
+}
+
+function refreshTitle(slug) {
+  const t = currentTitles().find(x => x.slugKey === slug);
+  const i = cards.findIndex(c => c.t.slugKey === slug);
+  const old = cards[i].el;
+  const tmp = document.createElement('div');
+  tmp.innerHTML = cardHtml(t, coverOf(slug));
+  const el = tmp.firstElementChild;
+  el.hidden = old.hidden;
+  old.replaceWith(el);
+  cards[i] = { ...cardModel(t), el };
+  const c = counts(currentTitles());
+  renderHeader(c);
+  renderAppendix(CATALOG, c);
+  renderDataBar();
+  apply({ push: false });
+  if (editing === slug) renderEditor(slug);
+}
+
+function seg(name, options, value, extra = '') {
+  return `<div class="seg ed-seg" role="radiogroup" aria-label="${esc(name)}">${options.map(([k, l]) =>
+    `<button type="button" role="radio" aria-checked="${value === k}" class="${value === k ? 'on ' : ''}${k}" data-value="${k}" ${extra}>${esc(l)}</button>`).join('')}</div>`;
+}
+
+function renderEditor(slug) {
+  const t = cardFor(slug).t, base = BASE[slug] || {};
+  const cover = coverOf(slug);
+  const changed = !t.isCustom && STORE.tracking[slug] ? Object.keys(STORE.tracking[slug]).length : 0;
+  const facts = [
+    ['Released', [t.releaseLabel || t.releaseYear, t.label].filter(Boolean).join(' · ')],
+    ['Recorded', [t.concertLabel, t.venue].filter(Boolean).join(' · ')],
+    ['Discs', [t.discs, t.runtime].filter(Boolean).join(' · ')],
+    ['Catalog no.', t.catalogNo],
+    ['Highlights', t.highlights],
+    ['Why', t.why],
+    ['Notes', t.notes],
+    ['Bonus', t.bonus],
+    ['Heads up', t.warning],
+  ].filter(([, v]) => v);
+  const unoff = UNOFFICIAL_STRIP.has(t.grp), circ = t.grp === 'circulating';
+  $('#editor').innerHTML = `
+    <header class="ed-head ${t.band}${unoff ? ' unofficial' : ''}">
+      ${cover ? `<img src="${cover}?v=1" alt="" width="120" height="120">` : `<div class="ed-tile"></div>`}
+      <div>
+        <p class="ed-eyebrow"><span class="b">${t.band === 'dead' ? 'Grateful Dead' : 'Phish'}</span>${unoff ? ' · Unofficial, not in official math' : circ ? ' · Circulating, not counted' : ''}${t.isCustom ? ' · Your find' : ''}</p>
+        <h2 id="ed-title">${esc(t.title)}</h2>
+        <p class="ed-sub">${esc(subLine(t))}</p>
+      </div>
+      <button type="button" class="ed-close" data-close aria-label="Close">&times;</button>
+    </header>
+    <div class="ed-body">
+      <section class="ed-group">
+        <h3>Status</h3>
+        ${formats(t).map(f => `
+          <div class="ed-format">
+            <span class="ed-flabel">${FMT[f]}</span>
+            ${seg(`${FMT[f]} status`, STATUSES.map(k => [k, STATUS_LABEL[k]]), statusOf(t, f), `data-field="${STATUS_FIELD[f]}"`)}
+            <label class="ed-field ed-edition"><span>Edition owned</span><input data-field="${EDITION_FIELD[f]}" value="${esc(t[EDITION_FIELD[f]])}" placeholder="${f === 'vinyl' ? 'e.g. 2023 RSD 180g' : f === 'cd' ? 'e.g. 2001 HDCD reissue' : 'e.g. 2003 US 2-DVD'}"></label>
+          </div>`).join('')}
+      </section>
+      <section class="ed-group ed-grid">
+        <label class="ed-field"><span>Condition</span><input data-field="condition" list="conditions" value="${esc(t.condition)}" placeholder="e.g. VG+/VG"></label>
+        <label class="ed-field"><span>Price paid</span><input data-field="pricePaid" inputmode="decimal" value="${esc(t.pricePaid)}" placeholder="$"></label>
+        <label class="ed-field"><span>Date acquired</span><input data-field="dateAcquired" type="date" value="${esc(t.dateAcquired)}"></label>
+      </section>
+      <section class="ed-group">
+        <h3>Priority</h3>
+        ${seg('Priority', PRIORITIES, t.priorityUser || '', 'data-field="priorityUser"')}
+        ${t.prioritySuggested && !t.priorityUser ? `<p class="ed-hint">Suggested: ${esc(t.prioritySuggested)}</p>` : ''}
+      </section>
+      <section class="ed-group">
+        <label class="ed-field"><span>Your notes</span><textarea data-field="userNotes" rows="3">${esc(t.userNotes)}</textarea></label>
+      </section>
+      ${facts.length ? `<section class="ed-group ed-facts"><h3>About this release</h3><dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+        ${(t.sources || []).length ? `<p class="ed-sources">${t.sources.map(u => { try { return `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(new URL(u).hostname.replace(/^www\./, ''))}</a>`; } catch { return ''; } }).join('')}</p>` : ''}</section>` : ''}
+      <footer class="ed-foot">
+        <span>${changed ? `${changed} change${changed > 1 ? 's' : ''} from the catalog · saved in this browser` : 'Saved in this browser'}</span>
+        ${changed ? '<button type="button" class="ed-reset" data-reset>Reset to catalog</button>' : ''}
+      </footer>
+    </div>`;
+}
+
+function openEditor(slug) {
+  if (!cardFor(slug)) return;
+  editing = slug;
+  lastFocus = document.activeElement;
+  renderEditor(slug);
+  const dlg = $('#editor-wrap');
+  dlg.hidden = false;
+  document.body.classList.add('locked');
+  requestAnimationFrame(() => dlg.classList.add('open'));
+  $('#editor .ed-close').focus();
+  const u = new URL(location.href); u.searchParams.set('t', slug); history.replaceState(null, '', u);
+}
+
+function closeEditor() {
+  if (!editing) return;
+  editing = null;
+  const dlg = $('#editor-wrap');
+  dlg.classList.remove('open');
+  document.body.classList.remove('locked');
+  setTimeout(() => { if (!editing) dlg.hidden = true; }, 200);
+  const u = new URL(location.href); u.searchParams.delete('t'); history.replaceState(null, '', u);
+  if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
+}
+
+function wireEditor() {
+  const open = e => { const el = e.target.closest('.card[data-slug]'); if (el) openEditor(el.dataset.slug); };
+  $('#board').addEventListener('click', open);
+  $('#board').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.card[data-slug]')) { e.preventDefault(); open(e); } });
+  const wrap = $('#editor-wrap');
+  wrap.addEventListener('click', e => {
+    if (e.target === wrap || e.target.closest('[data-close]')) return closeEditor();
+    if (e.target.closest('[data-reset]')) {
+      delete STORE.tracking[editing];
+      saveStore();
+      refreshTitle(editing);
+      return toast('Back to the catalog version.');
+    }
+    const b = e.target.closest('.ed-seg button');
+    if (b) {
+      const field = b.closest('.ed-seg').querySelector('[data-field]').dataset.field;
+      const t = cardFor(editing).t;
+      // Tapping the chosen priority again clears it; status always has a value.
+      const value = field === 'priorityUser' && t.priorityUser === b.dataset.value ? '' : b.dataset.value;
+      setField(editing, field, value);
+    }
+  });
+  wrap.addEventListener('change', e => {
+    const f = e.target.dataset.field;
+    if (f && e.target.matches('input,textarea')) setField(editing, f, e.target.value.trim());
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && editing) closeEditor();
+    if (e.key === 'Tab' && editing) {
+      const els = $$('#editor button, #editor input, #editor textarea, #editor a');
+      if (!els.length) return;
+      const first = els[0], last = els[els.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+  const slug = new URLSearchParams(location.search).get('t');
+  if (slug) openEditor(slug);
+}
+
+// Export and import. The file is the same shape as the Muse export, so it always round-trips.
+function exportCatalog() {
+  const out = { ...CATALOG, exported: new Date().toISOString().slice(0, 10), titles: currentTitles() };
+  const blob = new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `the-vault-${out.exported}.json`;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  STORE.lastExport = new Date().toISOString();
+  saveStore();
+  renderDataBar();
+}
+
+// Work out what an import would change, without changing anything.
+function planImport(data) {
+  if (!data || !Array.isArray(data.titles)) throw new Error('This file has no titles list. Is it a Vault export?');
+  const tracking = {}, custom = [], unknown = [], bad = [];
+  for (const t of data.titles) {
+    if (!t || !t.slugKey) { bad.push('(no slugKey)'); continue; }
+    for (const f of ['cdStatus', 'vinylStatus', 'status']) if (t[f] && t[f] !== 'na' && !STATUSES.includes(t[f])) bad.push(`${t.slugKey}: ${f} "${t[f]}"`);
+    if (t.isCustom) { custom.push(t); continue; }
+    const base = BASE[t.slugKey];
+    if (!base) { unknown.push(t.title || t.slugKey); continue; }
+    const diff = {};
+    for (const f of TRACKING) if (f in t && (t[f] ?? '') !== (base[f] ?? '')) diff[f] = t[f] ?? '';
+    // Never turn a format the title was not released in into a slot.
+    for (const [fmt, f] of Object.entries(STATUS_FIELD)) if (!formats(base).includes(fmt)) delete diff[f];
+    if (Object.keys(diff).length) tracking[t.slugKey] = diff;
+  }
+  if (bad.length) throw new Error(`Unknown status values: ${bad.slice(0, 3).join(', ')}${bad.length > 3 ? ' and more' : ''}.`);
+  const next = { ...STORE, tracking, custom };
+  const before = counts(currentTitles()), after = counts(merged(CATALOG, next));
+  const changedTitles = new Set([...Object.keys(tracking), ...Object.keys(STORE.tracking)].filter(s => JSON.stringify(tracking[s] || {}) !== JSON.stringify(STORE.tracking[s] || {})));
+  return { next, before, after, changedTitles: changedTitles.size, custom: custom.length, unknown };
+}
+
+function showImport(plan, name) {
+  const { before, after } = plan;
+  const line = (label, a, b) => `<li><span>${label}</span><b>${a}</b>${a !== b ? ` <i>&rarr;</i> <b class="new">${b}</b>` : ''}</li>`;
+  $('#import-body').innerHTML = `
+    <h2>Import ${esc(name)}?</h2>
+    <p>${plan.changedTitles ? `${plan.changedTitles} title${plan.changedTitles > 1 ? 's' : ''} change.` : 'No title changes.'} ${plan.custom ? `${plan.custom} of your finds come with it.` : ''} This replaces what is saved in this browser.</p>
+    <ul class="imp-counts">
+      ${line('Official have', `${before.have} of ${before.slots}`, `${after.have} of ${after.slots}`)}
+      ${line('Dead have', before.band.dead?.have ?? 0, after.band.dead?.have ?? 0)}
+      ${line('Phish have', before.band.phish?.have ?? 0, after.band.phish?.have ?? 0)}
+      ${line('Unofficial', `${before.unofficialHave} owned, ${before.unofficialHunting} hunting`, `${after.unofficialHave} owned, ${after.unofficialHunting} hunting`)}
+    </ul>
+    ${plan.unknown.length ? `<p class="imp-warn">${plan.unknown.length} title${plan.unknown.length > 1 ? 's are' : ' is'} not in this catalog and will be skipped: ${esc(plan.unknown.slice(0, 4).join(', '))}${plan.unknown.length > 4 ? ' and more' : ''}.</p>` : ''}
+    <div class="imp-actions"><button type="button" class="imp-go" data-imp="go">Import</button><button type="button" data-imp="cancel">Cancel</button></div>`;
+  const wrap = $('#import-wrap');
+  wrap.hidden = false;
+  $('.imp-go').focus();
+  wrap.onclick = e => {
+    const b = e.target.closest('[data-imp]');
+    if (!b && e.target !== wrap) return;
+    wrap.hidden = true;
+    if (b && b.dataset.imp === 'go') {
+      STORE = { ...plan.next, lastExport: STORE.lastExport };
+      saveStore();
+      rebuildAll();
+      toast(`Imported. Official have is ${plan.after.have} of ${plan.after.slots}.`);
+    }
+  };
+}
+
+function rebuildAll() {
+  const titles = currentTitles();
+  const c = counts(titles);
+  renderHeader(c);
+  renderAppendix(CATALOG, c);
+  buildBoard(titles);
+  apply({ push: false });
+  renderDataBar();
+}
+
+function renderDataBar() {
+  const n = Object.keys(STORE.tracking).length + STORE.custom.length;
+  const when = d => new Date(d).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  $('#data-state').textContent = n
+    ? `${n} title${n > 1 ? 's' : ''} changed from the catalog, saved in this browser. ${STORE.lastExport ? `Last export ${when(STORE.lastExport)}.` : 'Not exported yet.'}`
+    : 'Nothing changed from the catalog yet. Changes save in this browser.';
+  $('#data-state').classList.toggle('warn', n > 0 && (!STORE.lastExport || STORE.updated > STORE.lastExport));
+}
+
+function wireData() {
+  $('#export').addEventListener('click', exportCatalog);
+  const file = $('#import-file');
+  $('#import').addEventListener('click', () => file.click());
+  file.addEventListener('change', async () => {
+    const f = file.files[0];
+    file.value = '';
+    if (!f) return;
+    try { showImport(planImport(JSON.parse(await f.text())), f.name); }
+    catch (err) { toast(err instanceof SyntaxError ? 'That file is not valid JSON.' : err.message); }
+  });
+}
+
 async function init() {
   eqWidth = innerWidth;
   drawEq();
-  const [catalog, covers] = await Promise.all([
+  [CATALOG, COVERS] = await Promise.all([
     fetch('/data/catalog.json?v=1').then(r => r.json()),
-    fetch('/data/covers.json?v=1').then(r => r.json()),
+    fetch('/data/covers.json?v=2').then(r => r.json()),
   ]);
-  const titles = merged(catalog, loadStore());
+  BASE = Object.fromEntries(CATALOG.titles.map(t => [t.slugKey, t]));
+  STORE = loadStore();
+  const titles = currentTitles();
   const c = counts(titles);
   renderHeader(c);
-  renderAppendix(catalog, c);
-  buildBoard(titles, covers);
+  renderAppendix(CATALOG, c);
+  buildBoard(titles);
   wireBoard();
+  wireEditor();
+  wireData();
+  renderDataBar();
   apply({ push: false });
 }
 

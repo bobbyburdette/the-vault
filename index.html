@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,600,100,1;0,9..144,700,100,1;1,9..144,700,100,1&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/style.css?v=3">
+<link rel="stylesheet" href="/style.css?v=4">
 </head>
 <body>
 <div class="topline" aria-hidden="true"><span class="tl-dead"><i></i><i></i><i></i></span><span class="tl-phish"></span></div>
@@ -91,6 +91,12 @@
     <div class="grid" id="grid-circulating"></div>
   </section>
 
+  <section class="data-bar" aria-label="Your data">
+    <p id="data-state"></p>
+    <div class="data-actions"><button type="button" id="export">Export catalog JSON</button><button type="button" id="import">Import</button></div>
+    <input type="file" id="import-file" accept=".json,application/json" hidden>
+  </section>
+
   <details class="appendix" id="appendix">
     <summary>Appendix: How the Vault counts</summary>
     <div class="appendix-body">
@@ -134,6 +140,10 @@
   </details>
 </main>
 
-<script src="/app.js?v=3"></script>
+<div id="editor-wrap" class="ed-wrap" hidden><div id="editor" class="editor" role="dialog" aria-modal="true" aria-labelledby="ed-title"></div></div>
+<div id="import-wrap" class="imp-wrap" hidden><div id="import-body" class="imp" role="dialog" aria-modal="true"></div></div>
+<div id="toast" class="toast" role="status" hidden></div>
+<datalist id="conditions"><option value="Sealed"><option value="M"><option value="NM"><option value="VG+"><option value="VG"><option value="G+"><option value="G"></datalist>
+<script src="/app.js?v=4"></script>
 </body>
 </html>
