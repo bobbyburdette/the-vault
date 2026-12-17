@@ -1,6 +1,6 @@
 # The Vault
 
-Grateful Dead and Phish collection tracker. Sibling of First Last Best: same fonts, tokens and no-build setup. Deploys to Netlify from `main` once the owner says yes. Design rules are in `DESIGN.md`.
+Grateful Dead and Phish collection tracker. Sibling of First Last Best: same fonts, tokens and no-build setup. Hosted on GitHub Pages from `main` at thevault.firstlastbest.com, same setup as First Last Best: a push to `main` is live in about a minute. The repo is public, so nothing personal ever goes in it. Design rules are in `DESIGN.md`.
 
 - No build system. `index.html`, `app.js`, `style.css` and `data/` are served as-is. Asset and data paths stay root-absolute (`/app.js`, `/data/catalog.json`).
 - After changing `index.html`, `app.js`, `style.css` or `data/catalog.json`, bump the `?v=` numbers.
