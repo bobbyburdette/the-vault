@@ -1,0 +1,95 @@
+:root{
+  --bg:#050505;--panel:#141414;--line:#3b3c3e;--text:#f7f1e1;--muted:#c0c2c4;
+  --dead-red:#f5222d;--dead-red-light:#ff5a63;--dead-blue:#4a82ff;
+  --phish-1:#7b2ff7;--phish-2:#c86dd7;--tan:#d7ccb8;
+  --rainbow:linear-gradient(90deg,#7b2ff7,#c86dd7,#ff7ad9,#ffd166,#6ee7a0,#4cc9f0);
+  --rwb:linear-gradient(90deg,#f5222d,#f7f1e1 50%,#4a82ff);
+  --mono:'IBM Plex Mono',monospace;--display:'Fraunces',Georgia,serif;
+  --radius:3px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 'DM Sans',sans-serif;-webkit-font-smoothing:antialiased}
+main{width:92%;max-width:1500px;margin:auto;padding-bottom:80px}
+a{color:inherit}
+
+/* Split top line: Dead red, white, blue on the left, Phish purple into rainbow on the right. */
+.topline{display:flex;height:6px}
+.tl-dead,.tl-phish{flex:1;display:flex}
+.tl-dead i{flex:1}
+.tl-dead i:nth-child(1){background:var(--dead-red)}
+.tl-dead i:nth-child(2){background:var(--text)}
+.tl-dead i:nth-child(3){background:var(--dead-blue)}
+.tl-phish{background:var(--rainbow)}
+
+.masthead{padding:30px 0 22px}
+.eyebrow{font:500 12px/1.5 var(--mono);letter-spacing:1.6px;color:var(--muted);margin:0 0 6px;text-transform:uppercase}
+.eb-dead{color:var(--dead-red-light)}
+.eb-phish{color:var(--phish-2)}
+h1{font:600 clamp(52px,8vw,104px)/1 var(--display);letter-spacing:-1.5px;margin:0 0 26px;color:var(--text)}
+
+/* Three live count cards. */
+.counts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.count-card{display:grid;grid-template-columns:auto 1fr;align-items:end;column-gap:10px;row-gap:10px;
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px 18px}
+.count-label{grid-column:1/-1;font:500 12px/1 var(--mono);letter-spacing:1.6px;text-transform:uppercase;color:var(--muted)}
+.count-num{font:700 clamp(40px,5vw,64px)/.9 var(--display);letter-spacing:-1px}
+.count-of{font:500 13px/1.2 var(--mono);letter-spacing:1px;color:var(--muted);padding-bottom:4px}
+.bar{grid-column:1/-1;height:6px;background:#262626;border-radius:var(--radius);overflow:hidden}
+.fill{display:block;height:100%;width:0;border-radius:var(--radius);transition:width .6s ease}
+.dead .count-num{color:var(--dead-red)}
+.dead .fill{background:var(--rwb)}
+.phish .count-num{background:linear-gradient(90deg,var(--phish-1),var(--phish-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.phish .fill{background:var(--rainbow)}
+.official .count-num{color:var(--text)}
+.official .fill{background:var(--text)}
+
+/* Tan unofficial strip, smaller than the cards. */
+.unofficial-strip{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;margin-top:12px;padding:9px 14px;
+  border:1px solid var(--tan);border-radius:var(--radius);color:var(--tan);text-decoration:none;
+  font:500 12px/1.4 var(--mono);letter-spacing:1.2px;text-transform:uppercase}
+.unofficial-strip b{font-weight:600;color:var(--tan)}
+.us-label{font-weight:600}
+.us-link{margin-left:auto}
+.unofficial-strip:hover{background:rgba(215,204,184,.08)}
+
+/* Hippie retro divider: waves melting Dead into Phish, grooved record in the middle. */
+.divider{position:relative;height:48px;margin:6px 0 28px}
+.waves{position:absolute;inset:0;width:100%;height:100%}
+.record{position:absolute;left:50%;top:0;height:48px;width:48px;transform:translateX(-50%)}
+
+.board{min-height:200px}
+.pending{font:500 12px/1.5 var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);
+  border:1px dashed var(--line);border-radius:var(--radius);padding:60px 20px;text-align:center;margin:0}
+
+/* Appendix, collapsed at the bottom. */
+.appendix{margin-top:48px;border-top:1px solid var(--line);padding-top:16px}
+.appendix summary{cursor:pointer;font:500 13px/1.5 var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);list-style:none}
+.appendix summary::-webkit-details-marker{display:none}
+.appendix summary::before{content:'+ ';color:var(--text)}
+.appendix[open] summary::before{content:'\2212  '}
+.appendix-body{max-width:760px;color:var(--text)}
+.appendix h3{font:600 22px/1.3 var(--display);margin:28px 0 8px}
+.appendix p,.appendix li{color:var(--text);font-size:15px}
+.appendix ul{padding-left:18px}
+.appendix li{margin:4px 0}
+.fmt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.fmt,.facts span{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:8px 10px;font:500 12px/1.4 var(--mono);color:var(--muted)}
+.fmt em{display:block;font-style:normal;letter-spacing:1.2px;text-transform:uppercase}
+.fmt b,.facts b{color:var(--text);font:700 20px/1.2 var(--display)}
+.fmt.dead{border-top:2px solid var(--dead-red)}
+.fmt.phish{border-top:2px solid var(--phish-1)}
+.facts{display:flex;flex-wrap:wrap;gap:8px}
+
+@media (max-width:650px){
+  .masthead{padding:22px 0 16px}
+  .eyebrow{font-size:11px;letter-spacing:1px}
+  h1{margin-bottom:18px}
+  .counts{gap:8px}
+  .count-card{grid-template-columns:1fr;padding:11px 10px 12px;row-gap:6px}
+  .count-label{font-size:10px;letter-spacing:1px}
+  .count-of{font-size:11px;padding:0}
+  .unofficial-strip{gap:4px 14px;font-size:11px;padding:8px 10px}
+  .divider{height:36px;margin:4px 0 20px}
+  .record{height:36px;width:36px}
+  .fmt-grid{grid-template-columns:repeat(2,1fr)}
+}

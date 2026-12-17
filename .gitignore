@@ -1,0 +1,4 @@
+screenshots/
+private/
+*.full.json
+__pycache__/

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050505">
+<meta name="robots" content="noindex">
+<title>The Vault</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,600,100,1;0,9..144,700,100,1;1,9..144,700,100,1&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="/style.css?v=1">
+</head>
+<body>
+<div class="topline" aria-hidden="true"><span class="tl-dead"><i></i><i></i><i></i></span><span class="tl-phish"></span></div>
+
+<main>
+  <header class="masthead">
+    <p class="eyebrow"><span class="eb-dead">GRATEFUL DEAD</span> / <span class="eb-phish">PHISH</span> · CD · VINYL · DVD</p>
+    <h1>The Vault</h1>
+
+    <div class="counts">
+      <div class="count-card dead">
+        <span class="count-label">Dead Have</span>
+        <span class="count-num" data-count="dead-have">0</span>
+        <span class="count-of" data-count="dead-of"></span>
+        <span class="bar"><span class="fill" data-fill="dead"></span></span>
+      </div>
+      <div class="count-card phish">
+        <span class="count-label">Phish Have</span>
+        <span class="count-num" data-count="phish-have">0</span>
+        <span class="count-of" data-count="phish-of"></span>
+        <span class="bar"><span class="fill" data-fill="phish"></span></span>
+      </div>
+      <div class="count-card official">
+        <span class="count-label">Official</span>
+        <span class="count-num" data-count="official-have">0</span>
+        <span class="count-of" data-count="official-of"></span>
+        <span class="bar"><span class="fill" data-fill="official"></span></span>
+      </div>
+    </div>
+
+    <a class="unofficial-strip" href="#unofficial">
+      <span class="us-label">Unofficial</span>
+      <span><b data-count="unofficial-have">0</b> owned</span>
+      <span><b data-count="unofficial-hunting">0</b> hunting</span>
+      <span class="us-link">Bootlegs <span aria-hidden="true">&rarr;</span></span>
+    </a>
+  </header>
+
+  <div class="divider" aria-hidden="true">
+    <svg class="waves" viewBox="0 0 1200 48" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="melt" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" stop-color="#f5222d"/>
+          <stop offset=".2" stop-color="#f7f1e1"/>
+          <stop offset=".38" stop-color="#4a82ff"/>
+          <stop offset=".55" stop-color="#7b2ff7"/>
+          <stop offset=".66" stop-color="#c86dd7"/>
+          <stop offset=".76" stop-color="#ff7ad9"/>
+          <stop offset=".85" stop-color="#ffd166"/>
+          <stop offset=".93" stop-color="#6ee7a0"/>
+          <stop offset="1" stop-color="#4cc9f0"/>
+        </linearGradient>
+      </defs>
+      <g fill="none" stroke="url(#melt)" vector-effect="non-scaling-stroke">
+        <path d="M0 24 C50 10 100 10 150 24 S250 38 300 24 S400 10 450 24 S550 38 600 24 S700 10 750 24 S850 38 900 24 S1000 10 1050 24 S1150 38 1200 24" stroke-width="3" vector-effect="non-scaling-stroke"/>
+        <path d="M0 15 C50 3 100 3 150 15 S250 27 300 15 S400 3 450 15 S550 27 600 15 S700 3 750 15 S850 27 900 15 S1000 3 1050 15 S1150 27 1200 15" stroke-width="1.5" opacity=".55" vector-effect="non-scaling-stroke"/>
+        <path d="M0 33 C50 21 100 21 150 33 S250 45 300 33 S400 21 450 33 S550 45 600 33 S700 21 750 33 S850 45 900 33 S1000 21 1050 33 S1150 45 1200 33" stroke-width="1.5" opacity=".55" vector-effect="non-scaling-stroke"/>
+      </g>
+    </svg>
+    <svg class="record" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="23" fill="#0b0b0b" stroke="#3b3c3e"/>
+      <g fill="none" stroke="#262626" stroke-width=".8">
+        <circle cx="24" cy="24" r="20"/><circle cx="24" cy="24" r="18"/><circle cx="24" cy="24" r="16"/>
+        <circle cx="24" cy="24" r="14"/><circle cx="24" cy="24" r="12"/>
+      </g>
+      <path d="M24 15 A9 9 0 0 0 24 33 Z" fill="#f5222d"/>
+      <path d="M24 15 A9 9 0 0 1 24 33 Z" fill="#7b2ff7"/>
+      <path d="M24 18 A6 6 0 0 0 24 30" fill="none" stroke="#4a82ff" stroke-width="1.2"/>
+      <path d="M24 18 A6 6 0 0 1 24 30" fill="none" stroke="#ffd166" stroke-width="1.2"/>
+      <circle cx="24" cy="24" r="1.6" fill="#050505"/>
+    </svg>
+  </div>
+
+  <section class="board" id="board">
+    <p class="pending">Board layout goes here once you pick it.</p>
+    <span id="unofficial"></span>
+  </section>
+
+  <details class="appendix" id="appendix">
+    <summary>Appendix: How the Vault counts</summary>
+    <div class="appendix-body">
+      <h3>Counting rules</h3>
+      <p>One card per release title. Each title is tracked in every format it was released in: CD, vinyl, DVD. A format slot counts toward completion only if the title came out in that format and you have not marked it Skip.</p>
+      <p>Official math leaves out unofficial pressings, bootlegs and circulating DVDs. They have their own counts and never touch the official numbers.</p>
+      <div class="fmt-grid" id="fmt-grid"></div>
+
+      <h3>Correction from the Muse version</h3>
+      <p>The Muse board showed 52 of 472 official slots. Ten unofficial Dead DVDs were being counted as official there, which broke the rule above. Fixed Dec 17, 2026: <span data-count="official-line"></span>. The unofficial strip now counts those ten DVDs as hunting, alongside the bootlegs.</p>
+
+      <h3>Scope</h3>
+      <p>True box sets and distinct archival volumes get their own cards. Pressings, color variants, remasters and anniversary reissues do not; the edition you own is noted on the card. Reissues and box set inclusions are noted, never double counted. Left out by design: singles, promos, digital only releases and cassettes. Dave's Picks Vol. 61 is announced for Jan 2027 and stays off until it ships.</p>
+
+      <h3>Settled calls</h3>
+      <ul>
+        <li>The Closing of Winterland is DVD only here. A Discogs 4-CD entry was wrong and was swapped for the 2003 US 2-DVD, Monterey Video 319782.</li>
+        <li>For the Faithful: vinyl owned, 1984 Pair/Arista pressing. CD still needed.</li>
+        <li>Madison Square Garden 3/9/81 5-LP box shows up twice in Discogs. Counted once here until the shelf check settles it.</li>
+        <li>Dylan &amp; The Dead sits in the Discogs Dead folder as a co-billed release.</li>
+        <li>Birth of the Dead Vol. 1 vinyl is wantlisted, not owned. Vol. 2 is owned.</li>
+        <li>No commercially pressed unofficial Phish DVD turned up in the sources checked.</li>
+      </ul>
+
+      <h3>Discogs snapshot, Dec 16, 2026</h3>
+      <div class="facts">
+        <span><b>380</b> collection items</span>
+        <span><b>54</b> Dead folder</span>
+        <span><b>17</b> Dead Adjacent folder</span>
+        <span><b>9</b> Phish folder</span>
+        <span><b>20</b> wantlist</span>
+      </div>
+      <p>Side projects, solo records and tribute albums moved to the Dead Adjacent folder Dec 16, 2026 and are not on this board.</p>
+
+      <h3>Researched and left out</h3>
+      <ul id="excluded"></ul>
+
+      <h3>Sources</h3>
+      <p id="sources-line"></p>
+    </div>
+  </details>
+</main>
+
+<script src="/app.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+# The Vault
+
+Grateful Dead and Phish collection tracker. Sibling of First Last Best: same fonts, tokens and no-build setup. Deploys to Netlify from `main` once the owner says yes. Design rules are in `DESIGN.md`.
+
+- No build system. `index.html`, `app.js`, `style.css` and `data/` are served as-is. Asset and data paths stay root-absolute (`/app.js`, `/data/catalog.json`).
+- After changing `index.html`, `app.js`, `style.css` or `data/catalog.json`, bump the `?v=` numbers.
+- `data/catalog.json` is public. Never commit price paid, date acquired, condition or personal notes; build it with `python3 tools/prepare_catalog.py <full export>`, which blanks them. Full exports stay out of the repo (`private/` and `*.full.json` are ignored).
+- After every data change run `python3 tools/check_counts.py`. If a number moves on purpose, update EXPECTED there and in `tools/smoke_test.js` in the same commit and say why.
+- Before pushing to `main`, run `node tools/smoke_test.js` (needs Playwright). It checks the header counts and saves desktop and mobile screenshots to `screenshots/`.
+
+## Data rules
+
+- One record per release title, tracked per format: `cdStatus`, `vinylStatus`, and `status` for DVD. Values: have, need, ordered, skip, na. `mediums` lists the formats the title came out in.
+- Official math counts a format slot only if the title came out in that format and it is not Skip. It leaves out `grp` unofficial, bootleg and circulating. Approved Dec 17, 2026: 52 of 462 (Dead 43 of 346, Phish 9 of 116). The Muse export said 472 because it counted the 10 unofficial DVDs as official; that was the bug, not the rule.
+- Unofficial strip: `grp` unofficial and bootleg. Owned if any format is have, hunting if any is need or ordered. Currently 9 owned, 14 hunting.
+- Circulating DVDs are a shortlist, never in completion math.
+- Left out by design: singles, promos, digital-only releases, cassettes.
+
+## Working with the owner
+
+- Lead with the recommendation and tradeoffs. Blunt, polished casual. No em dashes anywhere, code comments included. Avoid leverage, optimize, synergy, transformative, robust, best-in-class, journey, north star, elevate, operationalize.
+- Visual board with cards and chips, never a table dump.
+- Mock visual options in context before building; build only the approved piece.
+- Nothing bought, published or changed in the owner's accounts without an explicit yes.
+- When counts disagree across systems, explain the gap, do not smooth it over.
