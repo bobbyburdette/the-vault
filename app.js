@@ -85,7 +85,46 @@ function renderAppendix(catalog, c) {
   $('#sources-line').textContent = `Catalog facts are sourced per title. Most cited: ${top.map(([h, n]) => `${h} (${n})`).join(', ')}.`;
 }
 
+// Divider EQ: fill each side with bars, colored along its band gradient, each pulsing on its own timing.
+const DEAD_STOPS = ['#f5222d', '#ff5a63', '#f7f1e1', '#4a82ff'];
+const PHISH_STOPS = ['#7b2ff7', '#c86dd7', '#ff7ad9', '#ffd166', '#6ee7a0', '#4cc9f0'];
+
+function mix(stops, t) {
+  const seg = Math.min(stops.length - 2, Math.floor(t * (stops.length - 1)));
+  const local = t * (stops.length - 1) - seg;
+  const [a, b] = [stops[seg], stops[seg + 1]].map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
+  return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * local)).join(',')})`;
+}
+
+function drawEq() {
+  let seed = 7;
+  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (const [sel, stops] of [['.eq-dead', DEAD_STOPS], ['.eq-phish', PHISH_STOPS]]) {
+    const el = $(sel);
+    if (!el) continue;
+    const bar = innerWidth <= 650 ? 4 : 6;
+    const n = Math.max(4, Math.floor(el.clientWidth / bar));
+    const html = [];
+    for (let i = 0; i < n; i++) {
+      // t runs 0 at the outer edge to 1 at the record for Dead, 0 at the record outward for Phish.
+      const t = n === 1 ? 0 : i / (n - 1);
+      const color = mix(stops, t);
+      const nearRecord = sel === '.eq-dead' ? t : 1 - t;
+      const hi = (0.35 + 0.65 * (0.4 + 0.6 * nearRecord) * (0.55 + 0.45 * rand())).toFixed(2);
+      const lo = (0.12 + 0.18 * rand()).toFixed(2);
+      const d = (0.45 + 0.75 * rand()).toFixed(2);
+      html.push(`<i style="--c:${color};--hi:${hi};--lo:${lo};--d:${d}s;--delay:-${(rand() * 2).toFixed(2)}s"></i>`);
+    }
+    el.innerHTML = html.join('');
+  }
+}
+
+let eqWidth = 0;
+addEventListener('resize', () => { if (innerWidth !== eqWidth) { eqWidth = innerWidth; drawEq(); } });
+
 async function init() {
+  eqWidth = innerWidth;
+  drawEq();
   const catalog = await (await fetch('/data/catalog.json?v=1')).json();
   const titles = merged(catalog, loadStore());
   const c = counts(titles);

@@ -52,10 +52,16 @@ h1{font:600 clamp(52px,8vw,104px)/1 var(--display);letter-spacing:-1.5px;margin:
 .us-link{margin-left:auto}
 .unofficial-strip:hover{background:rgba(215,204,184,.08)}
 
-/* Hippie retro divider: waves melting Dead into Phish, grooved record in the middle. */
-.divider{position:relative;height:48px;margin:6px 0 28px}
-.waves{position:absolute;inset:0;width:100%;height:100%}
-.record{position:absolute;left:50%;top:0;height:48px;width:48px;transform:translateX(-50%)}
+/* Divider: pulsing EQ bars, Dead red white blue on the left, Phish rainbow on the right, record in the middle. */
+.divider{display:flex;align-items:center;gap:10px;height:36px;margin:4px 0 26px}
+.eq{flex:1;height:100%;display:flex;align-items:center;gap:3px;overflow:hidden}
+.eq-dead{justify-content:flex-end}
+.eq i{flex:0 0 3px;height:100%;border-radius:2px;background:var(--c);transform:scaleY(var(--lo));
+  animation:eq var(--d) ease-in-out var(--delay) infinite alternate}
+@keyframes eq{from{transform:scaleY(var(--lo))}to{transform:scaleY(var(--hi))}}
+.record{flex:0 0 36px;height:36px;animation:spin 3.6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.eq i{animation:none;transform:scaleY(var(--hi))}.record{animation:none}}
 
 .board{min-height:200px}
 .pending{font:500 12px/1.5 var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);
@@ -89,7 +95,9 @@ h1{font:600 clamp(52px,8vw,104px)/1 var(--display);letter-spacing:-1.5px;margin:
   .count-label{font-size:10px;letter-spacing:1px}
   .count-of{font-size:11px;padding:0}
   .unofficial-strip{gap:4px 14px;font-size:11px;padding:8px 10px}
-  .divider{height:36px;margin:4px 0 20px}
-  .record{height:36px;width:36px}
+  .divider{height:28px;gap:7px;margin:2px 0 20px}
+  .record{flex-basis:28px;height:28px}
+  .eq{gap:2px}
+  .eq i{flex-basis:2px}
   .fmt-grid{grid-template-columns:repeat(2,1fr)}
 }

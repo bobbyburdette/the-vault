@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,600,100,1;0,9..144,700,100,1;1,9..144,700,100,1&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/style.css?v=1">
+<link rel="stylesheet" href="/style.css?v=2">
 </head>
 <body>
 <div class="topline" aria-hidden="true"><span class="tl-dead"><i></i><i></i><i></i></span><span class="tl-phish"></span></div>
@@ -49,38 +49,20 @@
   </header>
 
   <div class="divider" aria-hidden="true">
-    <svg class="waves" viewBox="0 0 1200 48" preserveAspectRatio="none">
-      <defs>
-        <linearGradient id="melt" x1="0" x2="1" y1="0" y2="0">
-          <stop offset="0" stop-color="#f5222d"/>
-          <stop offset=".2" stop-color="#f7f1e1"/>
-          <stop offset=".38" stop-color="#4a82ff"/>
-          <stop offset=".55" stop-color="#7b2ff7"/>
-          <stop offset=".66" stop-color="#c86dd7"/>
-          <stop offset=".76" stop-color="#ff7ad9"/>
-          <stop offset=".85" stop-color="#ffd166"/>
-          <stop offset=".93" stop-color="#6ee7a0"/>
-          <stop offset="1" stop-color="#4cc9f0"/>
-        </linearGradient>
-      </defs>
-      <g fill="none" stroke="url(#melt)" vector-effect="non-scaling-stroke">
-        <path d="M0 24 C50 10 100 10 150 24 S250 38 300 24 S400 10 450 24 S550 38 600 24 S700 10 750 24 S850 38 900 24 S1000 10 1050 24 S1150 38 1200 24" stroke-width="3" vector-effect="non-scaling-stroke"/>
-        <path d="M0 15 C50 3 100 3 150 15 S250 27 300 15 S400 3 450 15 S550 27 600 15 S700 3 750 15 S850 27 900 15 S1000 3 1050 15 S1150 27 1200 15" stroke-width="1.5" opacity=".55" vector-effect="non-scaling-stroke"/>
-        <path d="M0 33 C50 21 100 21 150 33 S250 45 300 33 S400 21 450 33 S550 45 600 33 S700 21 750 33 S850 45 900 33 S1000 21 1050 33 S1150 45 1200 33" stroke-width="1.5" opacity=".55" vector-effect="non-scaling-stroke"/>
-      </g>
-    </svg>
+    <div class="eq eq-dead"></div>
     <svg class="record" viewBox="0 0 48 48">
-      <circle cx="24" cy="24" r="23" fill="#0b0b0b" stroke="#3b3c3e"/>
+      <circle cx="24" cy="24" r="23.5" fill="#0b0b0b" stroke="#3b3c3e"/>
       <g fill="none" stroke="#262626" stroke-width=".8">
-        <circle cx="24" cy="24" r="20"/><circle cx="24" cy="24" r="18"/><circle cx="24" cy="24" r="16"/>
-        <circle cx="24" cy="24" r="14"/><circle cx="24" cy="24" r="12"/>
+        <circle cx="24" cy="24" r="21"/><circle cx="24" cy="24" r="19"/><circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="15"/>
       </g>
-      <path d="M24 15 A9 9 0 0 0 24 33 Z" fill="#f5222d"/>
-      <path d="M24 15 A9 9 0 0 1 24 33 Z" fill="#7b2ff7"/>
-      <path d="M24 18 A6 6 0 0 0 24 30" fill="none" stroke="#4a82ff" stroke-width="1.2"/>
-      <path d="M24 18 A6 6 0 0 1 24 30" fill="none" stroke="#ffd166" stroke-width="1.2"/>
-      <circle cx="24" cy="24" r="1.6" fill="#050505"/>
+      <path d="M33 14 A13 13 0 0 1 36 18" fill="none" stroke="#f7f1e1" stroke-opacity=".35" stroke-width="1.2" stroke-linecap="round"/>
+      <path d="M24 12 A12 12 0 0 0 24 36 Z" fill="#f5222d"/>
+      <path d="M24 12 A12 12 0 0 1 24 36 Z" fill="#7b2ff7"/>
+      <circle cx="24" cy="24" r="12" fill="none" stroke="#f7f1e1" stroke-width="1"/>
+      <path d="M26.6 13.6 L19.6 24.6 L24.4 24.6 L21.2 34.4 L28.8 22.4 L23.8 22.4 Z" fill="#f7f1e1"/>
+      <circle cx="24" cy="24" r="1.4" fill="#050505"/>
     </svg>
+    <div class="eq eq-phish"></div>
   </div>
 
   <section class="board" id="board">
@@ -131,6 +113,6 @@
   </details>
 </main>
 
-<script src="/app.js?v=1"></script>
+<script src="/app.js?v=2"></script>
 </body>
 </html>
