@@ -1,0 +1,3824 @@
+{
+ "30-trips-around-the-sun-80-cd-box": {
+  "file": "/covers/30-trips-around-the-sun-80-cd-box.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "30-trips-around-the-sun-the-definitive-live-story-4-cd-highlights": {
+  "file": "/covers/30-trips-around-the-sun-the-definitive-live-story-4-cd-highlights.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "a-live-one": {
+  "file": "/covers/a-live-one.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/45df6131-783d-3c14-88a6-1a76609a9a33",
+   "distance": 0.043
+  },
+  "review": "approved"
+ },
+ "a-picture-of-nectar": {
+  "file": "/covers/a-picture-of-nectar.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/199014bb-9886-3df4-9e19-9ca955ae5c00",
+   "distance": 0.0
+  },
+  "review": "approved"
+ },
+ "all-the-years-combine": {
+  "file": "/covers/all-the-years-combine.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "american-beauty": {
+  "file": "/covers/american-beauty.webp",
+  "source": "muse",
+  "museSource": "Cover Art Archive (MusicBrainz)",
+  "museSourceUrl": null,
+  "museApproved": null,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/994c2c59-d32f-304e-8f53-bda17a254f52",
+   "distance": 0.012
+  },
+  "review": "approved"
+ },
+ "amsterdam": {
+  "file": "/covers/amsterdam.webp",
+  "source": "muse",
+  "museSource": "Cover Art Archive (MusicBrainz)",
+  "museSourceUrl": null,
+  "museApproved": null,
+  "corroborated": {
+   "source": "apple",
+   "sourceUrl": "https://music.apple.com/us/album/amsterdam-paradiso-february-17-july-1-2-1997/999197620?uo=4",
+   "distance": 0.02
+  },
+  "review": "approved"
+ },
+ "anthem-of-the-sun": {
+  "file": "/covers/anthem-of-the-sun.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "anthem-to-beauty": {
+  "file": "/covers/anthem-to-beauty.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "aoxomoxoa": {
+  "file": "/covers/aoxomoxoa.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/504b1280-f13d-3e59-85f7-c49ff43d7de5",
+   "distance": 0.039
+  },
+  "review": "approved"
+ },
+ "at-the-roxy": {
+  "file": "/covers/at-the-roxy.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/ba8e942e-ae12-313a-b205-33fc6e249d2e",
+   "distance": 0.219
+  },
+  "review": "approved"
+ },
+ "backstage-pass": {
+  "review": "none"
+ },
+ "beacon-theatre-june-14-1976": {
+  "file": "/covers/beacon-theatre-june-14-1976.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "beyond-description-1973-1989": {
+  "file": "/covers/beyond-description-1973-1989.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "big-boat": {
+  "file": "/covers/big-boat.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/802aacbe-41d6-4930-b3c1-c605d1652f20",
+   "distance": 0.145
+  },
+  "review": "approved"
+ },
+ "billy-breathes": {
+  "file": "/covers/billy-breathes.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "apple",
+   "sourceUrl": "https://music.apple.com/us/album/billy-breathes/73235919?uo=4",
+   "distance": 0.098
+  },
+  "review": "approved"
+ },
+ "birth-of-the-dead-volume-one-the-studio-sides": {
+  "file": "/covers/birth-of-the-dead-volume-one-the-studio-sides.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "birth-of-the-dead-volume-two-the-live-sides": {
+  "file": "/covers/birth-of-the-dead-volume-two-the-live-sides.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "bits-and-pieces": {
+  "file": "/covers/bits-and-pieces.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "blues-for-allah": {
+  "file": "/covers/blues-for-allah.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "boston-garden-may-7-1977": {
+  "file": "/covers/boston-garden-may-7-1977.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "boston-music-hall-june-11-1976": {
+  "file": "/covers/boston-music-hall-june-11-1976.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "built-to-last": {
+  "file": "/covers/built-to-last.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "capitol-theatre-passaic-april-25-1977": {
+  "file": "/covers/capitol-theatre-passaic-april-25-1977.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "carousel-ballroom-february-14-1968": {
+  "file": "/covers/carousel-ballroom-february-14-1968.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "chicago-94": {
+  "file": "/covers/chicago-94.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/d205cb44-2718-4304-ae18-16df15e8cf19",
+   "distance": 0.191
+  },
+  "review": "approved"
+ },
+ "circ-dead-beat-club-1972": {
+  "review": "none"
+ },
+ "circ-dead-boston-1991": {
+  "review": "none"
+ },
+ "circ-dead-essen-1981": {
+  "review": "none"
+ },
+ "circ-dead-giants-1989": {
+  "review": "none"
+ },
+ "circ-dead-hampton-1989": {
+  "review": "none"
+ },
+ "circ-dead-kqed-1970": {
+  "review": "none"
+ },
+ "circ-dead-msg-1990": {
+  "review": "none"
+ },
+ "circ-dead-oakland-nye-1991": {
+  "review": "none"
+ },
+ "circ-dead-passaic-1978": {
+  "review": "none"
+ },
+ "circ-dead-shoreline-1989": {
+  "review": "none"
+ },
+ "circ-dead-soldier-1995": {
+  "review": "none"
+ },
+ "circ-dead-tivoli-1972": {
+  "review": "none"
+ },
+ "circ-phish-bakers-dozen-2017": {
+  "review": "none"
+ },
+ "circ-phish-big-cypress-1999": {
+  "review": "none"
+ },
+ "circ-phish-coventry-2004": {
+  "review": "none"
+ },
+ "circ-phish-festival8-2009": {
+  "review": "none"
+ },
+ "circ-phish-great-went-1997": {
+  "review": "none"
+ },
+ "circ-phish-halloween-1994": {
+  "review": "none"
+ },
+ "circ-phish-halloween-1998": {
+  "review": "none"
+ },
+ "circ-phish-halloween-2013": {
+  "review": "none"
+ },
+ "circ-phish-hampton-2009": {
+  "review": "none"
+ },
+ "circ-phish-kasvot-2018": {
+  "review": "none"
+ },
+ "circ-phish-lemonwheel-1998": {
+  "review": "none"
+ },
+ "circ-phish-msg-nye-1995": {
+  "review": "none"
+ },
+ "closing-of-winterland": {
+  "file": "/covers/closing-of-winterland.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "apple",
+   "sourceUrl": "https://music.apple.com/us/album/the-closing-of-winterland-december-31-1978-live/308704342?uo=4",
+   "distance": 0.008
+  },
+  "review": "approved"
+ },
+ "colorado-88": {
+  "file": "/covers/colorado-88.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "cornell-may-8-1977": {
+  "file": "/covers/cornell-may-8-1977.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "crimson-white-indigo": {
+  "file": "/covers/crimson-white-indigo.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/61b359e6-87d4-4d05-a5b4-6af752a16667",
+   "distance": 0.008
+  },
+  "review": "approved"
+ },
+ "dark-star-paris-may-4-1972": {
+  "file": "/covers/dark-star-paris-may-4-1972.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "daves-picks-volume-1": {
+  "file": "/covers/daves-picks-volume-1.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "daves-picks-volume-10": {
+  "file": "/covers/daves-picks-volume-10.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "daves-picks-volume-11": {
+  "file": "/covers/daves-picks-volume-11.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/07af040b-b3c9-4550-be1a-56a8705b0530",
+   "distance": 0.0
+  },
+  "review": "approved"
+ },
+ "daves-picks-volume-12": {
+  "file": "/covers/daves-picks-volume-12.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "daves-picks-volume-13": {
+  "file": "/covers/daves-picks-volume-13.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "daves-picks-volume-14": {
+  "file": "/covers/daves-picks-volume-14.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/61677f83-4cbe-4913-9310-3b8b894c7706",
+   "distance": 0.004
+  },
+  "review": "approved"
+ },
+ "daves-picks-volume-15": {
+  "file": "/covers/daves-picks-volume-15.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/e5f09878-b8dc-4ffe-ad9c-14923701d982",
+   "distance": 0.008
+  },
+  "review": "approved"
+ },
+ "daves-picks-volume-16": {
+  "file": "/covers/daves-picks-volume-16.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/36779b99-62a3-4406-924a-e49e8ca2677b",
+   "distance": 0.008
+  },
+  "review": "approved"
+ },
+ "daves-picks-volume-17": {
+  "file": "/covers/daves-picks-volume-17.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "daves-picks-volume-18": {
+  "file": "/covers/daves-picks-volume-18.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/2dc66a13-b4df-4f24-8a64-efa2dcc1acd9",
+   "distance": 0.027
+  },
+  "review": "approved"
+ },
+ "daves-picks-volume-19": {
+  "file": "/covers/daves-picks-volume-19.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "daves-picks-volume-2": {
+  "file": "/covers/daves-picks-volume-2.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/35c4cae7-0bf5-4095-9068-ebd46d28c519",
+   "distance": 0.008
+  },
+  "review": "approved"
+ },
+ "daves-picks-volume-20": {
+  "file": "/covers/daves-picks-volume-20.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "daves-picks-volume-21": {
+  "file": "/covers/daves-picks-volume-21.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "daves-picks-volume-22": {
+  "file": "/covers/daves-picks-volume-22.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "daves-picks-volume-23": {
+  "file": "/covers/daves-picks-volume-23.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "daves-picks-volume-24": {
+  "file": "/covers/daves-picks-volume-24.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "daves-picks-volume-25": {
+  "file": "/covers/daves-picks-volume-25.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "daves-picks-volume-26": {
+  "file": "/covers/daves-picks-volume-26.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "daves-picks-volume-27": {
+  "file": "/covers/daves-picks-volume-27.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/a0f622cd-a981-4390-acb9-5ed41b16d17c",
+   "distance": 0.004
+  },
+  "review": "approved"
+ },
+ "daves-picks-volume-28": {
+  "file": "/covers/daves-picks-volume-28.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "daves-picks-volume-29": {
+  "file": "/covers/daves-picks-volume-29.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/382eba6b-62f6-4ede-8f7c-4b424fdf2c89",
+   "distance": 0.004
+  },
+  "review": "approved"
+ },
+ "daves-picks-volume-3": {
+  "file": "/covers/daves-picks-volume-3.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "daves-picks-volume-30": {
+  "file": "/covers/daves-picks-volume-30.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/36931e5e-bba3-41f8-b0ae-97f0570d2d95",
+   "distance": 0.0
+  },
+  "review": "approved"
+ },
+ "daves-picks-volume-31": {
+  "file": "/covers/daves-picks-volume-31.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "daves-picks-volume-32": {
+  "file": "/covers/daves-picks-volume-32.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/c4dd4b8e-971d-4895-b39c-1ba00e90f46a",
+   "distance": 0.043
+  },
+  "review": "approved"
+ },
+ "daves-picks-volume-33": {
+  "file": "/covers/daves-picks-volume-33.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/8169de1b-6c77-4eec-9315-51c2e88e84c6",
+   "distance": 0.016
+  },
+  "review": "approved"
+ },
+ "daves-picks-volume-34": {
+  "file": "/covers/daves-picks-volume-34.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "daves-picks-volume-35": {
+  "file": "/covers/daves-picks-volume-35.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "daves-picks-volume-36": {
+  "file": "/covers/daves-picks-volume-36.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "daves-picks-volume-37": {
+  "file": "/covers/daves-picks-volume-37.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/128feed2-130e-405e-8725-55d1401c32c6",
+   "distance": 0.012
+  },
+  "review": "approved"
+ },
+ "daves-picks-volume-38": {
+  "file": "/covers/daves-picks-volume-38.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "daves-picks-volume-39": {
+  "file": "/covers/daves-picks-volume-39.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "daves-picks-volume-4": {
+  "file": "/covers/daves-picks-volume-4.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "daves-picks-volume-40": {
+  "file": "/covers/daves-picks-volume-40.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "daves-picks-volume-41": {
+  "file": "/covers/daves-picks-volume-41.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/22a63a93-02d3-48ef-b22d-fae82da3c8e2",
+   "distance": 0.016
+  },
+  "review": "approved"
+ },
+ "daves-picks-volume-42": {
+  "file": "/covers/daves-picks-volume-42.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "daves-picks-volume-43": {
+  "file": "/covers/daves-picks-volume-43.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "daves-picks-volume-44": {
+  "file": "/covers/daves-picks-volume-44.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/22f207f4-f3ec-4bfa-9648-9bb0a58e8516",
+   "distance": 0.004
+  },
+  "review": "approved"
+ },
+ "daves-picks-volume-45": {
+  "file": "/covers/daves-picks-volume-45.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/2a96359c-922f-4798-8838-643a7d61ae1e",
+   "distance": 0.004
+  },
+  "review": "approved"
+ },
+ "daves-picks-volume-46": {
+  "file": "/covers/daves-picks-volume-46.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "daves-picks-volume-47": {
+  "file": "/covers/daves-picks-volume-47.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/90e75367-6856-4d1c-a026-951874d6ee12",
+   "distance": 0.016
+  },
+  "review": "approved"
+ },
+ "daves-picks-volume-48": {
+  "file": "/covers/daves-picks-volume-48.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/e842eb6f-8898-4bff-819a-29e64d6cc011",
+   "distance": 0.004
+  },
+  "review": "approved"
+ },
+ "daves-picks-volume-49": {
+  "file": "/covers/daves-picks-volume-49.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/74763550-d65d-4068-abf0-e0c9510015fe",
+   "distance": 0.043
+  },
+  "review": "approved"
+ },
+ "daves-picks-volume-5": {
+  "file": "/covers/daves-picks-volume-5.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "daves-picks-volume-50": {
+  "file": "/covers/daves-picks-volume-50.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "daves-picks-volume-51": {
+  "file": "/covers/daves-picks-volume-51.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/a8328bb9-2afe-4418-925a-73f8a17a0493",
+   "distance": 0.02
+  },
+  "review": "approved"
+ },
+ "daves-picks-volume-52": {
+  "file": "/covers/daves-picks-volume-52.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "daves-picks-volume-53": {
+  "file": "/covers/daves-picks-volume-53.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "daves-picks-volume-54": {
+  "file": "/covers/daves-picks-volume-54.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/61e21ef5-2959-4db4-b557-e968ad522528",
+   "distance": 0.004
+  },
+  "review": "approved"
+ },
+ "daves-picks-volume-55": {
+  "file": "/covers/daves-picks-volume-55.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "daves-picks-volume-56": {
+  "file": "/covers/daves-picks-volume-56.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/387cc83f-141e-49bf-97ae-56010e236cf3",
+   "distance": 0.008
+  },
+  "review": "approved"
+ },
+ "daves-picks-volume-57": {
+  "file": "/covers/daves-picks-volume-57.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "daves-picks-volume-58": {
+  "file": "/covers/daves-picks-volume-58.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/01cafe84-7d7d-4935-a28c-e30fd1ab6ca3",
+   "distance": 0.02
+  },
+  "review": "approved"
+ },
+ "daves-picks-volume-59": {
+  "file": "/covers/daves-picks-volume-59.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "daves-picks-volume-6": {
+  "file": "/covers/daves-picks-volume-6.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "daves-picks-volume-60": {
+  "file": "/covers/daves-picks-volume-60.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "daves-picks-volume-7": {
+  "file": "/covers/daves-picks-volume-7.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "daves-picks-volume-8": {
+  "file": "/covers/daves-picks-volume-8.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "daves-picks-volume-9": {
+  "file": "/covers/daves-picks-volume-9.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "dawn-of-the-dead-doc": {
+  "file": "/covers/dawn-of-the-dead-doc.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "dead-ahead": {
+  "file": "/covers/dead-ahead.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "dead-in-cornell-volume-1": {
+  "file": "/covers/dead-in-cornell-volume-1.webp",
+  "source": "muse",
+  "museSource": "marketplace listing image (eBay)",
+  "museSourceUrl": "https://i.ebayimg.com/thumbs/images/g/oXoAAOSwoTVlWluR/s-l500.jpg",
+  "museApproved": null,
+  "review": "pending"
+ },
+ "dead-in-cornell-volume-2": {
+  "file": "/covers/dead-in-cornell-volume-2.webp",
+  "source": "muse",
+  "museSource": "marketplace listing image (CloudFront CDN)",
+  "museSourceUrl": "https://d1e9ycqe323hkh.cloudfront.net/items/301798926762.jpg",
+  "museApproved": null,
+  "review": "pending"
+ },
+ "dead-set": {
+  "file": "/covers/dead-set.webp",
+  "source": "muse",
+  "museSource": "Cover Art Archive (MusicBrainz)",
+  "museSourceUrl": null,
+  "museApproved": null,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/ca8b9338-5923-4969-aeda-b3b75314fc53",
+   "distance": 0.016
+  },
+  "review": "approved"
+ },
+ "dead-zone-the-grateful-dead-cd-collection-1977-1987": {
+  "file": "/covers/dead-zone-the-grateful-dead-cd-collection-1977-1987.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "dicks-picks-volume-1": {
+  "file": "/covers/dicks-picks-volume-1.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "dicks-picks-volume-10": {
+  "file": "/covers/dicks-picks-volume-10.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/282b82a2-33ea-35f8-9dc7-370921c76ae2",
+   "distance": 0.012
+  },
+  "review": "approved"
+ },
+ "dicks-picks-volume-11": {
+  "file": "/covers/dicks-picks-volume-11.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/373b307b-5afc-3b92-ad77-c7efcfd7deb3",
+   "distance": 0.008
+  },
+  "review": "approved"
+ },
+ "dicks-picks-volume-12": {
+  "file": "/covers/dicks-picks-volume-12.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/d3e9f885-f616-34ac-aa1f-20e8e5e2be3f",
+   "distance": 0.039
+  },
+  "review": "approved"
+ },
+ "dicks-picks-volume-13": {
+  "file": "/covers/dicks-picks-volume-13.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/83d4a099-9fb4-3d55-b00d-6a523539d6db",
+   "distance": 0.039
+  },
+  "review": "approved"
+ },
+ "dicks-picks-volume-14": {
+  "file": "/covers/dicks-picks-volume-14.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/8d892515-f4d0-328e-a311-d738c8a3ae2f",
+   "distance": 0.055
+  },
+  "review": "approved"
+ },
+ "dicks-picks-volume-15": {
+  "file": "/covers/dicks-picks-volume-15.webp",
+  "source": "muse",
+  "museSource": "Cover Art Archive (MusicBrainz)",
+  "museSourceUrl": null,
+  "museApproved": null,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/4cdc14db-6d12-3013-a105-838623d8ba13",
+   "distance": 0.031
+  },
+  "review": "approved"
+ },
+ "dicks-picks-volume-16": {
+  "file": "/covers/dicks-picks-volume-16.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/49eca566-d3b1-367e-97a2-25fc25f3d4cd",
+   "distance": 0.078
+  },
+  "review": "approved"
+ },
+ "dicks-picks-volume-17": {
+  "file": "/covers/dicks-picks-volume-17.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/88ca6e5c-b3bf-368f-bd62-ed271a60912d",
+   "distance": 0.047
+  },
+  "review": "approved"
+ },
+ "dicks-picks-volume-18": {
+  "file": "/covers/dicks-picks-volume-18.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/3b0e1e0a-0d2d-3998-8261-c7b330eb3b18",
+   "distance": 0.047
+  },
+  "review": "approved"
+ },
+ "dicks-picks-volume-19": {
+  "file": "/covers/dicks-picks-volume-19.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "dicks-picks-volume-2": {
+  "file": "/covers/dicks-picks-volume-2.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "apple",
+   "sourceUrl": "https://music.apple.com/us/album/dicks-picks-vol-2-10-31-71-ohio-theater-columbus-oh/307797167?uo=4",
+   "distance": 0.047
+  },
+  "review": "approved"
+ },
+ "dicks-picks-volume-20": {
+  "file": "/covers/dicks-picks-volume-20.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "apple",
+   "sourceUrl": "https://music.apple.com/us/album/dicks-picks-vol-20-9-25-76-capital-centre-landover/308726301?uo=4",
+   "distance": 0.0
+  },
+  "review": "approved"
+ },
+ "dicks-picks-volume-21": {
+  "file": "/covers/dicks-picks-volume-21.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/7d1ae76b-b7e7-3acb-8d66-9ebdc0e0660b",
+   "distance": 0.027
+  },
+  "review": "approved"
+ },
+ "dicks-picks-volume-22": {
+  "file": "/covers/dicks-picks-volume-22.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/91856c34-d7f4-33af-b38e-dd6b1b4f70c4",
+   "distance": 0.012
+  },
+  "review": "approved"
+ },
+ "dicks-picks-volume-23": {
+  "file": "/covers/dicks-picks-volume-23.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/16f69f9d-aba2-32d8-81b8-6be2bdc974b3",
+   "distance": 0.016
+  },
+  "review": "approved"
+ },
+ "dicks-picks-volume-24": {
+  "file": "/covers/dicks-picks-volume-24.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/75cb20ea-2fbb-3355-b1d4-98402120a6d7",
+   "distance": 0.031
+  },
+  "review": "approved"
+ },
+ "dicks-picks-volume-25": {
+  "file": "/covers/dicks-picks-volume-25.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/255197a6-d9d7-31eb-94b9-31247d3c4256",
+   "distance": 0.047
+  },
+  "review": "approved"
+ },
+ "dicks-picks-volume-26": {
+  "file": "/covers/dicks-picks-volume-26.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/7466a60b-766c-3e6a-a4be-041cbb2bc380",
+   "distance": 0.02
+  },
+  "review": "approved"
+ },
+ "dicks-picks-volume-27": {
+  "file": "/covers/dicks-picks-volume-27.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "apple",
+   "sourceUrl": "https://music.apple.com/us/album/dicks-picks-vol-27-12-16-92-oakland-coliseum-arena-oakland-ca/307799423?uo=4",
+   "distance": 0.027
+  },
+  "review": "approved"
+ },
+ "dicks-picks-volume-28": {
+  "file": "/covers/dicks-picks-volume-28.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/177622e7-7e8f-3b64-8c99-5ef6d37d5521",
+   "distance": 0.055
+  },
+  "review": "approved"
+ },
+ "dicks-picks-volume-29": {
+  "file": "/covers/dicks-picks-volume-29.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "dicks-picks-volume-3": {
+  "file": "/covers/dicks-picks-volume-3.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/ca92b11f-5294-3fc5-91ba-8df9570728dd",
+   "distance": 0.184
+  },
+  "review": "approved"
+ },
+ "dicks-picks-volume-30": {
+  "file": "/covers/dicks-picks-volume-30.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/d62cc225-b76f-3a4a-a008-f4144479d532",
+   "distance": 0.062
+  },
+  "review": "approved"
+ },
+ "dicks-picks-volume-31": {
+  "file": "/covers/dicks-picks-volume-31.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/88897e2c-f826-36bc-87d6-0bc40d11caa2",
+   "distance": 0.012
+  },
+  "review": "approved"
+ },
+ "dicks-picks-volume-32": {
+  "file": "/covers/dicks-picks-volume-32.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/7beb3370-77f2-3217-b209-2899695c2afa",
+   "distance": 0.027
+  },
+  "review": "approved"
+ },
+ "dicks-picks-volume-33": {
+  "file": "/covers/dicks-picks-volume-33.webp",
+  "source": "muse",
+  "museSource": "Cover Art Archive (MusicBrainz)",
+  "museSourceUrl": null,
+  "museApproved": null,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/0a9fc0d5-4523-37a2-a9f4-f96f96712c4c",
+   "distance": 0.012
+  },
+  "review": "approved"
+ },
+ "dicks-picks-volume-34": {
+  "file": "/covers/dicks-picks-volume-34.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/1fa6ad13-8c62-3a16-8cea-f46ddfb777c7",
+   "distance": 0.016
+  },
+  "review": "approved"
+ },
+ "dicks-picks-volume-35": {
+  "file": "/covers/dicks-picks-volume-35.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/9a0ab424-bb1b-3880-8a85-c30e186fca25",
+   "distance": 0.035
+  },
+  "review": "approved"
+ },
+ "dicks-picks-volume-36": {
+  "file": "/covers/dicks-picks-volume-36.webp",
+  "source": "muse",
+  "museSource": "Cover Art Archive (MusicBrainz)",
+  "museSourceUrl": null,
+  "museApproved": null,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/bf1847b5-dade-3d62-8076-d557d2641b2b",
+   "distance": 0.016
+  },
+  "review": "approved"
+ },
+ "dicks-picks-volume-4": {
+  "file": "/covers/dicks-picks-volume-4.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "apple",
+   "sourceUrl": "https://music.apple.com/us/album/dicks-picks-vol-4-2-13-70-2-14-70-fillmore-east-new-york-ny/307936171?uo=4",
+   "distance": 0.086
+  },
+  "review": "approved"
+ },
+ "dicks-picks-volume-5": {
+  "file": "/covers/dicks-picks-volume-5.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "dicks-picks-volume-6": {
+  "file": "/covers/dicks-picks-volume-6.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/de20cde7-c960-3e79-a433-a631caaaaccf",
+   "distance": 0.043
+  },
+  "review": "approved"
+ },
+ "dicks-picks-volume-7": {
+  "file": "/covers/dicks-picks-volume-7.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/e1d2304d-72d6-3083-a193-5aed1d696259",
+   "distance": 0.004
+  },
+  "review": "approved"
+ },
+ "dicks-picks-volume-8": {
+  "file": "/covers/dicks-picks-volume-8.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/c55aaca7-70b3-3f36-a9b2-2bb39525db76",
+   "distance": 0.062
+  },
+  "review": "approved"
+ },
+ "dicks-picks-volume-9": {
+  "file": "/covers/dicks-picks-volume-9.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "apple",
+   "sourceUrl": "https://music.apple.com/us/album/dicks-picks-vol-9-9-16-90-madison-square-garden-new-york-ny/307801296?uo=4",
+   "distance": 0.012
+  },
+  "review": "approved"
+ },
+ "downhill-from-here": {
+  "file": "/covers/downhill-from-here.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "dozin-at-the-knick": {
+  "file": "/covers/dozin-at-the-knick.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/9fad0ab0-36fd-3d30-bbf6-f4f61feaea32",
+   "distance": 0.066
+  },
+  "review": "approved"
+ },
+ "duke-78": {
+  "file": "/covers/duke-78.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/ee0df548-95c4-426e-8743-399620a4283f",
+   "distance": 0.004
+  },
+  "review": "approved"
+ },
+ "dylan-and-the-dead": {
+  "file": "/covers/dylan-and-the-dead.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/af55aa7c-2923-39d4-b8f4-3e8e48e2cf38",
+   "distance": 0.148
+  },
+  "review": "approved"
+ },
+ "earthquake-country-the-lost-album": {
+  "file": "/covers/earthquake-country-the-lost-album.webp",
+  "source": "muse",
+  "museSource": "marketplace listing image (Etsy)",
+  "museSourceUrl": "https://i.etsystatic.com/20488031/r/il/e636fc/6771917897/il_1080xN.6771917897_hy0s.jpg",
+  "museApproved": null,
+  "review": "pending"
+ },
+ "enjoying-the-ride": {
+  "file": "/covers/enjoying-the-ride.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/0a033e73-9fd9-4c7e-8745-b6becef168f8",
+   "distance": 0.016
+  },
+  "review": "approved"
+ },
+ "europe-72": {
+  "file": "/covers/europe-72.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "europe-72-the-complete-recordings": {
+  "file": "/covers/europe-72-the-complete-recordings.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "europe-72-volume-2": {
+  "file": "/covers/europe-72-volume-2.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/b3edb452-e060-4acd-b544-8df7ac81ba08",
+   "distance": 0.012
+  },
+  "review": "approved"
+ },
+ "evolve": {
+  "file": "/covers/evolve.webp",
+  "source": "muse",
+  "museSource": "Cover Art Archive (MusicBrainz)",
+  "museSourceUrl": null,
+  "museApproved": null,
+  "corroborated": {
+   "source": "apple",
+   "sourceUrl": "https://music.apple.com/us/album/evolve/1746984616?uo=4",
+   "distance": 0.031
+  },
+  "review": "approved"
+ },
+ "fallout-from-the-phil-zone": {
+  "file": "/covers/fallout-from-the-phil-zone.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/71b9cd2f-f67b-3696-a22b-cdb45c5065f0",
+   "distance": 0.117
+  },
+  "review": "approved"
+ },
+ "family-dog-at-the-great-highway-april-18-1970": {
+  "file": "/covers/family-dog-at-the-great-highway-april-18-1970.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "fare-thee-well-complete": {
+  "file": "/covers/fare-thee-well-complete.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "farmhouse": {
+  "file": "/covers/farmhouse.webp",
+  "source": "muse",
+  "museSource": "Cover Art Archive (MusicBrainz)",
+  "museSourceUrl": null,
+  "museApproved": null,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/9778a2aa-34eb-3d0c-8328-32a754b9c6fd",
+   "distance": 0.004
+  },
+  "review": "approved"
+ },
+ "festival-express": {
+  "file": "/covers/festival-express.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "fillmore-at-last": {
+  "review": "none"
+ },
+ "fillmore-auditorium-july-3-1966": {
+  "file": "/covers/fillmore-auditorium-july-3-1966.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "fillmore-west-1969-3-cd-highlights": {
+  "file": "/covers/fillmore-west-1969-3-cd-highlights.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "fillmore-west-1969-february-27th": {
+  "file": "/covers/fillmore-west-1969-february-27th.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/9b29e42a-e56c-4cfa-9ee6-78ea5edf9cbc",
+   "distance": 0.043
+  },
+  "review": "approved"
+ },
+ "fillmore-west-1969-february-28th": {
+  "file": "/covers/fillmore-west-1969-february-28th.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/6ec5e35f-fdb8-4e04-bbb2-c7e4e20ae96c",
+   "distance": 0.02
+  },
+  "review": "approved"
+ },
+ "fillmore-west-1969-march-1st": {
+  "file": "/covers/fillmore-west-1969-march-1st.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "fillmore-west-1969-march-2nd": {
+  "file": "/covers/fillmore-west-1969-march-2nd.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "fillmore-west-1969-the-complete-recordings": {
+  "file": "/covers/fillmore-west-1969-the-complete-recordings.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "flashback-with-the-grateful-dead": {
+  "file": "/covers/flashback-with-the-grateful-dead.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/273f49db-b351-4ef2-a60a-16234a548ed5",
+   "distance": 0.0
+  },
+  "review": "approved"
+ },
+ "for-the-faithful": {
+  "file": "/covers/for-the-faithful.webp",
+  "source": "muse",
+  "museSource": "retailer page (image search)",
+  "museSourceUrl": "https://vinniesvantasticvinyl.company.site/products/grateful-dead-for-the-faithful",
+  "museApproved": null,
+  "review": "approved"
+ },
+ "formerly-the-warlocks": {
+  "file": "/covers/formerly-the-warlocks.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/761c1d87-ced0-4895-ba43-6eaff271879e",
+   "distance": 0.012
+  },
+  "review": "approved"
+ },
+ "fox-theatre-st-louis-december-10-1971": {
+  "file": "/covers/fox-theatre-st-louis-december-10-1971.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "friend-of-the-devils-april-1978": {
+  "file": "/covers/friend-of-the-devils-april-1978.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/1f65312a-53e7-42cd-a7c7-755e7a8c1b9a",
+   "distance": 0.008
+  },
+  "review": "approved"
+ },
+ "from-the-mars-hotel": {
+  "file": "/covers/from-the-mars-hotel.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/4994cbe4-228f-3f20-b519-8957d4c19ee4",
+   "distance": 0.148
+  },
+  "review": "approved"
+ },
+ "fuego": {
+  "file": "/covers/fuego.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/98982e44-87af-4126-bfe3-77ef277deab3",
+   "distance": 0.047
+  },
+  "review": "approved"
+ },
+ "giants-stadium-box": {
+  "file": "/covers/giants-stadium-box.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/d0249401-6a5f-468d-997a-fa2a8b0fca46",
+   "distance": 0.02
+  },
+  "review": "approved"
+ },
+ "go-to-heaven": {
+  "file": "/covers/go-to-heaven.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "go-to-nassau": {
+  "file": "/covers/go-to-nassau.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/d599c713-bdfe-3cf5-8ba0-1673461ac3a3",
+   "distance": 0.031
+  },
+  "review": "approved"
+ },
+ "grateful-dead-movie": {
+  "file": "/covers/grateful-dead-movie.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "grateful-dead-origins": {
+  "file": "/covers/grateful-dead-origins.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "grateful-dead-records-collection": {
+  "file": "/covers/grateful-dead-records-collection.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "grateful-dead-skull-and-roses": {
+  "file": "/covers/grateful-dead-skull-and-roses.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "gratest-hits": {
+  "file": "/covers/gratest-hits.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "apple",
+   "sourceUrl": "https://music.apple.com/us/album/gratest-hits/1817738177?uo=4",
+   "distance": 0.016
+  },
+  "review": "approved"
+ },
+ "hampton-comes-alive": {
+  "file": "/covers/hampton-comes-alive.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "hampton-winston-salem-97": {
+  "file": "/covers/hampton-winston-salem-97.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "apple",
+   "sourceUrl": "https://music.apple.com/us/album/hampton-winston-salem-97-live/482495410?uo=4",
+   "distance": 0.008
+  },
+  "review": "approved"
+ },
+ "here-comes-sunshine-1973": {
+  "file": "/covers/here-comes-sunshine-1973.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/e96a6bd7-90d2-498b-b195-d4edb1f08e50",
+   "distance": 0.008
+  },
+  "review": "approved"
+ },
+ "historic-dead": {
+  "file": "/covers/historic-dead.webp",
+  "source": "muse",
+  "museSource": "retailer listing image (vinyltribes.com)",
+  "museSourceUrl": "https://vinyltribes.com/74110-large_default/grateful-dead-historic-dead.jpg",
+  "museApproved": null,
+  "review": "approved"
+ },
+ "history-of-the-grateful-dead-volume-one-bears-choice": {
+  "file": "/covers/history-of-the-grateful-dead-volume-one-bears-choice.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "hoist": {
+  "file": "/covers/hoist.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "hollywood-festival-ozit": {
+  "file": "/covers/hollywood-festival-ozit.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "houston-texas-november-18-1972": {
+  "file": "/covers/houston-texas-november-18-1972.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "hundred-year-hall": {
+  "file": "/covers/hundred-year-hall.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/21a0a3db-7f1e-312c-8c87-d19c5d0c9e13",
+   "distance": 0.059
+  },
+  "review": "approved"
+ },
+ "in-and-out-of-the-garden-madison-square-garden-81-82-83": {
+  "file": "/covers/in-and-out-of-the-garden-madison-square-garden-81-82-83.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/0b81a1c5-5756-4029-bb42-9191945f1532",
+   "distance": 0.016
+  },
+  "review": "approved"
+ },
+ "in-the-dark": {
+  "file": "/covers/in-the-dark.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/94e4d9a1-d6c0-3c16-8f35-820ca6780e4e",
+   "distance": 0.035
+  },
+  "review": "approved"
+ },
+ "infrared-roses": {
+  "file": "/covers/infrared-roses.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/b5d5905b-45d3-38b0-b067-c98aafb1de65",
+   "distance": 0.098
+  },
+  "review": "approved"
+ },
+ "joy": {
+  "file": "/covers/joy.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/4831a0b6-a62c-4995-b01b-29ab2b175aff",
+   "distance": 0.129
+  },
+  "review": "approved"
+ },
+ "july-1978-the-complete-recordings": {
+  "file": "/covers/july-1978-the-complete-recordings.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/399df1ca-f362-4dd5-87c7-e5b15497faa3",
+   "distance": 0.008
+  },
+  "review": "approved"
+ },
+ "july-29-1966-p-n-e-garden-auditorium-vancouver": {
+  "file": "/covers/july-29-1966-p-n-e-garden-auditorium-vancouver.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "june-1976": {
+  "file": "/covers/june-1976.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "junta": {
+  "file": "/covers/junta.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/f5c7ae16-cee8-345e-9e0a-cc22ce40b769",
+   "distance": 0.07
+  },
+  "review": "approved"
+ },
+ "ladies-and-gentlemen-the-grateful-dead": {
+  "file": "/covers/ladies-and-gentlemen-the-grateful-dead.webp",
+  "source": "muse",
+  "museSource": "Cover Art Archive (MusicBrainz)",
+  "museSourceUrl": null,
+  "museApproved": null,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/f4b1b4f3-9c9d-32cc-b187-7687330b709f",
+   "distance": 0.012
+  },
+  "review": "approved"
+ },
+ "lawn-boy": {
+  "file": "/covers/lawn-boy.webp",
+  "source": "muse",
+  "museSource": "Cover Art Archive (MusicBrainz)",
+  "museSourceUrl": null,
+  "museApproved": null,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/dcc86c28-67f5-30f4-b1c6-1aaf621a99ab",
+   "distance": 0.016
+  },
+  "review": "approved"
+ },
+ "light-into-ashes": {
+  "file": "/covers/light-into-ashes.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "listen-to-the-river-st-louis-71-72-73": {
+  "file": "/covers/listen-to-the-river-st-louis-71-72-73.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/a257e31b-cdc1-4c8d-92c9-34cc3f53ef67",
+   "distance": 0.031
+  },
+  "review": "approved"
+ },
+ "live-at-auditorium-theatre-chicago-june-29-1976-first-set": {
+  "review": "none"
+ },
+ "live-at-hampton-coliseum-may-4-1979": {
+  "file": "/covers/live-at-hampton-coliseum-may-4-1979.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "live-at-the-cow-palace": {
+  "file": "/covers/live-at-the-cow-palace.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "live-at-the-fillmore-east-2-11-69": {
+  "file": "/covers/live-at-the-fillmore-east-2-11-69.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "live-at-tivoli-1972": {
+  "file": "/covers/live-at-tivoli-1972.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "live-at-winterland-december-31-1971-bootleg": {
+  "file": "/covers/live-at-winterland-december-31-1971-bootleg.webp",
+  "source": "muse",
+  "museSource": "marketplace listing image (CloudFront CDN)",
+  "museSourceUrl": "https://d1e9ycqe323hkh.cloudfront.net/items/385632646781.jpg",
+  "museApproved": null,
+  "review": "pending"
+ },
+ "live-dead": {
+  "file": "/covers/live-dead.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "live-in-concert-box": {
+  "file": "/covers/live-in-concert-box.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "live-in-herouville-france-june-21-1971": {
+  "file": "/covers/live-in-herouville-france-june-21-1971.webp",
+  "source": "muse",
+  "museSource": "marketplace listing image (CloudFront CDN)",
+  "museSourceUrl": "https://d4q8jbdc3dbnf.cloudfront.net/user/817012/c666ed4bc68323135ae614a4a8a3a51b.jpg",
+  "museApproved": null,
+  "review": "pending"
+ },
+ "live-phish-02-28-03": {
+  "file": "/covers/live-phish-02-28-03.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "live-phish-07-15-03": {
+  "file": "/covers/live-phish-07-15-03.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "live-phish-07-29-03": {
+  "file": "/covers/live-phish-07-29-03.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "live-phish-island-tour-april-2-1998": {
+  "file": "/covers/live-phish-island-tour-april-2-1998.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "live-phish-island-tour-april-3-1998": {
+  "file": "/covers/live-phish-island-tour-april-3-1998.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "live-phish-island-tour-april-4-1998": {
+  "file": "/covers/live-phish-island-tour-april-4-1998.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "live-phish-island-tour-april-5-1998": {
+  "file": "/covers/live-phish-island-tour-april-5-1998.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "live-phish-volume-1": {
+  "file": "/covers/live-phish-volume-1.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "apple",
+   "sourceUrl": "https://music.apple.com/us/album/live-phish-volume-1-12-14-95-broome-county-arena-binghamton/304198143?uo=4",
+   "distance": 0.012
+  },
+  "review": "approved"
+ },
+ "live-phish-volume-10": {
+  "file": "/covers/live-phish-volume-10.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "live-phish-volume-11": {
+  "file": "/covers/live-phish-volume-11.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "live-phish-volume-12": {
+  "file": "/covers/live-phish-volume-12.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "apple",
+   "sourceUrl": "https://music.apple.com/us/album/live-phish-volume-12-8-13-96-deer-creek-music-center/304299259?uo=4",
+   "distance": 0.004
+  },
+  "review": "approved"
+ },
+ "live-phish-volume-13": {
+  "file": "/covers/live-phish-volume-13.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "live-phish-volume-14": {
+  "file": "/covers/live-phish-volume-14.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "live-phish-volume-15": {
+  "file": "/covers/live-phish-volume-15.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "apple",
+   "sourceUrl": "https://music.apple.com/us/album/live-phish-volume-15-10-31-96-the-omni-atlanta-ga/304300077?uo=4",
+   "distance": 0.008
+  },
+  "review": "approved"
+ },
+ "live-phish-volume-16": {
+  "file": "/covers/live-phish-volume-16.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "live-phish-volume-17": {
+  "file": "/covers/live-phish-volume-17.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/2d2e03e3-144d-3bbe-8c36-2d890841f6ed",
+   "distance": 0.012
+  },
+  "review": "approved"
+ },
+ "live-phish-volume-18": {
+  "file": "/covers/live-phish-volume-18.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "apple",
+   "sourceUrl": "https://music.apple.com/us/album/live-phish-volume-18-5-7-94-the-bomb-factory-dallas-tx/304200043?uo=4",
+   "distance": 0.016
+  },
+  "review": "approved"
+ },
+ "live-phish-volume-19": {
+  "file": "/covers/live-phish-volume-19.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "live-phish-volume-2": {
+  "file": "/covers/live-phish-volume-2.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "apple",
+   "sourceUrl": "https://music.apple.com/us/album/live-phish-volume-2-7-16-94-sugarbush-summerstage-north/304197196?uo=4",
+   "distance": 0.008
+  },
+  "review": "approved"
+ },
+ "live-phish-volume-20": {
+  "file": "/covers/live-phish-volume-20.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/12c03131-1603-3de2-abf3-07a0777a7696",
+   "distance": 0.02
+  },
+  "review": "approved"
+ },
+ "live-phish-volume-3": {
+  "file": "/covers/live-phish-volume-3.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "apple",
+   "sourceUrl": "https://music.apple.com/us/album/live-phish-volume-3-9-14-00-darien-lake-peforming-arts/304198504?uo=4",
+   "distance": 0.004
+  },
+  "review": "approved"
+ },
+ "live-phish-volume-4": {
+  "file": "/covers/live-phish-volume-4.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "apple",
+   "sourceUrl": "https://music.apple.com/us/album/live-phish-volume-4-6-14-00-drum-logos-fukuoka-japan/304198881?uo=4",
+   "distance": 0.004
+  },
+  "review": "approved"
+ },
+ "live-phish-volume-5": {
+  "file": "/covers/live-phish-volume-5.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "apple",
+   "sourceUrl": "https://music.apple.com/us/album/live-phish-volume-5-7-8-00-alpine-valley-music-theater/304198338?uo=4",
+   "distance": 0.008
+  },
+  "review": "approved"
+ },
+ "live-phish-volume-6": {
+  "file": "/covers/live-phish-volume-6.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "apple",
+   "sourceUrl": "https://music.apple.com/us/album/live-phish-volume-6-11-27-98-the-centrum-worcester-ma/304199076?uo=4",
+   "distance": 0.008
+  },
+  "review": "approved"
+ },
+ "live-phish-volume-7": {
+  "file": "/covers/live-phish-volume-7.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "apple",
+   "sourceUrl": "https://music.apple.com/us/album/live-phish-volume-7-8-14-93-world-music-theatre-tinley-park-il/304269099?uo=4",
+   "distance": 0.004
+  },
+  "review": "approved"
+ },
+ "live-phish-volume-8": {
+  "file": "/covers/live-phish-volume-8.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "apple",
+   "sourceUrl": "https://music.apple.com/us/album/live-phish-volume-8-7-10-99-e-centre-camden-nj/304287409?uo=4",
+   "distance": 0.012
+  },
+  "review": "approved"
+ },
+ "live-phish-volume-9": {
+  "file": "/covers/live-phish-volume-9.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "apple",
+   "sourceUrl": "https://music.apple.com/us/album/live-phish-volume-9-8-26-89-townshend-family-park-townshend/304292993?uo=4",
+   "distance": 0.008
+  },
+  "review": "approved"
+ },
+ "long-strange-trip": {
+  "file": "/covers/long-strange-trip.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "long-strange-trip-soundtrack": {
+  "file": "/covers/long-strange-trip-soundtrack.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "longest-day-box": {
+  "file": "/covers/longest-day-box.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "lp-on-lp-01": {
+  "file": "/covers/lp-on-lp-01.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/2d8a49e6-9e41-4839-b010-8e1bc1c4aeb8",
+   "distance": 0.004
+  },
+  "review": "approved"
+ },
+ "lp-on-lp-02": {
+  "file": "/covers/lp-on-lp-02.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/41118ee6-5f86-41cd-99a2-fd9c352506ef",
+   "distance": 0.004
+  },
+  "review": "approved"
+ },
+ "lp-on-lp-03": {
+  "file": "/covers/lp-on-lp-03.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/45dfd9ec-9553-4e51-b9d5-e6ec7606aa6b",
+   "distance": 0.008
+  },
+  "review": "approved"
+ },
+ "lp-on-lp-04": {
+  "file": "/covers/lp-on-lp-04.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "lp-on-lp-05": {
+  "file": "/covers/lp-on-lp-05.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "lp-on-lp-06": {
+  "file": "/covers/lp-on-lp-06.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/b4ec2cf6-3258-425f-a4ea-e3b7f58598ab",
+   "distance": 0.0
+  },
+  "review": "approved"
+ },
+ "lp-on-lp-07": {
+  "file": "/covers/lp-on-lp-07.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "lp-on-lp-08": {
+  "file": "/covers/lp-on-lp-08.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "lyceum-72-the-complete-recordings": {
+  "file": "/covers/lyceum-72-the-complete-recordings.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/0eccb31e-247e-41bf-aedf-874312c5799d",
+   "distance": 0.012
+  },
+  "review": "approved"
+ },
+ "lyceum-theatre-london-may-26-1972": {
+  "file": "/covers/lyceum-theatre-london-may-26-1972.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "madison-square-garden-march-9-1981": {
+  "file": "/covers/madison-square-garden-march-9-1981.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "may-1977": {
+  "file": "/covers/may-1977.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/63379f48-45f3-4417-87b6-005dc5200297",
+   "distance": 0.031
+  },
+  "review": "approved"
+ },
+ "may-1977-get-shown-the-light": {
+  "file": "/covers/may-1977-get-shown-the-light.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "memorial-auditorium-buffalo-may-9-1977": {
+  "file": "/covers/memorial-auditorium-buffalo-may-9-1977.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "merriweather-june-30-1985": {
+  "file": "/covers/merriweather-june-30-1985.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "new-jersey-broadcast-1977-volume-two": {
+  "file": "/covers/new-jersey-broadcast-1977-volume-two.webp",
+  "source": "muse",
+  "museSource": "retailer listing image (Shopify/Shoplightspeed CDN)",
+  "museSourceUrl": "https://cdn.shoplightspeed.com/shops/635515/files/71672641/1024x1024x2/grateful-dead-new-jersey-1977-volume-2.jpg",
+  "museApproved": null,
+  "review": "approved"
+ },
+ "new-years-eve-1993-live-at-worcester-centrum": {
+  "file": "/covers/new-years-eve-1993-live-at-worcester-centrum.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "apple",
+   "sourceUrl": "https://music.apple.com/us/album/new-years-eve-1993-live-at-worcester-centrum/1882030870?uo=4",
+   "distance": 0.02
+  },
+  "review": "approved"
+ },
+ "new-years-eve-1995": {
+  "file": "/covers/new-years-eve-1995.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "niagara-falls": {
+  "file": "/covers/niagara-falls.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "night-at-family-dog": {
+  "file": "/covers/night-at-family-dog.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "nightfall-of-diamonds": {
+  "file": "/covers/nightfall-of-diamonds.webp",
+  "source": "muse",
+  "museSource": "Cover Art Archive (MusicBrainz)",
+  "museSourceUrl": null,
+  "museApproved": null,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/76f29604-cc1b-394c-8199-1da0bcb48a28",
+   "distance": 0.02
+  },
+  "review": "approved"
+ },
+ "old-renaissance-faire": {
+  "file": "/covers/old-renaissance-faire.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "on-a-back-porch-volume-1": {
+  "file": "/covers/on-a-back-porch-volume-1.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "on-a-back-porch-volume-2": {
+  "file": "/covers/on-a-back-porch-volume-2.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "on-a-back-porch-volume-3": {
+  "file": "/covers/on-a-back-porch-volume-3.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "on-a-back-porch-volume-4": {
+  "file": "/covers/on-a-back-porch-volume-4.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "one-from-the-vault": {
+  "file": "/covers/one-from-the-vault.webp",
+  "source": "muse",
+  "museSource": "Cover Art Archive (MusicBrainz)",
+  "museSourceUrl": null,
+  "museApproved": null,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/4a0d2f00-25b6-3239-988c-6d83ce332e61",
+   "distance": 0.047
+  },
+  "review": "approved"
+ },
+ "pacific-northwest-73-74-believe-it-if-you-need-it-3-cd-highlights": {
+  "file": "/covers/pacific-northwest-73-74-believe-it-if-you-need-it-3-cd-highlights.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "pacific-northwest-73-74-the-complete-recordings": {
+  "file": "/covers/pacific-northwest-73-74-the-complete-recordings.webp",
+  "source": "muse",
+  "museSource": "Cover Art Archive (MusicBrainz)",
+  "museSourceUrl": null,
+  "museApproved": null,
+  "review": "approved"
+ },
+ "party-time": {
+  "file": "/covers/party-time.webp",
+  "source": "muse",
+  "museSource": "Cover Art Archive (MusicBrainz)",
+  "museSourceUrl": null,
+  "museApproved": null,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/e0c9f2dc-e23a-4b38-b000-4d88d4c4127f",
+   "distance": 0.0
+  },
+  "review": "approved"
+ },
+ "philadelphia-bootleg": {
+  "file": "/covers/philadelphia-bootleg.webp",
+  "source": "muse",
+  "museSource": "retailer listing image (shop-pro.jp)",
+  "museSourceUrl": "https://img02.shop-pro.jp/PA01008/682/product/189514846_th.jpg?cmsp_timestamp=20251125162353",
+  "museApproved": null,
+  "review": "approved"
+ },
+ "phish-alpine-valley-2010": {
+  "file": "/covers/phish-alpine-valley-2010.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "apple",
+   "sourceUrl": "https://music.apple.com/us/album/alpine-valley-2010-live/406936070?uo=4",
+   "distance": 0.004
+  },
+  "review": "approved"
+ },
+ "phish-bittersweet-motel": {
+  "file": "/covers/phish-bittersweet-motel.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "phish-clifford-ball": {
+  "file": "/covers/phish-clifford-ball.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "phish-coral-sky": {
+  "file": "/covers/phish-coral-sky.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/878ea548-bbbe-4fce-9287-575d5b651e81",
+   "distance": 0.035
+  },
+  "review": "approved"
+ },
+ "phish-gamehenge-great-woods-1994": {
+  "review": "none"
+ },
+ "phish-it": {
+  "file": "/covers/phish-it.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "phish-joy-box": {
+  "file": "/covers/phish-joy-box.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "phish-live-in-brooklyn": {
+  "file": "/covers/phish-live-in-brooklyn.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/bd92d4c4-daca-3180-b449-07eb7462c790",
+   "distance": 0.012
+  },
+  "review": "approved"
+ },
+ "phish-live-in-utica": {
+  "file": "/covers/phish-live-in-utica.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "phish-live-in-vegas": {
+  "file": "/covers/phish-live-in-vegas.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "phish-specimens-of-beauty": {
+  "review": "none"
+ },
+ "phish-star-lake-98": {
+  "file": "/covers/phish-star-lake-98.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "apple",
+   "sourceUrl": "https://music.apple.com/us/album/star-lake-98-live/581780549?uo=4",
+   "distance": 0.02
+  },
+  "review": "approved"
+ },
+ "phish-the-white-tape": {
+  "file": "/covers/phish-the-white-tape.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "phish-vegas-96": {
+  "file": "/covers/phish-vegas-96.webp",
+  "source": "muse",
+  "museSource": "Cover Art Archive (MusicBrainz)",
+  "museSourceUrl": null,
+  "museApproved": null,
+  "review": "approved"
+ },
+ "phish-walnut-creek": {
+  "file": "/covers/phish-walnut-creek.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "playing-in-the-band-seattle-may-21-1974": {
+  "file": "/covers/playing-in-the-band-seattle-may-21-1974.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "portland-memorial-coliseum-may-19-1974": {
+  "file": "/covers/portland-memorial-coliseum-may-19-1974.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "postcards-of-the-hanging": {
+  "file": "/covers/postcards-of-the-hanging.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "apple",
+   "sourceUrl": "https://music.apple.com/us/album/postcards-of-the-hanging-grateful-dead-perform-the/307794171?uo=4",
+   "distance": 0.008
+  },
+  "review": "approved"
+ },
+ "rare-cuts-and-oddities-1966": {
+  "file": "/covers/rare-cuts-and-oddities-1966.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/a95b471d-1d22-4eb0-9f3f-f38eaba63bc7",
+   "distance": 0.152
+  },
+  "review": "approved"
+ },
+ "ready-or-not": {
+  "file": "/covers/ready-or-not.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/8d212a03-ea78-457c-a347-f445795ba31b",
+   "distance": 0.023
+  },
+  "review": "approved"
+ },
+ "reckoning": {
+  "file": "/covers/reckoning.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "apple",
+   "sourceUrl": "https://music.apple.com/us/album/reckoning-live/291317412?uo=4",
+   "distance": 0.02
+  },
+  "review": "approved"
+ },
+ "red-rocks-july-8-1978": {
+  "file": "/covers/red-rocks-july-8-1978.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "rfk-stadium-june-10-1973": {
+  "file": "/covers/rfk-stadium-june-10-1973.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "rift": {
+  "file": "/covers/rift.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/d2d9611b-0ea5-32e9-96c7-db903e63b96a",
+   "distance": 0.203
+  },
+  "review": "approved"
+ },
+ "road-trips-vol-1-no-1-fall-79": {
+  "file": "/covers/road-trips-vol-1-no-1-fall-79.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "road-trips-vol-1-no-2-october-77": {
+  "file": "/covers/road-trips-vol-1-no-2-october-77.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "road-trips-vol-1-no-3-summer-71": {
+  "file": "/covers/road-trips-vol-1-no-3-summer-71.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "road-trips-vol-1-no-4-from-egypt-with-love": {
+  "file": "/covers/road-trips-vol-1-no-4-from-egypt-with-love.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "road-trips-vol-2-no-1-madison-square-garden-september-90": {
+  "file": "/covers/road-trips-vol-2-no-1-madison-square-garden-september-90.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "road-trips-vol-2-no-2-carousel-ballroom-february-14-1968": {
+  "file": "/covers/road-trips-vol-2-no-2-carousel-ballroom-february-14-1968.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "road-trips-vol-2-no-3-wall-of-sound-june-74": {
+  "file": "/covers/road-trips-vol-2-no-3-wall-of-sound-june-74.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "road-trips-vol-2-no-4-cal-expo-93": {
+  "file": "/covers/road-trips-vol-2-no-4-cal-expo-93.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "road-trips-vol-3-no-1-oakland-december-28-1979": {
+  "file": "/covers/road-trips-vol-3-no-1-oakland-december-28-1979.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "road-trips-vol-3-no-2-austin-november-15-1971": {
+  "file": "/covers/road-trips-vol-3-no-2-austin-november-15-1971.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "road-trips-vol-3-no-3-fillmore-east-may-15-1970": {
+  "file": "/covers/road-trips-vol-3-no-3-fillmore-east-may-15-1970.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "road-trips-vol-3-no-4-penn-state-and-cornell-80": {
+  "file": "/covers/road-trips-vol-3-no-4-penn-state-and-cornell-80.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "road-trips-vol-4-no-1-big-rock-pow-wow-69": {
+  "file": "/covers/road-trips-vol-4-no-1-big-rock-pow-wow-69.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "road-trips-vol-4-no-2-april-fools-88": {
+  "file": "/covers/road-trips-vol-4-no-2-april-fools-88.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "road-trips-vol-4-no-3-denver-73": {
+  "file": "/covers/road-trips-vol-4-no-3-denver-73.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "road-trips-vol-4-no-4-spectrum-april-6-1982": {
+  "file": "/covers/road-trips-vol-4-no-4-spectrum-april-6-1982.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "road-trips-vol-4-no-5-boston-music-hall-june-9-1976": {
+  "file": "/covers/road-trips-vol-4-no-5-boston-music-hall-june-9-1976.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "robert-f-kennedy-stadium-july-12-and-13-1989": {
+  "file": "/covers/robert-f-kennedy-stadium-july-12-and-13-1989.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "rockin-the-rhein": {
+  "file": "/covers/rockin-the-rhein.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/024cf6d1-9d97-390d-91a4-3868f2946cb4",
+   "distance": 0.02
+  },
+  "review": "approved"
+ },
+ "rocking-the-cradle-egypt": {
+  "file": "/covers/rocking-the-cradle-egypt.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "round-room": {
+  "file": "/covers/round-room.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/218b119c-32f0-3579-87f3-e231ed87e2a5",
+   "distance": 0.105
+  },
+  "review": "approved"
+ },
+ "sage-and-spirit": {
+  "file": "/covers/sage-and-spirit.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "saint-of-circumstance": {
+  "file": "/covers/saint-of-circumstance.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "apple",
+   "sourceUrl": "https://music.apple.com/us/album/saint-of-circumstance-live-at-giants-stadium-east/1475144001?uo=4",
+   "distance": 0.008
+  },
+  "review": "approved"
+ },
+ "selections-from-the-arista-years": {
+  "file": "/covers/selections-from-the-arista-years.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "shakedown-street": {
+  "file": "/covers/shakedown-street.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "shrine-exposition-hall-los-angeles-november-10-1967": {
+  "file": "/covers/shrine-exposition-hall-los-angeles-november-10-1967.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "sigma-oasis": {
+  "file": "/covers/sigma-oasis.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/12fb397d-d08b-4b78-b92e-c246bd1ec733",
+   "distance": 0.016
+  },
+  "review": "approved"
+ },
+ "skeletons-from-the-closet-the-best-of-grateful-dead": {
+  "file": "/covers/skeletons-from-the-closet-the-best-of-grateful-dead.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "apple",
+   "sourceUrl": "https://music.apple.com/us/album/skeletons-from-the-closet-the-best-of/1780102986?uo=4",
+   "distance": 0.008
+  },
+  "review": "approved"
+ },
+ "slip-stitch-and-pass": {
+  "file": "/covers/slip-stitch-and-pass.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "so-far": {
+  "file": "/covers/so-far.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "so-many-roads-1965-1995": {
+  "file": "/covers/so-many-roads-1965-1995.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "spring-1990": {
+  "file": "/covers/spring-1990.webp",
+  "source": "muse",
+  "museSource": "Cover Art Archive (MusicBrainz)",
+  "museSourceUrl": null,
+  "museApproved": null,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/891924c2-51cc-44b7-b06d-6e84621746e3",
+   "distance": 0.016
+  },
+  "review": "approved"
+ },
+ "spring-1990-so-glad-you-made-it": {
+  "file": "/covers/spring-1990-so-glad-you-made-it.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/b507cc8f-8570-4456-87f8-b1b6aa669e4c",
+   "distance": 0.02
+  },
+  "review": "approved"
+ },
+ "spring-1990-the-other-one": {
+  "file": "/covers/spring-1990-the-other-one.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/ccdd5b8d-07e4-4163-8f3b-a6e19b7b28f3",
+   "distance": 0.012
+  },
+  "review": "approved"
+ },
+ "st-louis-93": {
+  "file": "/covers/st-louis-93.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "apple",
+   "sourceUrl": "https://music.apple.com/us/album/st-louis-93-live/1218078165?uo=4",
+   "distance": 0.047
+  },
+  "review": "approved"
+ },
+ "stash": {
+  "file": "/covers/stash.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/51c3c73f-5104-388a-9a82-d6531005a878",
+   "distance": 0.043
+  },
+  "review": "approved"
+ },
+ "steal-your-face": {
+  "file": "/covers/steal-your-face.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "apple",
+   "sourceUrl": "https://music.apple.com/us/album/steal-your-face-50th-anniversary-remaster-live/1895442266?uo=4",
+   "distance": 0.004
+  },
+  "review": "approved"
+ },
+ "steppin-out-with-the-grateful-dead-england-72": {
+  "file": "/covers/steppin-out-with-the-grateful-dead-england-72.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "still-alive-bird-song": {
+  "file": "/covers/still-alive-bird-song.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "stronger-than-dirt-bootleg": {
+  "file": "/covers/stronger-than-dirt-bootleg.webp",
+  "source": "muse",
+  "museSource": "retailer listing image (plastinka.com)",
+  "museSourceUrl": "https://plastinka.com/photo/lp/341968/grateful-dead-stronger-than-dirt.jpg",
+  "museApproved": null,
+  "review": "approved"
+ },
+ "summer-magic-1985": {
+  "file": "/covers/summer-magic-1985.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "sunshine-daydream": {
+  "file": "/covers/sunshine-daydream.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/a5ffa1bb-708d-4cd8-9e67-34383634eae9",
+   "distance": 0.066
+  },
+  "review": "approved"
+ },
+ "sunshine-daydream-songs": {
+  "review": "none"
+ },
+ "terrapin-station": {
+  "file": "/covers/terrapin-station.webp",
+  "source": "muse",
+  "museSource": "Cover Art Archive (MusicBrainz)",
+  "museSourceUrl": null,
+  "museApproved": null,
+  "corroborated": {
+   "source": "apple",
+   "sourceUrl": "https://music.apple.com/us/album/terrapin-station/663667314?uo=4",
+   "distance": 0.184
+  },
+  "review": "approved"
+ },
+ "terrapin-station-limited-edition": {
+  "file": "/covers/terrapin-station-limited-edition.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "the-arista-years": {
+  "file": "/covers/the-arista-years.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/efe6ddde-57c1-39a9-aef4-94167a5bf762",
+   "distance": 0.004
+  },
+  "review": "approved"
+ },
+ "the-bakers-dozen-live-at-madison-square-garden": {
+  "file": "/covers/the-bakers-dozen-live-at-madison-square-garden.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "apple",
+   "sourceUrl": "https://music.apple.com/us/album/the-bakers-dozen-live-at-madison-square-garden/1444789513?uo=4",
+   "distance": 0.02
+  },
+  "review": "approved"
+ },
+ "the-best-of-fare-thee-well": {
+  "file": "/covers/the-best-of-fare-thee-well.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "the-best-of-the-grateful-dead": {
+  "file": "/covers/the-best-of-the-grateful-dead.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "the-best-of-the-grateful-dead-live": {
+  "file": "/covers/the-best-of-the-grateful-dead-live.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/31c2f643-2cf9-4180-87bc-f81a437528f9",
+   "distance": 0.012
+  },
+  "review": "approved"
+ },
+ "the-complete-bakers-dozen": {
+  "file": "/covers/the-complete-bakers-dozen.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "the-golden-road-1965-1973": {
+  "file": "/covers/the-golden-road-1965-1973.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "the-gorge-98": {
+  "file": "/covers/the-gorge-98.webp",
+  "source": "muse",
+  "museSource": "Cover Art Archive (MusicBrainz)",
+  "museSourceUrl": null,
+  "museApproved": null,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/5dfffcad-92cd-4de2-8eeb-e5f9be0b6b55",
+   "distance": 0.02
+  },
+  "review": "approved"
+ },
+ "the-grateful-dead": {
+  "file": "/covers/the-grateful-dead.webp",
+  "source": "muse",
+  "museSource": "Cover Art Archive (MusicBrainz)",
+  "museSourceUrl": null,
+  "museApproved": null,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/1d272cb1-f8ba-3e65-93ec-cefbbdad5514",
+   "distance": 0.012
+  },
+  "review": "approved"
+ },
+ "the-grateful-dead-movie-soundtrack": {
+  "file": "/covers/the-grateful-dead-movie-soundtrack.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "the-music-never-stopped": {
+  "file": "/covers/the-music-never-stopped.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "the-siket-disc": {
+  "file": "/covers/the-siket-disc.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "the-spectrum-97": {
+  "file": "/covers/the-spectrum-97.webp",
+  "source": "muse",
+  "museSource": "Cover Art Archive (MusicBrainz)",
+  "museSourceUrl": null,
+  "museApproved": null,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/f8d64931-b556-4a57-93aa-99fd15b832af",
+   "distance": 0.02
+  },
+  "review": "approved"
+ },
+ "the-story-of-the-ghost": {
+  "file": "/covers/the-story-of-the-ghost.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "apple",
+   "sourceUrl": "https://music.apple.com/us/album/the-story-of-the-ghost/331682071?uo=4",
+   "distance": 0.031
+  },
+  "review": "approved"
+ },
+ "the-story-of-the-grateful-dead": {
+  "file": "/covers/the-story-of-the-grateful-dead.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "the-very-best-of-grateful-dead": {
+  "file": "/covers/the-very-best-of-grateful-dead.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/a9e39773-f787-32c3-8f20-73da233c4bf7",
+   "distance": 0.02
+  },
+  "review": "approved"
+ },
+ "the-warfield-october-4-and-6-1980": {
+  "file": "/covers/the-warfield-october-4-and-6-1980.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "the-warfield-october-9-and-10-1980": {
+  "file": "/covers/the-warfield-october-9-and-10-1980.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "the-warlocks-20th-anniversary": {
+  "review": "none"
+ },
+ "the-warner-bros-studio-albums": {
+  "file": "/covers/the-warner-bros-studio-albums.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "three-from-the-vault": {
+  "file": "/covers/three-from-the-vault.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "through-the-years": {
+  "review": "none"
+ },
+ "ticket-to-new-years": {
+  "file": "/covers/ticket-to-new-years.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "tivolis-koncertsal": {
+  "file": "/covers/tivolis-koncertsal.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "to-terrapin-hartford-77": {
+  "file": "/covers/to-terrapin-hartford-77.webp",
+  "source": "muse",
+  "museSource": "Cover Art Archive (MusicBrainz)",
+  "museSourceUrl": null,
+  "museApproved": null,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/48b31fa9-6e3b-3554-87bb-46e5a9cc6358",
+   "distance": 0.035
+  },
+  "review": "approved"
+ },
+ "truckin-up-to-buffalo": {
+  "file": "/covers/truckin-up-to-buffalo.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "two-from-the-vault": {
+  "file": "/covers/two-from-the-vault.webp",
+  "source": "muse",
+  "museSource": "Cover Art Archive (MusicBrainz)",
+  "museSourceUrl": null,
+  "museApproved": null,
+  "corroborated": {
+   "source": "apple",
+   "sourceUrl": "https://music.apple.com/us/album/two-from-the-vault/307794876?uo=4",
+   "distance": 0.055
+  },
+  "review": "approved"
+ },
+ "undermind": {
+  "file": "/covers/undermind.webp",
+  "source": "muse",
+  "museSource": "Cover Art Archive (MusicBrainz)",
+  "museSourceUrl": null,
+  "museApproved": null,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/6807e4a5-8ef0-32f8-b97c-d81de4fbb91b",
+   "distance": 0.004
+  },
+  "review": "approved"
+ },
+ "ventura": {
+  "file": "/covers/ventura.webp",
+  "source": "muse",
+  "museSource": "Cover Art Archive (MusicBrainz)",
+  "museSourceUrl": null,
+  "museApproved": null,
+  "review": "approved"
+ },
+ "veterans-memorial-coliseum-new-haven-may-5-1977": {
+  "file": "/covers/veterans-memorial-coliseum-new-haven-may-5-1977.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "view-from-the-vault-1": {
+  "file": "/covers/view-from-the-vault-1.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "view-from-the-vault-2": {
+  "file": "/covers/view-from-the-vault-2.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "view-from-the-vault-3": {
+  "file": "/covers/view-from-the-vault-3.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/cc64b100-d340-3ca1-9f9f-8cf358c6e123",
+   "distance": 0.039
+  },
+  "review": "approved"
+ },
+ "view-from-the-vault-4": {
+  "file": "/covers/view-from-the-vault-4.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/22dd1784-1e85-4afc-8757-7e9d890644e9",
+   "distance": 0.035
+  },
+  "review": "approved"
+ },
+ "view-vault-123-box": {
+  "file": "/covers/view-vault-123-box.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "view-vault-4-russian": {
+  "review": "none"
+ },
+ "wake-of-the-flood": {
+  "file": "/covers/wake-of-the-flood.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/6cd576c6-ab98-35fc-8bc0-4dd2b845c1be",
+   "distance": 0.152
+  },
+  "review": "approved"
+ },
+ "wake-up-to-find-out": {
+  "file": "/covers/wake-up-to-find-out.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/7324c3a3-6490-4e43-8efd-4072ce161d37",
+   "distance": 0.027
+  },
+  "review": "approved"
+ },
+ "what-a-long-strange-trip-its-been": {
+  "file": "/covers/what-a-long-strange-trip-its-been.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "winterland-1973-the-complete-recordings": {
+  "file": "/covers/winterland-1973-the-complete-recordings.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/49ea0bda-4b82-3a35-85cc-f4bcfe8cc7c7",
+   "distance": 0.172
+  },
+  "review": "approved"
+ },
+ "winterland-june-1977-the-complete-recordings": {
+  "file": "/covers/winterland-june-1977-the-complete-recordings.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "winterland-may-30-1971": {
+  "file": "/covers/winterland-may-30-1971.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ },
+ "without-a-net": {
+  "file": "/covers/without-a-net.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "corroborated": {
+   "source": "caa",
+   "sourceUrl": "https://musicbrainz.org/release-group/3dbc9bfb-653c-3333-8e8a-3a12c0e7238a",
+   "distance": 0.066
+  },
+  "review": "approved"
+ },
+ "workingmans-dead": {
+  "file": "/covers/workingmans-dead.webp",
+  "source": "muse",
+  "museSource": "not recorded per cover",
+  "museSourceUrl": null,
+  "museApproved": true,
+  "review": "approved"
+ }
+}
