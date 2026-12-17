@@ -52,6 +52,10 @@ server.listen(0, async () => {
       check(`${name} grids split 352/23/24`, (await visible('#grid-official .card')) === 352 && (await visible('#grid-unofficial .card')) === 23 && (await visible('#grid-circulating .card')) === 24);
       const covers = await p.$$eval('.card img.cover', els => els.length);
       check(`${name} covers on cards`, covers === 366, `${covers}`);
+      check(`${name} filters open by default on desktop only`, (await p.isVisible('#fpanel')) === (name === 'desktop'));
+      check(`${name} default sort is release year`, await p.isVisible('.opt.on[data-sort="year"]') || (name === 'mobile' && (await p.$eval('.opt.on[data-sort]', e => e.dataset.sort)) === 'year'));
+      const years = await p.$$eval('#grid-official .card .meta span:last-child', els => els.slice(0, 40).map(e => Number(e.textContent) || 9999));
+      check(`${name} cards in release year order`, years.every((y, i) => !i || years[i - 1] <= y), years.slice(0, 6).join(','));
       await p.click('[data-band="phish"]'); await p.waitForTimeout(200);
       const phish = await visible('.card');
       check(`${name} Phish filter`, phish === 97, `${phish}`);
@@ -185,11 +189,18 @@ server.listen(0, async () => {
       await p.evaluate(() => window.scrollTo(0, document.querySelector('#board').offsetTop + 300));
       await p.waitForTimeout(700);
       await p.screenshot({ path: path.join(SHOTS, `board-${name}.png`) });
-      await p.click('#fbtn'); await p.click('.opt[data-series="daves"]'); await p.click('[data-own="need"]'); await p.waitForTimeout(500);
+      if (await p.isHidden('#fpanel')) await p.click('#fbtn');
+      await p.click('.opt[data-series="daves"]'); await p.click('[data-own="need"]'); await p.waitForTimeout(500);
       await p.evaluate(() => window.scrollTo(0, document.querySelector('#board').offsetTop));
       await p.waitForTimeout(500);
       await p.screenshot({ path: path.join(SHOTS, `board-filtered-${name}.png`) });
-      await p.click('.opt[data-series="any"]'); await p.click('[data-own="need"]'); await p.click('#fbtn');
+      // The logo goes home and resets search, filters, sort and view.
+      await p.fill('#q', 'winterland'); await p.click('.opt[data-sort="title"]'); await p.waitForTimeout(300);
+      await p.click('.card:not([hidden])'); await p.waitForTimeout(300);
+      await p.evaluate(() => document.querySelector('.home').click()); await p.waitForTimeout(400);
+      check(`${name} logo resets everything`, (await p.inputValue('#q')) === '' && await p.isHidden('#editor-wrap') && (await visible('.card')) === 399
+        && (await p.$eval('.opt.on[data-sort]', e => e.dataset.sort)) === 'year' && (await p.$eval('.opt.on[data-series]', e => e.dataset.series)) === 'any'
+        && new URL(p.url()).search === '' && (await p.evaluate(() => scrollY)) === 0 && (await p.isVisible('#fpanel')) === (name === 'desktop'));
       await p.evaluate(() => window.scrollTo(0, 0));
       await p.click('.card[data-slug="for-the-faithful"]'); await p.waitForTimeout(500);
       await p.screenshot({ path: path.join(SHOTS, `editor-${name}.png`) });

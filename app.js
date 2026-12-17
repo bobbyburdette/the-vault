@@ -155,10 +155,10 @@ const SERIES = [
   ['films', 'Films and docs', t => t.grp === 'official' || t.grp === 'documentary'],
 ];
 const FORMATS = [['all', 'All'], ['cd', 'CD'], ['vinyl', 'Vinyl'], ['dvd', 'DVD']];
-const SORTS = [['played', 'Date played'], ['year', 'Release year'], ['priority', 'Priority'], ['acquired', 'Recently acquired'], ['title', 'Title']];
+const SORTS = [['year', 'Release year'], ['played', 'Date played'], ['priority', 'Priority'], ['acquired', 'Recently acquired'], ['title', 'Title']];
 const PRIORITY = { must: 0, nice: 1, completist: 2 };
 const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
-const DEFAULTS = { q: '', band: 'all', own: '', fmt: 'all', series: 'any', sort: 'played', view: '' };
+const DEFAULTS = { q: '', band: 'all', own: '', fmt: 'all', series: 'any', sort: 'year', view: '' };
 const state = { ...DEFAULTS };
 let cards = [];
 
@@ -423,13 +423,38 @@ function wireBoard() {
   });
   if (!['', 'have', 'need'].includes(state.view)) state.view = '';
   const panel = $('#fpanel'), fbtn = $('#fbtn');
-  fbtn.addEventListener('click', () => { panel.hidden = !panel.hidden; fbtn.setAttribute('aria-expanded', String(!panel.hidden)); });
+  const showPanel = open => { panel.hidden = !open; fbtn.setAttribute('aria-expanded', String(open)); };
+  // Filters start open on wider screens. On a phone the open panel would fill most of the sticky bar, so it starts closed there.
+  const panelDefault = () => showPanel(matchMedia('(min-width: 651px)').matches);
+  panelDefault();
+  // The panel sits under the sticky bar and scrolls with the page, so it never eats the screen while you browse.
+  // Opening it from further down brings it into view.
+  fbtn.addEventListener('click', () => {
+    showPanel(panel.hidden);
+    const bar = $('.bar-wrap').offsetHeight, top = panel.getBoundingClientRect().top;
+    if (!panel.hidden && top < bar) window.scrollTo({ top: scrollY + top - bar - 8 });
+  });
   panel.addEventListener('click', e => {
     const b = e.target.closest('.opt');
     if (!b) return;
     const [k, v] = Object.entries(b.dataset)[0];
     state[k] = v;
     apply();
+  });
+  // The logo goes home: board view, no search, filters and sort back to defaults, dialogs closed, top of the page.
+  // Your saved tracking is untouched.
+  $('.home').addEventListener('click', e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+    e.preventDefault();
+    closeEditor();
+    if (!$('#add-wrap').hidden) closeAdd();
+    $('#import-wrap').hidden = true;
+    Object.assign(state, DEFAULTS);
+    q.value = '';
+    panelDefault();
+    history.replaceState(null, '', '/');
+    apply({ push: false });
+    window.scrollTo(0, 0);
   });
   const reset = () => { Object.assign(state, DEFAULTS, { sort: state.sort, view: state.view }); q.value = ''; apply(); };
   $('#clear').addEventListener('click', reset);
