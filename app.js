@@ -156,7 +156,7 @@ const FORMATS = [['all', 'All'], ['cd', 'CD'], ['vinyl', 'Vinyl'], ['dvd', 'DVD'
 const SORTS = [['played', 'Date played'], ['year', 'Release year'], ['priority', 'Priority'], ['acquired', 'Recently acquired'], ['title', 'Title']];
 const PRIORITY = { must: 0, nice: 1, completist: 2 };
 const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
-const DEFAULTS = { q: '', band: 'all', own: '', fmt: 'all', series: 'any', sort: 'played' };
+const DEFAULTS = { q: '', band: 'all', own: '', fmt: 'all', series: 'any', sort: 'played', view: '' };
 const state = { ...DEFAULTS };
 let cards = [];
 
@@ -225,8 +225,9 @@ function matches(c) {
   const fmts = formats(t);
   const pool = s.fmt === 'all' ? fmts : fmts.includes(s.fmt) ? [s.fmt] : null;
   if (!pool) return false;
-  if (s.own === 'have' && !pool.some(f => statusOf(t, f) === 'have')) return false;
-  if (s.own === 'need' && !pool.some(f => ['need', 'ordered'].includes(statusOf(t, f)))) return false;
+  const own = s.view || s.own;
+  if (own === 'have' && !pool.some(f => statusOf(t, f) === 'have')) return false;
+  if (own === 'need' && !pool.some(f => ['need', 'ordered'].includes(statusOf(t, f)))) return false;
   if (s.series !== 'any' && !SERIES.find(x => x[0] === s.series)[2](t)) return false;
   if (s.q) for (const w of norm(s.q).split(' ').filter(Boolean)) if (!c.text.includes(w)) return false;
   return true;
@@ -248,7 +249,94 @@ function renderOpts() {
   $('[data-group="sort"]').innerHTML = SORTS.map(([k, l]) => opt('sort', k, l)).join('');
 }
 
+// Have and Need lists: compact rows, grouped, built from the same filters as the board.
+const PRIORITY_GROUP = { must: 'Must have', nice: 'Nice to have', completist: 'Completist' };
+
+function listFormats(t, want) {
+  const pool = state.fmt === 'all' ? formats(t) : formats(t).filter(f => f === state.fmt);
+  return pool.filter(f => want.includes(statusOf(t, f)));
+}
+
+function listGroups(view) {
+  const rows = cards.filter(c => c.home !== 'circulating' && matches(c)).sort(SORTERS[state.sort]);
+  const groups = [];
+  const add = (key, label, items, note) => { if (items.length) groups.push({ key, label, items, note }); };
+  if (view === 'need') {
+    const official = rows.filter(c => c.home === 'official');
+    const ordered = official.filter(c => listFormats(c.t, ['ordered']).length);
+    const rest = official.filter(c => !ordered.includes(c));
+    add('ordered', 'On the way', ordered, 'Ordered');
+    for (const k of ['must', 'nice', 'completist']) add(k, PRIORITY_GROUP[k], rest.filter(c => (c.t.priorityUser || c.t.prioritySuggested) === k));
+    add('other', 'No priority', rest.filter(c => !PRIORITY_GROUP[c.t.priorityUser || c.t.prioritySuggested]));
+    add('unofficial', 'Unofficial, hunting', rows.filter(c => c.home === 'unofficial'), 'Not in official math');
+  } else {
+    add('dead', 'Grateful Dead', rows.filter(c => c.home === 'official' && c.t.band === 'dead'));
+    add('phish', 'Phish', rows.filter(c => c.home === 'official' && c.t.band === 'phish'));
+    add('unofficial', 'Unofficial and bootlegs', rows.filter(c => c.home === 'unofficial'), 'Not in official math');
+  }
+  return groups;
+}
+
+function listRow(c, view) {
+  const t = c.t, cover = coverOf(t.slugKey);
+  const fmts = listFormats(t, view === 'need' ? ['need', 'ordered'] : ['have']);
+  const chips = fmts.map(f => `<span class="chip ${statusOf(t, f)}">${statusOf(t, f) === 'have' ? '&#10003; ' : ''}${FMT[f]}</span>`).join('');
+  const editions = view === 'have' ? fmts.map(f => t[EDITION_FIELD[f]] && `<span><b>${FMT[f]}</b> ${esc(t[EDITION_FIELD[f]])}</span>`).filter(Boolean).join('') : '';
+  const extra = view === 'have' ? [t.condition, t.pricePaid && `$${String(t.pricePaid).replace(/^\$/, '')}`, t.dateAcquired].filter(Boolean).map(esc).join(' · ') : '';
+  return `<li class="lrow ${t.band}${c.home === 'unofficial' ? ' unofficial' : ''}" data-slug="${esc(t.slugKey)}" tabindex="0" role="button" aria-label="${esc(t.title)}, open to edit">
+    ${cover ? `<img src="${cover}?v=1" alt="" loading="lazy" width="56" height="56">` : '<span class="lthumb"></span>'}
+    <span class="lmain"><span class="ltitle">${esc(t.title)}</span><span class="lsub">${esc(subLine(t))}${t.releaseYear ? ` · ${t.releaseYear}` : ''}</span>
+    ${editions ? `<span class="led">${editions}</span>` : ''}${extra ? `<span class="led">${extra}</span>` : ''}</span>
+    <span class="chips">${chips}</span></li>`;
+}
+
+function renderList(view) {
+  const groups = listGroups(view);
+  const titles = groups.reduce((n, g) => n + g.items.length, 0);
+  const slots = groups.reduce((n, g) => n + g.items.reduce((m, c) => m + listFormats(c.t, view === 'need' ? ['need', 'ordered'] : ['have']).length, 0), 0);
+  $('#vlist').innerHTML = `
+    <header class="lhead">
+      <div><h2>${view === 'need' ? 'Need list' : 'Have list'}</h2>
+      <p>${titles} title${titles === 1 ? '' : 's'} · ${slots} ${view === 'need' ? 'format' : 'cop'}${view === 'need' ? (slots === 1 ? '' : 's') + ' to find' : (slots === 1 ? 'y' : 'ies')}</p></div>
+      <div class="lactions"><button type="button" data-copy>Copy as text</button><button type="button" data-view-back>Back to the board</button></div>
+    </header>
+    ${groups.map(g => `<section class="lgroup"><h3>${esc(g.label)} <span>${g.items.length}</span>${g.note ? `<em>${esc(g.note)}</em>` : ''}</h3>
+      <ul>${g.items.map(c => listRow(c, view)).join('')}</ul></section>`).join('') || '<p class="empty">Nothing on this list with these filters.</p>'}`;
+  return titles;
+}
+
+function listText(view) {
+  const date = new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  const lines = [`The Vault, ${view === 'need' ? 'Need' : 'Have'} list (${date})`];
+  for (const g of listGroups(view)) {
+    lines.push('', g.label.toUpperCase());
+    for (const c of g.items) {
+      const t = c.t, fmts = listFormats(t, view === 'need' ? ['need', 'ordered'] : ['have']);
+      const when = t.concertLabel ? t.concertLabel.split('. ')[0] : t.releaseYear;
+      lines.push(`- ${t.title}${when && !t.title.includes(String(when)) ? ` (${when})` : ''}: ${fmts.map(f => FMT[f] + (statusOf(t, f) === 'ordered' ? ' ordered' : '') + (view === 'have' && t[EDITION_FIELD[f]] ? `, ${t[EDITION_FIELD[f]]}` : '')).join(' / ')}`);
+    }
+  }
+  return lines.join('\n');
+}
+
 function apply({ push = true } = {}) {
+  const listing = state.view === 'have' || state.view === 'need';
+  $('#vlist').hidden = !listing;
+  document.body.classList.toggle('listing', listing);
+  $$('.quiet [data-view]').forEach(a => a.classList.toggle('on', a.dataset.view === state.view));
+  $$('[data-own]').forEach(b => { b.disabled = listing; });
+  if (listing) {
+    const n = renderList(state.view);
+    for (const id of ['grid-official', 'grid-unofficial', 'grid-circulating', 'unofficial', 'circulating']) $('#' + id).hidden = true;
+    $('#empty').hidden = true;
+    $('#result').textContent = `${state.view === 'need' ? 'Need' : 'Have'} list · ${n} title${n === 1 ? '' : 's'}`;
+    const extra = ['fmt', 'series'].filter(k => state[k] !== DEFAULTS[k]).length + (state.sort !== DEFAULTS.sort ? 1 : 0);
+    $('#fcount').textContent = extra || '';
+    $$('[data-band]').forEach(b => b.classList.toggle('on', b.dataset.band === state.band));
+    renderOpts();
+    if (push) pushState();
+    return;
+  }
   const shown = { official: 0, unofficial: 0, circulating: 0 };
   const order = [...cards].sort(SORTERS[state.sort]);
   for (const c of order) {
@@ -274,10 +362,15 @@ function apply({ push = true } = {}) {
   const extra = ['fmt', 'series'].filter(k => state[k] !== DEFAULTS[k]).length + (state.sort !== DEFAULTS.sort ? 1 : 0);
   $('#fcount').textContent = extra || '';
   renderOpts();
-  if (push) {
-    const qs = new URLSearchParams(Object.entries(state).filter(([k, v]) => v !== DEFAULTS[k])).toString();
-    history.replaceState(null, '', qs ? `?${qs}${location.hash}` : location.pathname + location.hash);
+  if (push) pushState();
+}
+
+function pushState() {
+  const u = new URL(location.href);
+  for (const k in DEFAULTS) {
+    if (state[k] !== DEFAULTS[k]) u.searchParams.set(k, state[k]); else u.searchParams.delete(k);
   }
+  history.replaceState(null, '', u);
 }
 
 function wireBoard() {
@@ -299,7 +392,31 @@ function wireBoard() {
     else state.own = state.own === b.dataset.own ? '' : b.dataset.own;
     apply();
   });
-  $('.quiet').addEventListener('click', e => { if (e.target.closest('[aria-disabled="true"]')) e.preventDefault(); });
+  const setView = v => {
+    state.view = state.view === v ? '' : v;
+    state.own = '';
+    apply();
+    $('#board').scrollIntoView({ behavior: 'auto' });
+  };
+  $('.quiet').addEventListener('click', e => {
+    if (e.target.closest('[aria-disabled="true"]')) return e.preventDefault();
+    const a = e.target.closest('[data-view]');
+    if (a) { e.preventDefault(); setView(a.dataset.view); }
+  });
+  $('#vlist').addEventListener('click', async e => {
+    if (e.target.closest('[data-view-back]')) return setView(state.view);
+    if (e.target.closest('[data-copy]')) {
+      const text = listText(state.view);
+      try { await navigator.clipboard.writeText(text); toast('Copied. Paste it into a text or a note.'); }
+      catch {
+        const ta = Object.assign(document.createElement('textarea'), { value: text });
+        document.body.appendChild(ta); ta.select();
+        const ok = document.execCommand('copy'); ta.remove();
+        toast(ok ? 'Copied. Paste it into a text or a note.' : 'Copy did not work in this browser.');
+      }
+    }
+  });
+  if (!['', 'have', 'need'].includes(state.view)) state.view = '';
   const panel = $('#fpanel'), fbtn = $('#fbtn');
   fbtn.addEventListener('click', () => { panel.hidden = !panel.hidden; fbtn.setAttribute('aria-expanded', String(!panel.hidden)); });
   panel.addEventListener('click', e => {
@@ -309,11 +426,11 @@ function wireBoard() {
     state[k] = v;
     apply();
   });
-  const reset = () => { Object.assign(state, DEFAULTS, { sort: state.sort }); q.value = ''; apply(); };
+  const reset = () => { Object.assign(state, DEFAULTS, { sort: state.sort, view: state.view }); q.value = ''; apply(); };
   $('#clear').addEventListener('click', reset);
   $('.unofficial-strip').addEventListener('click', e => {
     e.preventDefault();
-    Object.assign(state, DEFAULTS, { sort: state.sort });
+    Object.assign(state, DEFAULTS, { sort: state.sort, view: '' });
     q.value = '';
     apply();
     $('#unofficial').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -463,9 +580,9 @@ function closeEditor() {
 }
 
 function wireEditor() {
-  const open = e => { const el = e.target.closest('.card[data-slug]'); if (el) openEditor(el.dataset.slug); };
+  const open = e => { const el = e.target.closest('.card[data-slug], .lrow[data-slug]'); if (el) openEditor(el.dataset.slug); };
   $('#board').addEventListener('click', open);
-  $('#board').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.card[data-slug]')) { e.preventDefault(); open(e); } });
+  $('#board').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.card[data-slug], .lrow[data-slug]')) { e.preventDefault(); open(e); } });
   const wrap = $('#editor-wrap');
   wrap.addEventListener('click', e => {
     if (e.target === wrap || e.target.closest('[data-close]')) return closeEditor();

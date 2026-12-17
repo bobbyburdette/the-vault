@@ -96,6 +96,7 @@ h1{font:600 clamp(52px,8vw,104px)/1 var(--display);letter-spacing:-1.5px;margin:
 .opt.on{color:#050505;background:var(--text);border-color:var(--text)}
 
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:22px 18px}
+.grid[hidden]{display:none}
 .card{position:relative;background:#0b0b0b;border:1px solid #232425;border-radius:var(--radius);overflow:hidden}
 .card[hidden]{display:none}
 .card::before{content:'';position:absolute;inset:0 0 auto;height:3px;z-index:1}
@@ -132,6 +133,39 @@ h1{font:600 clamp(52px,8vw,104px)/1 var(--display);letter-spacing:-1.5px;margin:
 .empty{font:500 12px/1.6 var(--mono);letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);border:1px dashed var(--line);border-radius:var(--radius);padding:40px 20px;text-align:center;margin:0}
 .empty[hidden]{display:none}
 .empty button{color:var(--text);border-bottom:1px solid var(--text);margin-left:6px}
+
+/* Have and Need lists: compact, grouped rows. */
+.quiet a.on{color:var(--text);border-color:var(--text)}
+.seg button:disabled{opacity:.35;cursor:default}
+.vlist[hidden]{display:none}
+.lhead{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin:0 0 8px}
+.lhead h2{margin:0;font:600 clamp(28px,4vw,40px)/1.05 var(--display)}
+.lhead p{margin:6px 0 0;font:500 12px/1.4 var(--mono);letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
+.lactions{display:flex;gap:8px;flex-wrap:wrap}
+.lactions button{all:unset;cursor:pointer;font:500 11px/1 var(--mono);letter-spacing:1.2px;text-transform:uppercase;color:var(--text);border:1px solid var(--line);border-radius:var(--radius);padding:9px 11px;white-space:nowrap}
+.lactions button:hover{border-color:var(--text)}
+.lactions button:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.lgroup{margin-top:26px}
+.lgroup h3{display:flex;align-items:baseline;gap:10px;margin:0 0 6px;padding-bottom:8px;border-bottom:1px solid var(--line);font:600 20px/1.2 var(--display)}
+.lgroup h3 span{font:500 12px/1 var(--mono);color:var(--muted)}
+.lgroup h3 em{margin-left:auto;font:500 10.5px/1 var(--mono);font-style:normal;letter-spacing:1.2px;text-transform:uppercase;color:var(--tan)}
+.lgroup ul{list-style:none;margin:0;padding:0;columns:2 520px;column-gap:28px}
+.lrow{display:grid;grid-template-columns:56px 1fr auto;align-items:center;gap:12px;padding:9px 6px 9px 0;border-bottom:1px solid #1b1c1d;break-inside:avoid;cursor:pointer;position:relative}
+.lrow:hover .ltitle{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.lrow:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.lrow img,.lthumb{width:56px;height:56px;border-radius:2px;object-fit:cover;display:block;background:#141414}
+.lthumb{background:repeating-radial-gradient(circle at 70% 70%,#1b1b1b 0 2px,#111 2px 5px)}
+.lrow.dead img,.lrow.dead .lthumb{box-shadow:inset 0 2px 0 var(--dead-red)}
+.lrow.dead .lthumb{border-top:2px solid var(--dead-red)}
+.lrow.phish .lthumb{border-top:2px solid var(--phish-1)}
+.lrow.unofficial .lthumb{border-top:2px dashed var(--tan)}
+.lmain{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ltitle{font:600 15.5px/1.2 var(--display);color:var(--text)}
+.lsub{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.led{display:flex;flex-wrap:wrap;gap:2px 12px;font:500 11px/1.4 var(--mono);color:#a9abad}
+.led b{color:var(--text);font-weight:600;margin-right:4px}
+.lrow .chips{margin:0}
+.lrow.unofficial .chip.have{background:var(--tan);border-color:var(--tan)}
 
 /* Cards open the editor. */
 .card[data-slug]{cursor:pointer;transition:border-color .15s}
@@ -273,5 +307,10 @@ body.locked{overflow:hidden}
   .ed-grid .ed-field:last-child{grid-column:1/-1}
   .data-bar{flex-direction:column;align-items:flex-start}
   .toast{bottom:auto;top:calc(12px + env(safe-area-inset-top))}
+  .lgroup ul{columns:1}
+  .lrow{grid-template-columns:48px 1fr;gap:10px}
+  .lrow img,.lthumb{width:48px;height:48px}
+  .lrow .chips{grid-column:2}
+  .lgroup h3{font-size:18px}
 }
 @media (min-width:651px){.scroller{display:contents}}

@@ -37,6 +37,7 @@ server.listen(0, async () => {
   try {
     for (const [name, opts] of views) {
       const ctx = await browser.newContext(opts), p = await ctx.newPage(), errors = [], missing = [];
+      await ctx.grantPermissions(['clipboard-read', 'clipboard-write']);
       p.on('pageerror', e => errors.push(e.message));
       p.on('response', r => { if (r.url().startsWith(B) && r.status() >= 400) missing.push(`${r.status()} ${r.url()}`); });
       await p.goto(B + '/', { waitUntil: 'networkidle' });
@@ -64,6 +65,32 @@ server.listen(0, async () => {
       check(`${name} empty state`, await p.isVisible('#empty'));
       await p.click('#clear'); await p.waitForTimeout(200);
       check(`${name} clear restores all`, (await visible('.card')) === 399);
+      // Lists: Need list is the shopping list, Have list is what you own. Numbers match the header math.
+      await p.click('.quiet [data-view="need"]'); await p.waitForTimeout(300);
+      const needHead = await p.textContent('.lhead p');
+      check(`${name} need list totals`, /345 titles · 424 formats to find/.test(needHead), needHead);
+      const groups = await p.$$eval('.lgroup h3', els => els.map(e => e.textContent.replace(/\s+/g, ' ').trim()));
+      check(`${name} need list groups`, groups.join('|') === 'Must have 84|Nice to have 224|Completist 23|Unofficial, hunting 14Not in official math', groups.join('|'));
+      check(`${name} grid hidden in list`, await p.isHidden('#grid-official'));
+      await p.click('[data-copy]'); await p.waitForTimeout(300);
+      const copied = await p.evaluate(() => navigator.clipboard.readText());
+      check(`${name} copy as text`, copied.startsWith('The Vault, Need list') && copied.includes('MUST HAVE') && !copied.includes('\u2014'), copied.slice(0, 80));
+      await p.click('[data-band="phish"]'); await p.waitForTimeout(200);
+      check(`${name} need list follows band`, (await p.$$eval('.lrow', els => els.every(e => e.classList.contains('phish')))));
+      await p.click('[data-band="all"]');
+      await p.click('.quiet [data-view="have"]'); await p.waitForTimeout(300);
+      const haveHead = await p.textContent('.lhead p');
+      check(`${name} have list totals`, /59 titles · 61 copies/.test(haveHead), haveHead);
+      await p.screenshot({ path: path.join(SHOTS, `have-list-${name}.png`) });
+      await p.click('.lrow[data-slug="for-the-faithful"]'); await p.waitForTimeout(300);
+      check(`${name} list row opens editor`, (await p.textContent('#editor h2')).includes('For the Faithful'));
+      await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+      await p.click('.quiet [data-view="need"]'); await p.waitForTimeout(300);
+      await p.evaluate(() => window.scrollTo(0, document.querySelector('#board').offsetTop));
+      await p.screenshot({ path: path.join(SHOTS, `need-list-${name}.png`) });
+      await p.click('[data-view-back]'); await p.waitForTimeout(300);
+      check(`${name} back to board`, (await p.$$eval('.card', els => els.filter(e => !e.hidden && e.offsetParent).length)) === 399);
+
       // Editing: change a status, see the counts move, survive a reload, export, reset, import.
       const num = k => p.textContent(`[data-count="${k}"]`).then(x => x.trim());
       await p.click('.card[data-slug="dicks-picks-volume-8"]'); await p.waitForTimeout(300);
