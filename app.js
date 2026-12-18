@@ -560,9 +560,16 @@ function toast(msg) {
 
 // Write one tracking field. A value equal to the catalog's is dropped from storage, so storage only holds your changes.
 function setField(slug, field, value) {
-  const c = cardFor(slug);
-  if (!c) return;
-  if (c.t.isCustom) {
+  if (!cardFor(slug)) return;
+  writeField(slug, field, value);
+  saveStore();
+  refreshTitle(slug);
+  queueSync();
+}
+
+// Change one field in the store without redrawing, so a batch (like Discogs) can redraw once.
+function writeField(slug, field, value) {
+  if (STORE.custom.some(x => x.slugKey === slug)) {
     const i = STORE.custom.findIndex(x => x.slugKey === slug);
     STORE.custom[i] = { ...STORE.custom[i], [field]: value };
     STORE.findsDirty = true;
@@ -572,9 +579,6 @@ function setField(slug, field, value) {
     if (!Object.keys(t).length) delete STORE.tracking[slug];
     markDirty(slug, [field]);
   }
-  saveStore();
-  refreshTitle(slug);
-  queueSync();
 }
 
 function currentTitles() {
@@ -674,6 +678,7 @@ function renderEditor(slug) {
             ${seg(`${FMT[f]} status`, STATUSES.map(k => [k, STATUS_LABEL[k]]), statusOf(t, f), `data-field="${STATUS_FIELD[f]}"`)}
             <label class="ed-field ed-edition"><span>Edition owned</span><input data-field="${EDITION_FIELD[f]}" value="${esc(t[EDITION_FIELD[f]])}" placeholder="${f === 'vinyl' ? 'e.g. 2023 RSD 180g' : f === 'cd' ? 'e.g. 2001 HDCD reissue' : 'e.g. 2003 US 2-DVD'}"></label>
           </div>`).join('')}
+        ${dgLinks(t)}
       </section>
       <section class="ed-group ed-grid">
         <label class="ed-field"><span>Condition</span><input data-field="condition" list="conditions" value="${esc(t.condition)}" placeholder="e.g. VG+/VG"></label>
@@ -916,7 +921,7 @@ function markDirty(slug, fields) {
   STORE.dirty ||= {};
   STORE.dirty[slug] = [...new Set([...(STORE.dirty[slug] || []), ...fields])];
 }
-const pendingCount = () => Object.keys(STORE.dirty || {}).length + (STORE.findsDirty ? 1 : 0);
+const pendingCount = () => Object.keys(STORE.dirty || {}).length + (STORE.findsDirty || STORE.discogsDirty ? 1 : 0);
 
 function takeSetupLink() {
   const m = /[#&]k=([\w-]+)/.exec(location.hash);
@@ -979,7 +984,7 @@ async function updateFile(repo, path, change, message) {
   throw new SyncError('Kept colliding with another save. Will try again.', 409);
 }
 
-const syncSig = () => JSON.stringify([STORE.tracking, STORE.custom, CATALOG.titles.map(t => PUBLISH.map(f => t[f]))]);
+const syncSig = () => JSON.stringify([STORE.tracking, STORE.custom, STORE.discogs, CATALOG.titles.map(t => PUBLISH.map(f => t[f]))]);
 const titleOf = slug => (BASE[slug] && BASE[slug].title) || slug;
 
 async function syncNow({ first = false } = {}) {
@@ -993,8 +998,8 @@ async function syncNow({ first = false } = {}) {
     // A device's first sync seeds the private copy if there is none yet. If there is one, the synced copy wins.
     if (first || !STORE.lastSync) {
       const existing = await gh('GET', SYNC.data, SYNC.file);
-      if (!existing) { for (const [slug, t] of Object.entries(STORE.tracking)) markDirty(slug, Object.keys(t)); STORE.findsDirty = true; }
-      else if (!STORE.lastSync) { STORE.dirty = {}; STORE.findsDirty = false; }
+      if (!existing) { for (const [slug, t] of Object.entries(STORE.tracking)) markDirty(slug, Object.keys(t)); STORE.findsDirty = true; STORE.discogsDirty = !!STORE.discogs; }
+      else if (!STORE.lastSync) { STORE.dirty = {}; STORE.findsDirty = false; STORE.discogsDirty = false; }
     }
 
     // 1. Public: status and priority.
@@ -1029,6 +1034,8 @@ async function syncNow({ first = false } = {}) {
         if (tracking[slug] && !Object.keys(tracking[slug]).length) delete tracking[slug];
       }
       const out = { tracking, custom: STORE.findsDirty ? STORE.custom : (remote.custom || []), note: 'The Vault private data: personal fields and finds. Statuses live in the public catalog.' };
+      const discogs = STORE.discogsDirty ? dgMerge(remote.discogs, STORE.discogs) : remote.discogs;
+      if (discogs) out.discogs = discogs;
       return JSON.stringify(out, null, 1) + '\n';
     }, 'Vault sync');
     const remote = dataText ? JSON.parse(dataText) : { tracking: {}, custom: [] };
@@ -1041,13 +1048,16 @@ async function syncNow({ first = false } = {}) {
     }
     STORE.tracking = tracking;
     STORE.custom = remote.custom || [];
+    if (remote.discogs) STORE.discogs = remote.discogs;
     STORE.dirty = {};
     STORE.findsDirty = false;
+    STORE.discogsDirty = false;
     STORE.lastSync = new Date().toISOString();
     saveStore();
     sync.state = 'idle'; sync.note = '';
     if (first) toast('This device is connected. Changes sync everywhere now.');
     checkLock();
+    if (!dg.checked && dgToken()) { dg.checked = true; setTimeout(() => dgCheck({ quiet: true }), 0); }
   } catch (e) {
     if (e.status === 401 || e.status === 403) { sync.state = 'error'; sync.note = 'GitHub did not accept this login. The key behind your password may have expired and needs replacing.'; }
     else if (e.status === 404) { sync.state = 'error'; sync.note = 'The key works but cannot reach the repos. Check which repos it was given.'; }
@@ -1183,6 +1193,9 @@ function renderSyncBar() {
   $('#login-open').hidden = true;
   $('#pw-open').hidden = lockState === null;
   $('#pw-open').textContent = lockState ? 'Change password' : 'Set password';
+  $('#dg-open').hidden = false;
+  $('#dg-open').textContent = !dgToken() ? 'Connect Discogs' : dg.busy ? 'Reading Discogs...' : 'Discogs';
+  renderDgNotice();
 }
 
 function wireSync() {
@@ -1208,6 +1221,335 @@ function wireSync() {
     lockState = null; closeLogin();
     toast('Logged out. Your data stays in this browser; it just stops syncing.');
   });
+}
+
+// Discogs. Reads your Discogs collection and lines it up with the Vault. It only ever reads from Discogs,
+// and nothing in the Vault changes until you approve it on the review screen. Your Discogs token is kept
+// with your private data, so you enter it once and every logged-in device has it.
+const DG = { api: 'https://api.discogs.com', web: 'https://www.discogs.com', tokens: 'https://www.discogs.com/settings/developers' };
+const dg = { busy: false, checked: false, plan: null, items: null, skip: new Set(), note: '' };
+const dgToken = () => (STORE.discogs && STORE.discogs.token) || '';
+const dgData = () => (STORE.discogs ||= { token: '', user: '', links: {}, picks: {} });
+
+// Two devices can each learn things; keep both. The newer token wins.
+function dgMerge(remote, local) {
+  if (!remote) return local;
+  if (!local) return remote;
+  const links = { ...(remote.links || {}) };
+  for (const [slug, l] of Object.entries(local.links || {})) links[slug] = { ...(links[slug] || {}), ...l };
+  return { token: local.token || remote.token || '', user: local.user || remote.user || '', links, picks: { ...(remote.picks || {}), ...(local.picks || {}) } };
+}
+
+function dgSave() { STORE.discogsDirty = true; saveStore(); queueSync(); }
+
+async function dgGet(path, token = dgToken()) {
+  let r;
+  try { r = await fetch(DG.api + path, { headers: { Authorization: `Discogs token=${token}` }, cache: 'no-store' }); }
+  catch { throw new SyncError('offline', 0); }
+  if (!r.ok) throw new SyncError(`Discogs said ${r.status}`, r.status);
+  return r.json();
+}
+
+async function dgCollection() {
+  const d = dgData();
+  if (!d.user) { d.user = (await dgGet('/oauth/identity')).username; dgSave(); }
+  const items = [];
+  for (let page = 1, pages = 1; page <= pages && page <= 60; page++) {
+    const j = await dgGet(`/users/${encodeURIComponent(d.user)}/collection/folders/0/releases?per_page=100&page=${page}&sort=added&sort_order=asc`);
+    pages = (j.pagination && j.pagination.pages) || 1;
+    items.push(...(j.releases || []));
+  }
+  return items;
+}
+
+// Discogs formats the Vault tracks. Cassettes, files and the like are left alone.
+function dgFormats(bi) {
+  const out = new Set();
+  for (const f of bi.formats || []) {
+    const n = String(f.name || '').toLowerCase();
+    if (/^(cd|cdr|sacd|hybrid|dualdisc|hdcd)$/.test(n)) out.add('cd');
+    else if (/^(vinyl|lathe cut|flexi-disc)$/.test(n)) out.add('vinyl');
+    else if (/^(dvd|dvdr|blu-ray|blu-ray-r|hd dvd)$/.test(n)) out.add('dvd');
+  }
+  return Object.keys(FMT).filter(f => out.has(f));
+}
+
+function dgBand(bi) {
+  const who = (bi.artists || []).map(a => a.name).join(' ').toLowerCase();
+  return /grateful dead/.test(who) ? 'dead' : /\bphish\b/.test(who) ? 'phish' : '';
+}
+
+// Titles reduced to plain words, so "Dick's Picks Volume Four" and "Dick's Picks, Volume 4" agree.
+const NUMWORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12,
+  thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20 };
+const dgWords = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .replace(/&/g, ' and ').replace(/['\u2019]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean)
+  .map(w => (w === 'volume' ? 'vol' : w === 'number' ? 'no' : NUMWORDS[w] ? String(NUMWORDS[w]) : w))
+  .filter((w, i) => !(i === 0 && w === 'the'));
+const dgForms = s => { const full = dgWords(s), bare = dgWords(String(s || '').replace(/\([^)]*\)|\[[^\]]*\]/g, ' ')); return full.join(' ') === bare.join(' ') ? [full] : [full, bare]; };
+
+let dgIndex = null; // built once per check: catalog Discogs links and the words of every title
+function dgBuildIndex(titles) {
+  const byId = {}, words = [];
+  for (const t of titles) {
+    for (const u of t.sources || []) { const m = /discogs\.com\/(master|release)\/(\d+)/.exec(u); if (m) byId[`${m[1]}:${m[2]}`] = t.slugKey; }
+    for (const rid of Object.values((dgData().links || {})[t.slugKey] || {})) byId[`release:${rid}`] ||= t.slugKey;
+    words.push({ t, forms: dgForms(t.title) });
+  }
+  dgIndex = { byId, words };
+}
+
+// Find the Vault title for a Discogs item. sure: safe to suggest as is; otherwise it asks you first.
+function dgMatch(bi, band, fmts) {
+  const known = dgIndex.byId[`release:${bi.id}`] || (bi.master_id && dgIndex.byId[`master:${bi.master_id}`]);
+  if (known) return { slug: known, sure: true };
+  const mine = dgIndex.words.filter(x => x.t.band === band);
+  const dForms = dgForms(bi.title);
+  const prefer = list => list.find(x => fmts.some(f => formats(x.t).includes(f))) || list[0];
+  const exact = mine.filter(x => x.forms.some(v => dForms.some(d => v.join(' ') === d.join(' '))));
+  if (exact.length) return { slug: prefer(exact).t.slugKey, sure: exact.length === 1 || exact.filter(x => fmts.some(f => formats(x.t).includes(f))).length === 1 };
+  // Titles that start the same way: "Dave's Picks, Volume 1" and "Dave's Picks Volume 1: Mosque, Richmond, VA".
+  // Where they part ways on two different numbers (Volume 1 and Volume 10), they are different albums.
+  const num = w => /^\d+$/.test(w || '');
+  let best = null;
+  for (const x of mine) for (const v of x.forms) for (const d of dForms) {
+    let k = 0;
+    while (k < v.length && k < d.length && v[k] === d[k]) k++;
+    const whole = k === Math.min(v.length, d.length), digit = v.slice(0, k).some(w => /\d/.test(w));
+    if (num(v[k]) && num(d[k])) continue;
+    if (!(whole ? k >= 2 : k >= 4 && digit)) continue;
+    if (!best || k > best.k) best = { x, k, digit };
+  }
+  if (!best) return null;
+  return { slug: best.x.t.slugKey, sure: best.k >= 3 && best.digit };
+}
+
+function dgPlan(items) {
+  const d = dgData(), titles = currentTitles(), by = Object.fromEntries(titles.map(t => [t.slugKey, t]));
+  dgBuildIndex(titles);
+  const plan = { total: items.length, other: 0, ignored: 0, haves: [], dates: [], check: [], unmatched: [], missing: [], links: {} };
+  const covered = new Set(), earliest = {}, seen = new Set();
+  for (const it of items) {
+    const bi = it.basic_information || {}, rid = String(it.id || bi.id || '');
+    const band = dgBand(bi), fmts = dgFormats(bi);
+    if (!band || !fmts.length) { plan.other++; continue; }
+    const row = { rid, title: bi.title || '', year: bi.year || '', band, fmts, date: String(it.date_added || '').slice(0, 10) };
+    const pick = d.picks[rid];
+    if (pick === 'ignore') { plan.ignored++; continue; }
+    const m = pick === 'none' ? null : pick && by[pick] ? { slug: pick, sure: true } : dgMatch(bi, band, fmts);
+    if (!m) { plan.unmatched.push(row); continue; }
+    const t = by[m.slug], usable = fmts.filter(f => formats(t).includes(f));
+    if (!usable.length) { plan.unmatched.push({ ...row, near: t.title, why: `Closest is ${t.title}, which the Vault tracks on ${formats(t).map(f => FMT[f]).join(' and ')} only.` }); continue; }
+    if (!m.sure) { plan.check.push({ ...row, slug: m.slug }); continue; }
+    for (const f of usable) {
+      covered.add(`${m.slug}:${f}`);
+      (plan.links[m.slug] ||= {})[f] ||= rid;
+      if (statusOf(t, f) !== 'have' && !seen.has(`${m.slug}:${f}`)) { seen.add(`${m.slug}:${f}`); plan.haves.push({ slug: m.slug, f, from: statusOf(t, f), rid, title: t.title }); }
+    }
+    if (row.date && (!earliest[m.slug] || row.date < earliest[m.slug])) earliest[m.slug] = row.date;
+  }
+  for (const [slug, date] of Object.entries(earliest)) if (!by[slug].dateAcquired) plan.dates.push({ slug, date, title: by[slug].title });
+  for (const t of titles) for (const f of formats(t)) if (statusOf(t, f) === 'have' && !covered.has(`${t.slugKey}:${f}`)) plan.missing.push({ slug: t.slugKey, f, title: t.title });
+  plan.todo = plan.haves.length + plan.dates.length + plan.check.length + plan.unmatched.length;
+  return plan;
+}
+
+// Read Discogs, work out the plan, remember the links. quiet: on page open, just raise the notice.
+async function dgCheck({ quiet = false, open = false } = {}) {
+  if (!dgToken() || dg.busy) return;
+  dg.busy = true; dg.note = ''; renderDgNotice();
+  if (!quiet) toast('Reading your Discogs collection...');
+  try {
+    dg.items = await dgCollection();
+    dgReplan();
+    if (open || (!quiet && dg.plan)) openDgReview();
+  } catch (e) {
+    dg.note = e.status === 401 ? 'Discogs did not accept the saved token. Connect Discogs again with a new one.'
+      : e.status === 429 ? 'Discogs asked us to slow down. Try again in a minute.'
+      : e.status === 0 ? 'Could not reach Discogs. Check the connection and try again.' : `${e.message}.`;
+    if (!quiet) toast(dg.note);
+  } finally { dg.busy = false; renderDgNotice(); renderDataBar(); }
+}
+
+function dgReplan() {
+  if (!dg.items) return;
+  dg.plan = dgPlan(dg.items);
+  // Links to your exact pressings are just pointers, so they are kept without asking.
+  const d = dgData(), before = JSON.stringify(d.links || {});
+  d.links = dgMerge({ links: d.links || {} }, { links: dg.plan.links }).links;
+  if (JSON.stringify(d.links) !== before) dgSave();
+  renderDgNotice();
+  if (!$('#dg-wrap').hidden) renderDgReview();
+}
+
+function renderDgNotice() {
+  const b = $('#dg-notice');
+  if (!b) return;
+  const n = dg.plan ? dg.plan.todo : 0;
+  b.hidden = !syncKey() || !(n || dg.note);
+  b.classList.toggle('warn', !!dg.note);
+  b.innerHTML = dg.note ? `Discogs: ${esc(dg.note)}` : `<b>Discogs</b> ${n} thing${n === 1 ? '' : 's'} to review <span aria-hidden="true">&rarr;</span>`;
+}
+
+const dgCover = slug => { const c = coverOf(slug); return c ? `<img src="${c}?v=1" alt="" width="44" height="44" loading="lazy">` : '<span class="dg-tile"></span>'; };
+const dgFmt = fmts => fmts.map(f => `<span class="dg-chip">${FMT[f]}</span>`).join('');
+const dgRelease = rid => `${DG.web}/release/${rid}`;
+const dgYear = r => (r.year && r.year !== 0 ? ` · ${r.year}` : '');
+
+function renderDgReview() {
+  const p = dg.plan;
+  const key = x => `${x.kind}:${x.slug}:${x.f || ''}`;
+  const picked = [...p.haves.map(x => ({ ...x, kind: 'have' })), ...p.dates.map(x => ({ ...x, kind: 'date' }))].filter(x => !dg.skip.has(key(x)));
+  const next = { ...STORE, tracking: JSON.parse(JSON.stringify(STORE.tracking)), custom: STORE.custom.map(t => ({ ...t })) };
+  for (const x of picked) if (x.kind === 'have') {
+    const c = next.custom.find(t => t.slugKey === x.slug);
+    if (c) c[STATUS_FIELD[x.f]] = 'have'; else (next.tracking[x.slug] ||= {})[STATUS_FIELD[x.f]] = 'have';
+  }
+  const before = counts(currentTitles()), after = counts(merged(CATALOG, next));
+  const line = (label, a, b) => `<li><span>${label}</span><b>${a}</b>${a !== b ? ` <i>&rarr;</i> <b class="new">${b}</b>` : ''}</li>`;
+  const toggle = x => { const on = !dg.skip.has(key(x)); return `<button type="button" class="dg-toggle" role="switch" aria-checked="${on}" data-dg-toggle="${esc(key(x))}" aria-label="Include ${esc(x.title)}">${on ? 'Yes' : 'Skip'}</button>`; };
+  const section = (title, list, body, { open = true, hint = '' } = {}) => list.length
+    ? `<details class="dg-sec" ${open ? 'open' : ''}><summary>${title} <span>${list.length}</span></summary>${hint ? `<p class="dg-hint">${hint}</p>` : ''}<div class="dg-list">${list.map(body).join('')}</div></details>` : '';
+  const actionable = p.haves.length + p.dates.length;
+  $('#dg-body').innerHTML = `
+    <div class="ed-x"><button type="button" class="ed-close" data-dg="close" aria-label="Close"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+    <h2 id="dg-title">Discogs</h2>
+    <p>${p.total} item${p.total === 1 ? '' : 's'} in your Discogs collection${p.other ? `, ${p.total - p.other} of them Dead or Phish on CD, vinyl or DVD` : ''}. Nothing changes in the Vault until you apply it, and nothing is ever changed on Discogs.</p>
+    ${actionable ? '' : '<p class="dg-allset">The Vault already matches Discogs for everything it can line up.</p>'}
+    ${section('Mark as Have', p.haves, x => `
+      <div class="dg-row${dg.skip.has(key({ ...x, kind: 'have' })) ? ' off' : ''}">${dgCover(x.slug)}
+        <div class="dg-main"><b>${esc(x.title)}</b><span class="dg-sub"><span class="dg-chip">${FMT[x.f]}</span> ${esc(STATUS_LABEL[x.from] || 'Not tracked')} <i>&rarr;</i> Have · <a href="${dgRelease(x.rid)}" target="_blank" rel="noopener">your copy</a> · <button type="button" class="dg-link" data-dg-wrong="${esc(x.rid)}">wrong album</button></span></div>
+        ${toggle({ ...x, kind: 'have' })}</div>`)}
+    ${section('Fill in date acquired', p.dates, x => `
+      <div class="dg-row${dg.skip.has(key({ ...x, kind: 'date' })) ? ' off' : ''}">${dgCover(x.slug)}
+        <div class="dg-main"><b>${esc(x.title)}</b><span class="dg-sub">Added to Discogs ${esc(new Date(x.date + 'T12:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }))}</span></div>
+        ${toggle({ ...x, kind: 'date' })}</div>`, { hint: 'Only albums with no date yet. Dates you already entered are never touched.' })}
+    ${actionable ? `<ul class="imp-counts">
+      ${line('Official have', `${before.have} of ${before.slots}`, `${after.have} of ${after.slots}`)}
+      ${line('Dead have', before.band.dead?.have ?? 0, after.band.dead?.have ?? 0)}
+      ${line('Phish have', before.band.phish?.have ?? 0, after.band.phish?.have ?? 0)}
+      ${line('Unofficial', `${before.unofficialHave} owned`, `${after.unofficialHave} owned`)}
+    </ul>
+    <div class="imp-actions dg-apply"><button type="button" class="imp-go" data-dg="apply" ${picked.length ? '' : 'disabled'}>Apply ${picked.length} change${picked.length === 1 ? '' : 's'}</button></div>` : ''}
+    ${section('Same album?', p.check, x => `
+      <div class="dg-row">${dgCover(x.slug)}
+        <div class="dg-main"><span class="dg-sub">Discogs: <a href="${dgRelease(x.rid)}" target="_blank" rel="noopener">${esc(x.title)}</a> ${dgFmt(x.fmts)}${esc(dgYear(x))}</span><b>${esc(cardFor(x.slug).t.title)}</b></div>
+        <div class="dg-btns"><button type="button" data-dg-same="${esc(x.rid)}" data-slug="${esc(x.slug)}">Same</button><button type="button" data-dg-not="${esc(x.rid)}">Not it</button></div></div>`, { hint: 'Close but not certain. Your answer is remembered.' })}
+    ${section('On Discogs, not in the Vault', p.unmatched, x => `
+      <div class="dg-row"><span class="dg-tile ${x.band}"></span>
+        <div class="dg-main"><b><a href="${dgRelease(x.rid)}" target="_blank" rel="noopener">${esc(x.title)}</a></b><span class="dg-sub">${x.band === 'dead' ? 'Grateful Dead' : 'Phish'} ${dgFmt(x.fmts)}${esc(dgYear(x))}${x.why ? ` · ${esc(x.why)}` : ''}</span></div>
+        <div class="dg-btns"><button type="button" data-dg-find="${esc(x.rid)}">Add as a find</button><button type="button" data-dg-ignore="${esc(x.rid)}">Ignore</button></div></div>`, { hint: 'Ignored items stay ignored on every device.' })}
+    ${section('Have in the Vault, not on Discogs', p.missing, x => `
+      <div class="dg-row">${dgCover(x.slug)}<div class="dg-main"><b>${esc(x.title)}</b><span class="dg-sub"><span class="dg-chip">${FMT[x.f]}</span> marked Have here</span></div></div>`,
+      { open: !actionable && !p.check.length && !p.unmatched.length, hint: 'Just a heads up. Nothing here gets removed. Add them on Discogs, or fix the status in the Vault.' })}
+    <div class="imp-actions dg-foot"><button type="button" data-dg="close">Close</button><button type="button" data-dg="token">Change token</button></div>`;
+}
+
+let dgFocus = null;
+function openDgReview() {
+  if (!dg.plan) return;
+  dgFocus = document.activeElement;
+  renderDgReview();
+  $('#dg-wrap').hidden = false;
+  document.body.classList.add('locked');
+  $('#dg-body').scrollTop = 0;
+  $('#dg-body .ed-close').focus({ preventScroll: true });
+}
+function closeDgReview() {
+  if ($('#dg-wrap').hidden) return;
+  $('#dg-wrap').hidden = true;
+  document.body.classList.remove('locked');
+  if (dgFocus && document.contains(dgFocus)) dgFocus.focus({ preventScroll: true });
+}
+
+function dgApply() {
+  const p = dg.plan;
+  let n = 0;
+  for (const x of p.haves) if (!dg.skip.has(`have:${x.slug}:${x.f}`)) { writeField(x.slug, STATUS_FIELD[x.f], 'have'); n++; }
+  for (const x of p.dates) if (!dg.skip.has(`date:${x.slug}:`)) { writeField(x.slug, 'dateAcquired', x.date); n++; }
+  saveStore();
+  rebuildAll();
+  queueSync();
+  dgReplan();
+  const c = counts(currentTitles());
+  toast(`Applied ${n} change${n === 1 ? '' : 's'} from Discogs. Official have is ${c.have} of ${c.slots}.`);
+}
+
+// Remember an answer about one Discogs item, on every device.
+function dgPick(rid, value) { dgData().picks[rid] = value; dgSave(); dgReplan(); }
+
+function wireDiscogs() {
+  const form = $('#dg-form'), note = $('#dg-note');
+  $('#dg-open').addEventListener('click', () => {
+    if (!dgToken()) return openDgForm();
+    if (dg.plan && !dg.busy) { openDgReview(); dgCheck({ quiet: true }); } else dgCheck({ open: true });
+  });
+  $('#dg-notice').addEventListener('click', () => (dg.note && !dg.plan ? openDgForm() : openDgReview()));
+  $('#dg-cancel').addEventListener('click', () => { form.hidden = true; $('#dg-token').value = ''; note.textContent = ''; });
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const tok = $('#dg-token').value.trim(), go = $('#dg-go');
+    if (!/^[A-Za-z0-9]{20,}$/.test(tok)) { note.textContent = 'That does not look like a Discogs token. It is a long run of letters and numbers.'; return; }
+    go.disabled = true; note.textContent = 'Checking with Discogs...';
+    try {
+      const me = await dgGet('/oauth/identity', tok);
+      const d = dgData(); d.token = tok; d.user = me.username || d.user;
+      dgSave();
+      form.hidden = true; $('#dg-token').value = ''; note.textContent = '';
+      dg.note = ''; dg.checked = true;
+      toast(`Discogs connected as ${me.username}. Your other devices get it when they sync.`);
+      dgCheck({ open: true });
+    } catch (err) {
+      note.textContent = err.status === 401 ? 'Discogs did not accept that token. Copy it again from Discogs.' : err.status === 0 ? 'Could not reach Discogs. Try again in a moment.' : `That did not work: ${err.message}.`;
+    } finally { go.disabled = false; }
+  });
+  const wrap = $('#dg-wrap');
+  wrap.addEventListener('click', e => {
+    if (e.target === wrap) return closeDgReview();
+    const b = e.target.closest('button');
+    if (!b) return;
+    const a = b.dataset;
+    if (a.dg === 'close') closeDgReview();
+    else if (a.dg === 'apply') dgApply();
+    else if (a.dg === 'token') { closeDgReview(); openDgForm(); }
+    else if (a.dgToggle) { dg.skip.has(a.dgToggle) ? dg.skip.delete(a.dgToggle) : dg.skip.add(a.dgToggle); renderDgReview(); }
+    else if (a.dgSame) dgPick(a.dgSame, a.slug);
+    else if (a.dgNot || a.dgWrong) dgPick(a.dgNot || a.dgWrong, 'none');
+    else if (a.dgIgnore) dgPick(a.dgIgnore, 'ignore');
+    else if (a.dgFind) {
+      const r = dg.plan.unmatched.find(x => x.rid === a.dgFind);
+      if (!r) return;
+      const t = makeFind({ title: r.title, band: r.band, fmts: r.fmts, year: String(r.year || ''), recorded: '', status: 'have' });
+      if (r.date) t.dateAcquired = r.date;
+      STORE.custom.push(t);
+      STORE.findsDirty = true;
+      saveStore();
+      rebuildAll();
+      dgPick(r.rid, t.slugKey);
+      toast(`Added ${r.title} to your finds.`);
+    }
+  });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#dg-wrap').hidden) closeDgReview(); });
+}
+
+function openDgForm() {
+  const form = $('#dg-form');
+  form.hidden = false;
+  $('#dg-note').textContent = dg.note || '';
+  $('#dg-token').focus();
+}
+
+// The album panel's Discogs link: your exact copy if you have one, otherwise a way to find it.
+function dgLinks(t) {
+  const links = ((STORE.discogs || {}).links || {})[t.slugKey] || {};
+  const yours = formats(t).filter(f => statusOf(t, f) === 'have' && links[f]);
+  const out = yours.map(f => `<a href="${dgRelease(links[f])}" target="_blank" rel="noopener">Your ${FMT[f]} on Discogs <span aria-hidden="true">&nearr;</span></a>`);
+  if (formats(t).some(f => !yours.includes(f))) {
+    const master = (t.sources || []).find(u => /discogs\.com\/master\/\d+/.test(u));
+    const q = `${t.band === 'dead' ? 'Grateful Dead' : 'Phish'} ${t.title}`;
+    out.push(`<a href="${esc(master || `${DG.web}/search/?q=${encodeURIComponent(q)}&type=all`)}" target="_blank" rel="noopener">Find on Discogs <span aria-hidden="true">&nearr;</span></a>`);
+  }
+  return `<p class="ed-dg">${out.join('')}</p>`;
 }
 
 // Export and import. The file is the same shape as the Muse export, so it always round-trips.
@@ -1300,6 +1642,9 @@ function rebuildAll() {
 function renderDataBar() {
   if (syncKey()) return renderSyncBar();
   $('#disconnect').hidden = true;
+  $('#dg-open').hidden = true;
+  $('#dg-form').hidden = true;
+  renderDgNotice();
   $('#pw-open').hidden = true;
   $('#login-open').hidden = false;
   const n = Object.keys(STORE.tracking).length + STORE.custom.length;
@@ -1344,6 +1689,7 @@ async function init() {
   wireAdd();
   wireSync();
   wireLogin();
+  wireDiscogs();
   wireToTop();
   renderDataBar();
   apply({ push: false });

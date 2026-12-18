@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,600,100,1;0,9..144,700,100,1;1,9..144,700,100,1&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/style.css?v=16">
+<link rel="stylesheet" href="/style.css?v=17">
 </head>
 <body>
 <div class="topline" aria-hidden="true"><span class="tl-dead"><i></i><i></i><i></i></span><span class="tl-phish"></span></div>
@@ -46,6 +46,7 @@
       <span><b data-count="unofficial-hunting">0</b> hunting</span>
       <span class="us-link">Bootlegs <span aria-hidden="true">&rarr;</span></span>
     </a>
+    <button type="button" id="dg-notice" class="dg-notice" hidden></button>
   </header>
 
   <div class="divider" aria-hidden="true">
@@ -96,7 +97,7 @@
 
   <section class="data-bar" aria-label="Your data">
     <p id="data-state"></p>
-    <div class="data-actions"><button type="button" id="login-open" hidden>Log in</button><button type="button" id="pw-open" hidden>Set password</button><button type="button" id="export">Export catalog JSON</button><button type="button" id="import">Import</button><button type="button" id="disconnect" hidden>Log out</button></div>
+    <div class="data-actions"><button type="button" id="login-open" hidden>Log in</button><button type="button" id="pw-open" hidden>Set password</button><button type="button" id="export">Export catalog JSON</button><button type="button" id="import">Import</button><button type="button" id="dg-open" hidden>Connect Discogs</button><button type="button" id="disconnect" hidden>Log out</button></div>
     <form id="login" class="login" hidden>
       <input class="sr-only" type="text" name="username" autocomplete="username" value="The Vault" tabindex="-1" aria-hidden="true" readonly>
       <label for="pw">Password</label>
@@ -105,6 +106,13 @@
       <input id="pw2" type="password" autocomplete="new-password" hidden>
       <div class="login-actions"><button type="submit" id="login-go">Log in</button><button type="button" id="login-cancel">Cancel</button></div>
       <p id="login-note" class="login-note" aria-live="polite"></p>
+    </form>
+    <form id="dg-form" class="login dg-form" hidden>
+      <label for="dg-token">Discogs token</label>
+      <input id="dg-token" type="password" autocomplete="off" spellcheck="false" required>
+      <p class="login-help">On Discogs, open <a href="https://www.discogs.com/settings/developers" target="_blank" rel="noopener">Settings, Developers</a> and press Generate new token. Paste it here once. It is saved with your private data, so your other devices get it on their own. The Vault only reads your collection; it never changes anything on Discogs.</p>
+      <div class="login-actions"><button type="submit" id="dg-go">Connect</button><button type="button" id="dg-cancel">Cancel</button></div>
+      <p id="dg-note" class="login-note" aria-live="polite"></p>
     </form>
     <input type="file" id="import-file" accept=".json,application/json" hidden>
   </section>
@@ -153,11 +161,12 @@
 </main>
 
 <div id="editor-wrap" class="ed-wrap" hidden><div id="editor" class="editor" role="dialog" aria-modal="true" aria-labelledby="ed-title"></div></div>
+<div id="dg-wrap" class="imp-wrap dg-wrap" hidden><div id="dg-body" class="imp dg" role="dialog" aria-modal="true" aria-labelledby="dg-title"></div></div>
 <div id="import-wrap" class="imp-wrap" hidden><div id="import-body" class="imp" role="dialog" aria-modal="true"></div></div>
 <div id="add-wrap" class="imp-wrap" hidden><div id="add-body" class="imp add" role="dialog" aria-modal="true" aria-labelledby="add-title"></div></div>
 <div id="toast" class="toast" role="status" hidden></div>
 <datalist id="conditions"><option value="Sealed"><option value="M"><option value="NM"><option value="VG+"><option value="VG"><option value="G+"><option value="G"></datalist>
 <button type="button" id="totop" class="totop" aria-label="Back to top" tabindex="-1"><span aria-hidden="true">&uarr;</span> Top</button>
-<script src="/app.js?v=17"></script>
+<script src="/app.js?v=18"></script>
 </body>
 </html>

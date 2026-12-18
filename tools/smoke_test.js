@@ -7,7 +7,8 @@
 //
 // The board checks run on a frozen copy of the catalog (tools/fixtures/catalog.json), because the owner's
 // Have/Need edits publish to data/catalog.json and move the real numbers on purpose. One check loads the
-// real catalog and compares the header with tools/check_counts.py. Sync runs against a fake GitHub API.
+// real catalog and compares the header with tools/check_counts.py. Sync runs against a fake GitHub API, and
+// the Discogs check against a fake Discogs API.
 const fs = require('fs'), path = require('path'), http = require('http'), { execFileSync } = require('child_process');
 const { chromium, devices } = require(process.env.PW || 'playwright');
 
@@ -288,6 +289,7 @@ server.listen(0, async () => {
     }
     await realCatalog(browser, B);
     await syncTests(browser, B);
+    await discogsTests(browser, B);
   } catch (e) { check('run', false, e.stack || e.message); }
   await browser.close();
   server.close();
@@ -479,4 +481,127 @@ async function syncTests(browser, B) {
 
   check('sync: no page errors', !errors.length, errors.join(' | '));
   for (const d of [A, Bp, C, L]) await d.ctx.close();
+}
+
+// A stand-in for the Discogs API: one good token, a small collection served four to a page.
+const DG_TOKEN = 'dgood0token0for0tests0only';
+function fakeDiscogs() {
+  const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization', 'Access-Control-Allow-Methods': 'GET' };
+  const rel = (id, title, artist, fmts, date) => ({ id, instance_id: id * 10, date_added: `${date}T10:00:00-08:00`,
+    basic_information: { id, master_id: 0, title, year: 2020, artists: [{ name: artist }], formats: fmts.map(name => ({ name, qty: '1', descriptions: [] })) } });
+  const dgx = { calls: 0, items: [
+    rel(101, "Dick's Picks Volume Eight", 'Grateful Dead', ['CD'], '2019-03-02'),
+    rel(102, 'American Beauty (50th Anniversary Deluxe Edition)', 'The Grateful Dead', ['Vinyl'], '2020-11-01'),
+    rel(103, "Dave's Picks Volume 1: Mosque, Richmond, VA 5/25/77", 'Grateful Dead', ['CD', 'Box Set'], '2012-02-01'),
+    rel(104, 'Billy Breathes', 'Phish', ['CD'], '2001-06-15'),
+    rel(105, "Workingman's Dead Demos", 'Grateful Dead', ['Vinyl'], '2021-01-01'),
+    rel(106, 'Dead In Paris 1990', 'Grateful Dead', ['Vinyl'], '2018-05-05'),
+    rel(107, 'Live At The Fillmore', 'Some Other Band', ['Vinyl'], '2018-05-05'),
+    rel(108, "Europe '72", 'Grateful Dead', ['Cassette'], '2010-01-01'),
+    rel(109, 'Terrapin Station', 'Grateful Dead', ['Vinyl'], '2015-04-04'),
+    rel(110, 'Zebra Session Tapes', 'Phish', ['CD'], '2022-08-08'),
+  ] };
+  dgx.route = async route => {
+    const req = route.request();
+    if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+    dgx.calls++;
+    if (req.headers().authorization !== `Discogs token=${DG_TOKEN}`) return route.fulfill({ status: 401, headers: cors, body: '{"message":"You must authenticate to access this resource."}' });
+    const u = new URL(req.url());
+    if (u.pathname === '/oauth/identity') return route.fulfill({ status: 200, headers: cors, contentType: 'application/json', body: '{"id":1,"username":"bobbyburdette"}' });
+    const page = Number(u.searchParams.get('page') || 1), per = 4, pages = Math.ceil(dgx.items.length / per);
+    return route.fulfill({ status: 200, headers: cors, contentType: 'application/json',
+      body: JSON.stringify({ pagination: { page, pages, per_page: per, items: dgx.items.length }, releases: dgx.items.slice((page - 1) * per, page * per) }) });
+  };
+  return dgx;
+}
+
+async function discogsTests(browser, B) {
+  const gh = fakeGitHub(), dgx = fakeDiscogs();
+  const PUB = 'bobbyburdette/the-vault/data/catalog.json', PRIV = 'bobbyburdette/the-vault-data/vault.json';
+  const errors = [];
+  const device = async opts => {
+    const ctx = await browser.newContext(opts);
+    await ctx.route('https://api.github.com/**', gh.route);
+    await ctx.route('https://api.discogs.com/**', dgx.route);
+    await ctx.addInitScript(() => localStorage.setItem('vault-sync-delay', '300'));
+    const p = await ctx.newPage();
+    p.on('pageerror', e => errors.push(e.message));
+    p.num = k => p.textContent(`[data-count="${k}"]`).then(x => x.trim());
+    p.settle = async () => { await p.waitForTimeout(400); await p.waitForFunction(() => !/Syncing|waiting/.test(document.querySelector('#data-state').textContent), null, { timeout: 8000 }); await p.waitForTimeout(200); };
+    p.secs = () => p.$$eval('#dg-body .dg-sec summary', els => els.map(e => e.textContent.replace(/\s+/g, ' ').trim()));
+    return { ctx, p };
+  };
+  const desk = { viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 2 };
+
+  // Someone looking at the public site: no Discogs button, and albums link to a Discogs search.
+  const P = await device(desk);
+  await P.p.goto(B + '/', { waitUntil: 'networkidle' }); await P.p.waitForTimeout(300);
+  await P.p.click('.card[data-slug="billy-breathes"]'); await P.p.waitForTimeout(300);
+  const pubLinks = await P.p.$$eval('#editor .ed-dg a', els => els.map(a => a.textContent.trim() + ' ' + a.href));
+  check('discogs: visitors get a find link, no Discogs button', (await P.p.isHidden('#dg-open')) && pubLinks.length === 1 && /^Find on Discogs/.test(pubLinks[0]) && /discogs\.com\/search\/\?q=Phish%20Billy%20Breathes/.test(pubLinks[0]), pubLinks.join(' | '));
+
+  // The Mac connects Discogs once.
+  const A = await device(desk);
+  await A.p.goto(B + '/#k=good-key', { waitUntil: 'networkidle' }); await A.p.settle();
+  check('discogs: logged-in device offers to connect', (await A.p.textContent('#dg-open')).trim() === 'Connect Discogs' && await A.p.isHidden('#dg-notice'));
+  await A.p.click('#dg-open');
+  await A.p.fill('#dg-token', 'short'); await A.p.click('#dg-go'); await A.p.waitForTimeout(200);
+  check('discogs: junk token refused before asking Discogs', /does not look like/.test(await A.p.textContent('#dg-note')) && dgx.calls === 0);
+  await A.p.fill('#dg-token', 'wrongtoken000000000000000'); await A.p.click('#dg-go');
+  await A.p.waitForFunction(() => /did not accept/.test(document.querySelector('#dg-note').textContent), null, { timeout: 5000 });
+  check('discogs: wrong token explained', !(await A.p.evaluate(() => (JSON.parse(localStorage.getItem('vault-v1')).discogs || {}).token)));
+  await A.p.evaluate(() => scrollTo(0, document.querySelector('.data-bar').offsetTop - 300)); await A.p.waitForTimeout(200);
+  await A.p.screenshot({ path: path.join(SHOTS, 'discogs-token-desktop.png') });
+  await A.p.fill('#dg-token', DG_TOKEN); await A.p.click('#dg-go');
+  await A.p.waitForSelector('#dg-wrap:not([hidden])', { timeout: 8000 }); await A.p.waitForTimeout(300);
+  const secs = await A.p.secs();
+  check('discogs: review sorts the collection', secs.join('|') === 'Mark as Have 3|Fill in date acquired 5|Same album? 1|On Discogs, not in the Vault 2|Have in the Vault, not on Discogs 59', secs.join('|'));
+  check('discogs: review shows the count change', /52 of 462\s*→\s*55 of 462/.test(await A.p.textContent('#dg-body .imp-counts')), await A.p.textContent('#dg-body .imp-counts'));
+  check('discogs: every page of the collection read', /10 items/.test(await A.p.textContent('#dg-body > p')), await A.p.textContent('#dg-body > p'));
+  await A.p.screenshot({ path: path.join(SHOTS, 'discogs-review-desktop.png') });
+
+  // Skip one, apply the rest.
+  await A.p.click('[data-dg-toggle="have:billy-breathes:cd"]');
+  check('discogs: skipping one updates the button', (await A.p.textContent('[data-dg="apply"]')).trim() === 'Apply 7 changes');
+  await A.p.click('[data-dg="apply"]'); await A.p.settle();
+  const pub = gh.json(PUB).titles, by = s => pub.find(t => t.slugKey === s), priv = gh.json(PRIV);
+  check('discogs: applied haves publish, the skipped one does not', by('dicks-picks-volume-8').cdStatus === 'have' && by('daves-picks-volume-1').cdStatus === 'have' && by('billy-breathes').cdStatus === 'need');
+  check('discogs: counts move by exactly what was applied', (await A.p.num('official-have')) === '54' && (await A.p.num('dead-have')) === '45' && (await A.p.num('phish-have')) === '9', `${await A.p.num('official-have')} ${await A.p.num('dead-have')} ${await A.p.num('phish-have')}`);
+  check('discogs: dates fill blanks, privately', priv.tracking['dicks-picks-volume-8']?.dateAcquired === '2019-03-02' && priv.tracking['terrapin-station']?.dateAcquired === '2015-04-04' && !by('terrapin-station').dateAcquired);
+  check('discogs: token and pressings saved privately', priv.discogs?.token === DG_TOKEN && priv.discogs.links['dicks-picks-volume-8']?.cd === '101' && priv.discogs.links['american-beauty']?.vinyl === '102');
+  check('discogs: token never reaches the public repo', [...gh.files.entries()].every(([id, f]) => id === PRIV || !f.text.includes(DG_TOKEN)));
+
+  // Answer the open questions: same album, add a find, ignore one.
+  await A.p.click('[data-dg-same="105"]'); await A.p.waitForTimeout(200);
+  await A.p.click('[data-dg-find="106"]'); await A.p.waitForTimeout(200);
+  await A.p.click('[data-dg-ignore="110"]'); await A.p.waitForTimeout(200);
+  const secs2 = await A.p.secs();
+  check('discogs: answers clear the questions', secs2.join('|') === 'Mark as Have 1|Fill in date acquired 1|Have in the Vault, not on Discogs 58', secs2.join('|'));
+  await A.p.click('#dg-body [data-dg="close"]'); await A.p.settle();
+  const priv2 = gh.json(PRIV);
+  const find = priv2.custom.find(t => t.title === 'Dead In Paris 1990');
+  check('discogs: answers remembered for every device', priv2.discogs.picks['105'] === 'workingmans-dead' && priv2.discogs.picks['110'] === 'ignore' && find && priv2.discogs.picks['106'] === find.slugKey);
+  check('discogs: a find from Discogs is Have with its date and stays out of the math', find && find.vinylStatus === 'have' && find.dateAcquired === '2018-05-05' && (await A.p.num('official-have')) === '54');
+  await A.p.click('.card[data-slug="dicks-picks-volume-8"]'); await A.p.waitForTimeout(300);
+  const own = await A.p.$$eval('#editor .ed-dg a', els => els.map(a => a.textContent.trim() + ' ' + a.href));
+  check('discogs: album links to your exact copy', own.some(l => /^Your CD on Discogs/.test(l) && /discogs\.com\/release\/101$/.test(l)) && own.some(l => /^Find on Discogs/.test(l)), own.join(' | '));
+  await A.p.screenshot({ path: path.join(SHOTS, 'discogs-album-desktop.png') });
+  await A.p.keyboard.press('Escape'); await A.p.waitForTimeout(300);
+
+  // The phone never types the token. It checks Discogs on open and raises a quiet notice.
+  const M = await device({ ...devices['iPhone 13'] });
+  await M.p.goto(B + '/#k=good-key', { waitUntil: 'networkidle' }); await M.p.settle();
+  await M.p.waitForSelector('#dg-notice:not([hidden])', { timeout: 8000 });
+  check('discogs: phone gets the token from sync', (await M.p.textContent('#dg-open')).trim() === 'Discogs');
+  check('discogs: phone notice counts what is left', /2 things to review/.test(await M.p.textContent('#dg-notice')), await M.p.textContent('#dg-notice'));
+  await M.p.screenshot({ path: path.join(SHOTS, 'discogs-notice-mobile.png') });
+  await M.p.click('#dg-notice'); await M.p.waitForSelector('#dg-wrap:not([hidden])'); await M.p.waitForTimeout(300);
+  const fits = await M.p.$eval('#dg-body', e => e.scrollWidth <= e.clientWidth && e.getBoundingClientRect().right <= innerWidth);
+  check('discogs: review fits the phone', fits);
+  await M.p.screenshot({ path: path.join(SHOTS, 'discogs-review-mobile.png') });
+  await M.p.click('#dg-body .ed-close'); await M.p.waitForTimeout(200);
+  check('discogs: review closes', await M.p.isHidden('#dg-wrap'));
+
+  check('discogs: no page errors', !errors.length, errors.join(' | '));
+  for (const d of [P, A, M]) await d.ctx.close();
 }
