@@ -1004,8 +1004,9 @@ async function syncNow({ first = false } = {}) {
     saveStore();
     sync.state = 'idle'; sync.note = '';
     if (first) toast('This device is connected. Changes sync everywhere now.');
+    checkLock();
   } catch (e) {
-    if (e.status === 401 || e.status === 403) { sync.state = 'error'; sync.note = 'GitHub did not accept this key. It may have expired; ask for a new setup link.'; }
+    if (e.status === 401 || e.status === 403) { sync.state = 'error'; sync.note = 'GitHub did not accept this login. The key behind your password may have expired and needs replacing.'; }
     else if (e.status === 404) { sync.state = 'error'; sync.note = 'The key works but cannot reach the repos. Check which repos it was given.'; }
     else if (e.status === 0 || !navigator.onLine) { sync.state = 'offline'; }
     else { sync.state = 'error'; sync.note = e.message; }
@@ -1022,6 +1023,107 @@ async function syncNow({ first = false } = {}) {
   }
 }
 
+// Log in with a password. The sync key is stored in the public repo locked with your password
+// (PBKDF2 then AES-GCM, done by the browser), so any device can unlock it by typing the password once.
+// The lock is useless without the password; a long password matters because anyone can try guesses offline.
+const LOCK = 'data/vault-lock.json', LOCK_ITER = 600000, PW_MIN = 12;
+let lockState = null; // null unknown, true set, false not set yet
+const toBytes = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+const fromBytes = u => btoa(String.fromCharCode(...u));
+
+async function lockKeyFrom(pw, salt, iter) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw.normalize('NFKC')), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iter }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+
+// A logged-out device reads the lock without a key: from the API first (always current), then the site copy.
+async function readLock() {
+  try {
+    const r = await fetch(`https://api.github.com/repos/${SYNC.site}/contents/${LOCK}`, { headers: { Accept: 'application/vnd.github.raw' }, cache: 'no-store' });
+    if (r.status === 404) return null;
+    if (r.ok) return JSON.parse(await r.text());
+  } catch {}
+  try {
+    const r = await fetch('/' + LOCK, { cache: 'no-cache' });
+    if (r.status === 404) return null;
+    if (r.ok) return JSON.parse(await r.text());
+  } catch {}
+  throw new SyncError('offline', 0);
+}
+
+async function setPassword(pw) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await lockKeyFrom(pw, salt, LOCK_ITER);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(syncKey())));
+  const lock = { v: 1, kdf: 'PBKDF2-SHA256', iter: LOCK_ITER, salt: fromBytes(salt), iv: fromBytes(iv), ct: fromBytes(ct), note: 'The Vault login: the sync key, locked with the owner password. Useless without it.' };
+  await updateFile(SYNC.site, LOCK, () => JSON.stringify(lock, null, 1) + '\n', lockState ? 'Vault: change login password' : 'Vault: set login password');
+  lockState = true;
+}
+
+async function unlock(pw) {
+  const lock = await readLock();
+  if (!lock) return { note: 'No password is set yet. Set one on a device that is already connected.' };
+  try {
+    const key = await lockKeyFrom(pw, toBytes(lock.salt), lock.iter);
+    return { token: new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: toBytes(lock.iv) }, key, toBytes(lock.ct))) };
+  } catch { return { note: 'That password did not work.' }; }
+}
+
+let loginMode = null;
+function openLogin(mode) {
+  loginMode = mode;
+  const f = $('#login'), setting = mode === 'set';
+  f.hidden = false;
+  $('#pw').value = ''; $('#pw2').value = '';
+  $('#pw').autocomplete = setting ? 'new-password' : 'current-password';
+  $('#pw2').hidden = !setting; $('label[for="pw2"]').hidden = !setting;
+  $('#login-go').textContent = setting ? 'Save password' : 'Log in';
+  const local = Object.keys(STORE.tracking).length + STORE.custom.length;
+  $('#login-note').textContent = setting
+    ? `At least ${PW_MIN} characters. Four or five random words is easy to type and hard to guess. Same password on every device.`
+    : (local && !STORE.lastSync ? `This browser has ${local} unsynced change${local > 1 ? 's' : ''}. Logging in replaces ${local > 1 ? 'them' : 'it'} with your synced collection; export first if you want to keep ${local > 1 ? 'them' : 'it'}.` : '');
+  $('#pw').focus();
+}
+function closeLogin() { loginMode = null; $('#login').hidden = true; $('#pw').value = ''; $('#pw2').value = ''; }
+
+function wireLogin() {
+  $('#login-open').addEventListener('click', () => openLogin('login'));
+  $('#pw-open').addEventListener('click', () => openLogin('set'));
+  $('#login-cancel').addEventListener('click', closeLogin);
+  $('#login').addEventListener('submit', async e => {
+    e.preventDefault();
+    const pw = $('#pw').value, note = $('#login-note'), go = $('#login-go');
+    if (loginMode === 'set') {
+      if (pw.length < PW_MIN) { note.textContent = `Make it at least ${PW_MIN} characters.`; return; }
+      if (pw !== $('#pw2').value) { note.textContent = 'The two passwords do not match.'; return; }
+    }
+    go.disabled = true; note.textContent = loginMode === 'set' ? 'Saving...' : 'Checking...';
+    try {
+      if (loginMode === 'set') {
+        await setPassword(pw);
+        closeLogin(); renderDataBar();
+        toast('Password saved. Log in with it on any other device.');
+      } else {
+        const res = await unlock(pw);
+        if (!res.token) { note.textContent = res.note; return; }
+        localStorage.setItem(KEY_STORE, res.token);
+        lockState = true;
+        closeLogin();
+        toast('Logged in. This device syncs now.');
+        await syncNow({ first: true });
+      }
+    } catch (err) {
+      note.textContent = err.status === 0 ? 'You look offline. Try again when you are back online.' : `That did not work: ${err.message}.`;
+    } finally { go.disabled = false; }
+  });
+}
+
+// A connected device checks once whether a password exists, to offer setting one.
+async function checkLock() {
+  if (lockState !== null || !syncKey()) return;
+  try { lockState = !!(await gh('GET', SYNC.site, LOCK)); renderDataBar(); } catch {}
+}
+
 function renderSyncBar() {
   const p = $('#data-state'), n = pendingCount();
   const ago = d => { const m = Math.round((Date.now() - new Date(d)) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : new Date(d).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); };
@@ -1029,12 +1131,15 @@ function renderSyncBar() {
     syncing: 'Syncing...',
     offline: `Offline. ${n ? `${n} change${n > 1 ? 's' : ''} saved here, ` : 'Changes save here and '}sync when you are back online.`,
     error: `Sync problem: ${sync.note} Your changes are safe in this browser.`,
-    idle: n ? `${n} change${n > 1 ? 's' : ''} waiting to sync.` : `Synced ${STORE.lastSync ? ago(STORE.lastSync) : 'not yet'}. Have and Need show on the public site; prices, dates, condition, notes and finds stay private.`,
+    idle: n ? `${n} change${n > 1 ? 's' : ''} waiting to sync.` : `Synced ${STORE.lastSync ? ago(STORE.lastSync) : 'not yet'}. Have and Need show on the public site; prices, dates, condition, notes and finds stay private.${lockState === false ? ' Set a password to log in on your other devices.' : ''}`,
   }[sync.state];
   p.textContent = msg;
   p.classList.toggle('warn', sync.state === 'error' || sync.state === 'offline' || n > 0);
   p.classList.toggle('ok', sync.state === 'idle' && !n);
   $('#disconnect').hidden = false;
+  $('#login-open').hidden = true;
+  $('#pw-open').hidden = lockState === null;
+  $('#pw-open').textContent = lockState ? 'Change password' : 'Set password';
 }
 
 function wireSync() {
@@ -1049,15 +1154,16 @@ function wireSync() {
   const d = $('#disconnect');
   d.addEventListener('click', () => {
     if (!d.classList.contains('armed')) {
-      d.classList.add('armed'); d.textContent = 'Tap again to disconnect';
-      setTimeout(() => { d.classList.remove('armed'); d.textContent = 'Disconnect this device'; }, 4000);
+      d.classList.add('armed'); d.textContent = 'Tap again to log out';
+      setTimeout(() => { d.classList.remove('armed'); d.textContent = 'Log out'; }, 4000);
       return;
     }
     try { localStorage.removeItem(KEY_STORE); } catch {}
     clearTimeout(sync.timer);
-    d.classList.remove('armed'); d.textContent = 'Disconnect this device';
+    d.classList.remove('armed'); d.textContent = 'Log out';
     renderDataBar();
-    toast('Disconnected. Your data stays in this browser; it just stops syncing.');
+    lockState = null; closeLogin();
+    toast('Logged out. Your data stays in this browser; it just stops syncing.');
   });
 }
 
@@ -1151,11 +1257,13 @@ function rebuildAll() {
 function renderDataBar() {
   if (syncKey()) return renderSyncBar();
   $('#disconnect').hidden = true;
+  $('#pw-open').hidden = true;
+  $('#login-open').hidden = false;
   const n = Object.keys(STORE.tracking).length + STORE.custom.length;
   const when = d => new Date(d).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
   $('#data-state').textContent = n
     ? `${n} title${n > 1 ? 's' : ''} changed from the catalog, saved in this browser. ${STORE.lastExport ? `Last export ${when(STORE.lastExport)}.` : 'Not exported yet.'}`
-    : 'Nothing changed from the catalog yet. Changes save in this browser.';
+    : 'Nothing changed from the catalog yet. Changes save in this browser. Log in to sync across your devices.';
   $('#data-state').classList.toggle('warn', n > 0 && (!STORE.lastExport || STORE.updated > STORE.lastExport));
 }
 
@@ -1192,6 +1300,7 @@ async function init() {
   wireData();
   wireAdd();
   wireSync();
+  wireLogin();
   renderDataBar();
   apply({ push: false });
   if (linked) toast('Connecting this device...');

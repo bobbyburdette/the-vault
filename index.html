@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,600,100,1;0,9..144,700,100,1;1,9..144,700,100,1&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/style.css?v=9">
+<link rel="stylesheet" href="/style.css?v=10">
 </head>
 <body>
 <div class="topline" aria-hidden="true"><span class="tl-dead"><i></i><i></i><i></i></span><span class="tl-phish"></span></div>
@@ -96,7 +96,16 @@
 
   <section class="data-bar" aria-label="Your data">
     <p id="data-state"></p>
-    <div class="data-actions"><button type="button" id="export">Export catalog JSON</button><button type="button" id="import">Import</button><button type="button" id="disconnect" hidden>Disconnect this device</button></div>
+    <div class="data-actions"><button type="button" id="login-open" hidden>Log in</button><button type="button" id="pw-open" hidden>Set password</button><button type="button" id="export">Export catalog JSON</button><button type="button" id="import">Import</button><button type="button" id="disconnect" hidden>Log out</button></div>
+    <form id="login" class="login" hidden>
+      <input class="sr-only" type="text" name="username" autocomplete="username" value="The Vault" tabindex="-1" aria-hidden="true" readonly>
+      <label for="pw">Password</label>
+      <input id="pw" type="password" autocomplete="current-password" required>
+      <label for="pw2" hidden>Same password again</label>
+      <input id="pw2" type="password" autocomplete="new-password" hidden>
+      <div class="login-actions"><button type="submit" id="login-go">Log in</button><button type="button" id="login-cancel">Cancel</button></div>
+      <p id="login-note" class="login-note" aria-live="polite"></p>
+    </form>
     <input type="file" id="import-file" accept=".json,application/json" hidden>
   </section>
 
@@ -148,6 +157,6 @@
 <div id="add-wrap" class="imp-wrap" hidden><div id="add-body" class="imp add" role="dialog" aria-modal="true" aria-labelledby="add-title"></div></div>
 <div id="toast" class="toast" role="status" hidden></div>
 <datalist id="conditions"><option value="Sealed"><option value="M"><option value="NM"><option value="VG+"><option value="VG"><option value="G+"><option value="G"></datalist>
-<script src="/app.js?v=11"></script>
+<script src="/app.js?v=12"></script>
 </body>
 </html>

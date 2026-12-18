@@ -342,3 +342,17 @@ body.locked{overflow:hidden}
 #disconnect{color:var(--muted)}
 #disconnect.armed{border-color:#ff5a63;color:#ff5a63}
 .data-actions{flex-wrap:wrap}
+.login{flex-basis:100%;align-self:stretch;justify-content:start;display:grid;grid-template-columns:auto minmax(0,320px);gap:10px 12px;align-items:center;padding-top:14px;border-top:1px solid var(--line)}
+.login[hidden]{display:none}
+.login label{font:500 11px/1 var(--mono);letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
+.login input[type=password]{font:15px/1.2 'DM Sans',sans-serif;color:var(--text);background:var(--panel);color-scheme:dark;border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px}
+.login input[type=password]:focus{outline:2px solid var(--text);outline-offset:1px}
+.login-actions{grid-column:2;display:flex;gap:8px}
+.login-actions button{all:unset;cursor:pointer;font:500 11px/1 var(--mono);letter-spacing:1.2px;text-transform:uppercase;color:var(--text);border:1px solid var(--line);border-radius:var(--radius);padding:9px 11px}
+.login-actions button[type=submit]{background:var(--text);color:#0a0a0a;border-color:var(--text)}
+.login-actions button:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.login-note{grid-column:2}
+.login-note:empty{display:none}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0}
+@media (max-width:650px){.login{grid-template-columns:1fr}.login-actions,.login-note{grid-column:1}}
+.data-actions button[hidden]{display:none}

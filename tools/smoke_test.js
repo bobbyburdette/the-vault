@@ -257,11 +257,14 @@ function fakeGitHub() {
     const req = route.request();
     if (gh.offline) return route.abort('internetdisconnected');
     if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
-    if (req.headers().authorization !== 'Bearer good-key') return route.fulfill({ status: 401, headers: cors, body: '{"message":"Bad credentials"}' });
     const m = /^\/repos\/([^/]+\/[^/]+)\/contents\/(.+)$/.exec(new URL(req.url()).pathname);
     const id = `${m[1]}/${m[2]}`, f = files.get(id);
+    // The site repo is public: anyone can read it. Writing, and reading the private repo, need the key.
+    const open = req.method() === 'GET' && m[1] === 'bobbyburdette/the-vault' && !req.headers().authorization;
+    if (!open && req.headers().authorization !== 'Bearer good-key') return route.fulfill({ status: 401, headers: cors, body: '{"message":"Bad credentials"}' });
     if (req.method() === 'GET') {
       if (!f) return route.fulfill({ status: 404, headers: cors, body: '{}' });
+      if (/raw/.test(req.headers().accept || '')) return route.fulfill({ status: 200, headers: { ...cors, 'Content-Type': 'text/plain' }, body: f.text });
       const etag = `"${f.sha}"`;
       if (req.headers()['if-none-match'] === etag) return route.fulfill({ status: 304, headers: { ...cors, ETag: etag } });
       return route.fulfill({ status: 200, headers: { ...cors, ETag: etag, 'Content-Type': 'application/json' }, body: JSON.stringify({ sha: f.sha, encoding: 'base64', content: Buffer.from(f.text).toString('base64') }) });
@@ -362,18 +365,53 @@ async function syncTests(browser, B) {
   await A.p.keyboard.press('Escape'); await A.p.settle();
   check('sync: finds go to the private file only', gh.json(PRIV).custom.length === 1 && !gh.files.get(PUB).text.includes('Sync test find'));
 
+  // Password: the Mac sets one, then a new phone logs in with it. No token, no link.
+  const LOCKF = 'bobbyburdette/the-vault/data/vault-lock.json';
+  check('sync: connected device offers a password', (await A.p.textContent('#pw-open')).trim() === 'Set password' && !(await A.p.isHidden('#pw-open')) && /Set a password/.test(await A.p.bar()), await A.p.bar());
+  await A.p.click('#pw-open');
+  await A.p.fill('#pw', 'short'); await A.p.fill('#pw2', 'short'); await A.p.click('#login-go'); await A.p.waitForTimeout(200);
+  check('sync: short password refused', /at least 12/.test(await A.p.textContent('#login-note')) && !gh.files.get(LOCKF));
+  await A.p.fill('#pw', 'copper tuba sunset gravel'); await A.p.fill('#pw2', 'copper tuba sunset grave'); await A.p.click('#login-go'); await A.p.waitForTimeout(200);
+  check('sync: mismatched passwords refused', /do not match/.test(await A.p.textContent('#login-note')) && !gh.files.get(LOCKF));
+  await A.p.fill('#pw2', 'copper tuba sunset gravel');
+  await A.p.evaluate(() => scrollTo(0, document.querySelector('.data-bar').offsetTop - 300)); await A.p.waitForTimeout(200);
+  await A.p.screenshot({ path: path.join(SHOTS, 'sync-password-desktop.png') });
+  await A.p.click('#login-go'); await A.p.waitForFunction(() => document.querySelector('#login').hidden, null, { timeout: 15000 });
+  const lockText = gh.files.get(LOCKF)?.text || '';
+  check('sync: password saves a lock, never the key itself', /"ct"/.test(lockText) && !lockText.includes('good-key') && gh.commits.pop().message === 'Vault: set login password');
+  check('sync: button turns into change password', (await A.p.textContent('#pw-open')).trim() === 'Change password' && !/Set a password/.test(await A.p.bar()));
+
+  const L = await device({ ...devices['iPhone 13'] });
+  await L.p.goto(B + '/', { waitUntil: 'networkidle' }); await L.p.waitForTimeout(300);
+  check('sync: new device shows log in', !(await L.p.isHidden('#login-open')) && (await L.p.isHidden('#disconnect')) && /Log in to sync/.test(await L.p.bar()), await L.p.bar());
+  await L.p.click('.card[data-slug="american-beauty"]'); await L.p.waitForTimeout(300);
+  await L.p.click('#editor .ed-seg[aria-label="CD status"] button[data-value="have"]'); await L.p.keyboard.press('Escape'); await L.p.waitForTimeout(300);
+  await L.p.click('#login-open');
+  check('sync: log in warns about unsynced changes', /1 unsynced change/.test(await L.p.textContent('#login-note')), await L.p.textContent('#login-note'));
+  await L.p.fill('#pw', 'copper tuba sunset gravle'); await L.p.click('#login-go');
+  await L.p.waitForFunction(() => /did not work/.test(document.querySelector('#login-note').textContent), null, { timeout: 15000 });
+  check('sync: wrong password refused', (await L.p.evaluate(() => localStorage.getItem('vault-key'))) === null);
+  await L.p.fill('#pw', 'copper tuba sunset gravel');
+  await L.p.evaluate(() => scrollTo(0, document.querySelector('.data-bar').offsetTop - 120)); await L.p.waitForTimeout(200);
+  await L.p.screenshot({ path: path.join(SHOTS, 'sync-login-mobile.png') });
+  await L.p.click('#login-go'); await L.p.waitForFunction(() => document.querySelector('#login').hidden, null, { timeout: 15000 }); await L.p.settle();
+  await L.p.click('.card[data-slug="dicks-picks-volume-8"]'); await L.p.waitForTimeout(300);
+  check('sync: password logs the phone in with everything', (await L.p.evaluate(() => localStorage.getItem('vault-key'))) === 'good-key'
+    && (await L.p.inputValue('#editor input[data-field="pricePaid"]')) === '24' && (await L.p.num('official-have')) === '53' && /^Synced/.test(await L.p.bar()), `${await L.p.num('official-have')} | ${await L.p.bar()}`);
+  await L.p.keyboard.press('Escape'); await L.p.waitForTimeout(300);
+
   // A wrong key: the device still works on its own and says what is wrong.
   const C = await device(desk);
   await C.p.goto(B + '/#k=bad-key', { waitUntil: 'networkidle' }); await C.p.waitForTimeout(1200);
-  check('sync: bad key explained', /did not accept this key/.test(await C.p.bar()), await C.p.bar());
+  check('sync: bad key explained', /did not accept this login/.test(await C.p.bar()), await C.p.bar());
   await C.p.click('.card[data-slug="american-beauty"]'); await C.p.waitForTimeout(300);
   await C.p.click('#editor .ed-seg[aria-label="CD status"] button[data-value="have"]'); await C.p.waitForTimeout(300);
   check('sync: bad key device still edits locally', (await C.p.num('official-have')) === '53');
 
-  // Disconnect: the key goes, the data stays.
+  // Log out: the key goes, the data stays.
   await A.p.click('#disconnect'); await A.p.click('#disconnect'); await A.p.waitForTimeout(300);
-  check('sync: disconnect keeps the data', (await A.p.evaluate(() => localStorage.getItem('vault-key'))) === null && (await A.p.num('official-have')) === '53' && /saved in this browser|Nothing changed/.test(await A.p.bar()), `${await A.p.num('official-have')} | ${await A.p.bar()}`);
+  check('sync: log out keeps the data', !(await A.p.isHidden('#login-open')) && (await A.p.evaluate(() => localStorage.getItem('vault-key'))) === null && (await A.p.num('official-have')) === '53' && /saved in this browser|Nothing changed/.test(await A.p.bar()), `${await A.p.num('official-have')} | ${await A.p.bar()}`);
 
   check('sync: no page errors', !errors.length, errors.join(' | '));
-  for (const d of [A, Bp, C]) await d.ctx.close();
+  for (const d of [A, Bp, C, L]) await d.ctx.close();
 }
