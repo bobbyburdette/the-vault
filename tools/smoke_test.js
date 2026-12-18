@@ -263,6 +263,14 @@ server.listen(0, async () => {
       check(`${name} next album opens at the top`, (await p.$eval('#editor', e => e.scrollTop)) === 0, String(await p.$eval('#editor', e => e.scrollTop)));
       await p.click('#editor .ed-close'); await p.waitForTimeout(400);
       check(`${name} close button closes`, await p.isHidden('#editor-wrap') && !new URL(p.url()).searchParams.has('t'));
+      // Phones: no text box under 16px (iPhone zooms in on those and the page goes loose), and nothing wider than the screen.
+      if (name === 'mobile') {
+        await p.click('.card[data-slug="for-the-faithful"]'); await p.waitForTimeout(400);
+        const small = await p.$$eval('input:not([type=hidden]):not(.sr-only), textarea, select', els => els.filter(e => parseFloat(getComputedStyle(e).fontSize) < 16).map(e => e.id || e.dataset.field || e.className));
+        await p.click('#editor .ed-close'); await p.waitForTimeout(400);
+        const wide = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        check(`${name} no zoom-in text boxes and no sideways scroll`, !small.length && wide <= 0, `small:${small.join(',')} wide:${wide}`);
+      }
       // The phone's Back gesture closes the editor and stays on the page.
       const before = p.url();
       await p.click('.card[data-slug="for-the-faithful"]'); await p.waitForTimeout(400);

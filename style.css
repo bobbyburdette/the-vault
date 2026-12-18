@@ -372,3 +372,7 @@ body.locked{overflow:hidden}
 .totop:hover{border-color:var(--text)}
 .totop:focus-visible{outline:2px solid var(--text);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.totop{transition:none}}
+/* Phones: iPhone Safari zooms in on any text box under 16px and stays zoomed, which leaves the page
+   loose and sliding sideways. 16px boxes stop the zoom; the root guard stops any sideways overflow. */
+html{overflow-x:hidden}
+@media (max-width:650px){input,textarea,select{font-size:16px !important}}
