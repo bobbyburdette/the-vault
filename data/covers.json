@@ -118,7 +118,13 @@
   "review": "approved"
  },
  "backstage-pass": {
-  "review": "none"
+  "file": "/covers/backstage-pass.webp",
+  "source": "web",
+  "sourceUrl": "https://en.wikipedia.org/wiki/Grateful_Dead:_Backstage_Pass",
+  "note": "Original 1992 VHS art, centered on a dark square. No standalone DVD sleeve exists.",
+  "review": "approved",
+  "approvedOn": "2026-12-18",
+  "approvedBy": "owner"
  },
  "beacon-theatre-june-14-1976": {
   "file": "/covers/beacon-theatre-june-14-1976.webp",
@@ -2081,7 +2087,13 @@
   "review": "approved"
  },
  "live-at-auditorium-theatre-chicago-june-29-1976-first-set": {
-  "review": "none"
+  "file": "/covers/live-at-auditorium-theatre-chicago-june-29-1976-first-set.webp",
+  "source": "web",
+  "sourceUrl": "https://deadtankrecords.com/products/grateful-dead-live-at-auditorium-theatre-in-chicago-june-29-1976-first-set-lp",
+  "note": "Retailer product photo; printed track list matches the first set.",
+  "review": "approved",
+  "approvedOn": "2026-12-18",
+  "approvedBy": "owner"
  },
  "live-at-hampton-coliseum-may-4-1979": {
   "file": "/covers/live-at-hampton-coliseum-may-4-1979.webp",
@@ -2848,7 +2860,13 @@
   "review": "approved"
  },
  "phish-specimens-of-beauty": {
-  "review": "none"
+  "file": "/covers/phish-specimens-of-beauty.webp",
+  "source": "reuse",
+  "sourceUrl": null,
+  "note": "Same art as the approved Undermind cover: the DVD came bundled with the first pressing.",
+  "review": "approved",
+  "approvedOn": "2026-12-18",
+  "approvedBy": "owner"
  },
  "phish-star-lake-98": {
   "file": "/covers/phish-star-lake-98.webp",

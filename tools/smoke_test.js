@@ -51,7 +51,7 @@ server.listen(0, async () => {
       check(`${name} 399 cards`, (await p.$$eval('.card', els => els.length)) === 399);
       check(`${name} grids split 352/23/24`, (await visible('#grid-official .card')) === 352 && (await visible('#grid-unofficial .card')) === 23 && (await visible('#grid-circulating .card')) === 24);
       const covers = await p.$$eval('.card img.cover', els => els.length);
-      check(`${name} covers on cards`, covers === 366, `${covers}`);
+      check(`${name} covers on cards`, covers === 369, `${covers}`);
       check(`${name} filters open by default on desktop only`, (await p.isVisible('#fpanel')) === (name === 'desktop'));
       check(`${name} default sort is release year`, await p.isVisible('.opt.on[data-sort="year"]') || (name === 'mobile' && (await p.$eval('.opt.on[data-sort]', e => e.dataset.sort)) === 'year'));
       const years = await p.$$eval('#grid-official .card .meta span:last-child', els => els.slice(0, 40).map(e => Number(e.textContent) || 9999));
