@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,600,100,1;0,9..144,700,100,1;1,9..144,700,100,1&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/style.css?v=10">
+<link rel="stylesheet" href="/style.css?v=11">
 </head>
 <body>
 <div class="topline" aria-hidden="true"><span class="tl-dead"><i></i><i></i><i></i></span><span class="tl-phish"></span></div>
@@ -20,24 +20,24 @@
     <h1><a href="/" class="home" aria-label="The Vault, home">The Vault</a></h1>
 
     <div class="counts">
-      <div class="count-card dead">
+      <button type="button" class="count-card dead" data-tile="dead" aria-label="Show your Dead haves">
         <span class="count-label">Dead Have</span>
         <span class="count-num" data-count="dead-have">0</span>
         <span class="count-of" data-count="dead-of"></span>
         <span class="bar"><span class="fill" data-fill="dead"></span></span>
-      </div>
-      <div class="count-card phish">
+      </button>
+      <button type="button" class="count-card phish" data-tile="phish" aria-label="Show your Phish haves">
         <span class="count-label">Phish Have</span>
         <span class="count-num" data-count="phish-have">0</span>
         <span class="count-of" data-count="phish-of"></span>
         <span class="bar"><span class="fill" data-fill="phish"></span></span>
-      </div>
-      <div class="count-card official">
+      </button>
+      <button type="button" class="count-card official" data-tile="official" aria-label="Show everything you have">
         <span class="count-label">Official</span>
         <span class="count-num" data-count="official-have">0</span>
         <span class="count-of" data-count="official-of"></span>
         <span class="bar"><span class="fill" data-fill="official"></span></span>
-      </div>
+      </button>
     </div>
 
     <a class="unofficial-strip" href="#unofficial">
@@ -157,6 +157,6 @@
 <div id="add-wrap" class="imp-wrap" hidden><div id="add-body" class="imp add" role="dialog" aria-modal="true" aria-labelledby="add-title"></div></div>
 <div id="toast" class="toast" role="status" hidden></div>
 <datalist id="conditions"><option value="Sealed"><option value="M"><option value="NM"><option value="VG+"><option value="VG"><option value="G+"><option value="G"></datalist>
-<script src="/app.js?v=12"></script>
+<script src="/app.js?v=13"></script>
 </body>
 </html>

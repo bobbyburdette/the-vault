@@ -30,7 +30,11 @@ h1{font:600 clamp(52px,8vw,104px)/1 var(--display);letter-spacing:-1.5px;margin:
 /* Three live count cards. */
 .counts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .count-card{display:grid;grid-template-columns:auto 1fr;align-items:end;column-gap:10px;row-gap:10px;
-  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px 18px}
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px 18px;
+  font:inherit;color:inherit;text-align:left;width:100%;cursor:pointer;transition:border-color .15s}
+.count-card:hover{border-color:#555}
+.count-card.on{border-color:var(--text)}
+.count-card:focus-visible{outline:2px solid var(--text);outline-offset:2px}
 .count-label{grid-column:1/-1;font:500 12px/1 var(--mono);letter-spacing:1.6px;text-transform:uppercase;color:var(--muted)}
 .count-num{font:700 clamp(40px,5vw,64px)/.9 var(--display);letter-spacing:-1px}
 .count-of{font:500 13px/1.2 var(--mono);letter-spacing:1px;color:var(--muted);padding-bottom:4px}

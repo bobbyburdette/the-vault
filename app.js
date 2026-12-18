@@ -362,6 +362,7 @@ function listText(view) {
 
 function apply({ push = true } = {}) {
   const listing = state.view === 'have' || state.view === 'need';
+  $$('[data-tile]').forEach(b => b.classList.toggle('on', tileOn(b.dataset.tile)));
   $('#vlist').hidden = !listing;
   document.body.classList.toggle('listing', listing);
   $$('.quiet [data-view]').forEach(a => a.classList.toggle('on', a.dataset.view === state.view));
@@ -415,6 +416,11 @@ function pushState() {
   history.replaceState(null, '', u);
 }
 
+// Count tiles: click one to see just what you have for that band (Official is both). Click again to clear.
+const tileBand = tile => tile === 'official' ? 'all' : tile;
+const tileOn = tile => !state.view && state.own === 'have' && state.band === tileBand(tile)
+  && !state.q && state.fmt === DEFAULTS.fmt && state.series === DEFAULTS.series;
+
 function wireBoard() {
   const params = new URLSearchParams(location.search);
   for (const k in DEFAULTS) if (params.has(k)) state[k] = params.get(k);
@@ -426,6 +432,15 @@ function wireBoard() {
   q.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => { state.q = q.value.trim(); apply(); }, 120); });
   document.addEventListener('keydown', e => {
     if (e.key === '/' && document.activeElement !== q && !/input|textarea/i.test(document.activeElement.tagName)) { e.preventDefault(); q.focus(); }
+  });
+  $('.counts').addEventListener('click', e => {
+    const b = e.target.closest('[data-tile]');
+    if (!b) return;
+    const on = tileOn(b.dataset.tile);
+    Object.assign(state, DEFAULTS, { sort: state.sort }, on ? {} : { band: tileBand(b.dataset.tile), own: 'have' });
+    q.value = '';
+    apply();
+    if (!on) $('#board').scrollIntoView({ behavior: 'smooth' });
   });
   $('.cbar').addEventListener('click', e => {
     const b = e.target.closest('[data-band],[data-own]');

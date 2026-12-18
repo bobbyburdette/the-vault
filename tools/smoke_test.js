@@ -212,6 +212,26 @@ server.listen(0, async () => {
       check(`${name} logo resets everything`, (await p.inputValue('#q')) === '' && await p.isHidden('#editor-wrap') && (await visible('.card')) === 399
         && (await p.$eval('.opt.on[data-sort]', e => e.dataset.sort)) === 'year' && (await p.$eval('.opt.on[data-series]', e => e.dataset.series)) === 'any'
         && new URL(p.url()).search === '' && (await p.evaluate(() => scrollY)) === 0 && (await p.isVisible('#fpanel')) === (name === 'desktop'));
+      // Count tiles filter the board to what you have. Fixture: 41 Dead titles, 9 Phish, 50 in all.
+      const officialShown = () => p.$$eval('#grid-official .card:not([hidden])', els => els.length);
+      const tileChecks = [];
+      for (const [tile, n, band] of [['dead', 41, 'dead'], ['phish', 9, 'phish'], ['official', 50, 'all']]) {
+        await p.click(`[data-tile="${tile}"]`); await p.waitForTimeout(400);
+        tileChecks.push(`${tile}:${await officialShown()}`);
+        const ok = (await officialShown()) === n && await p.$eval(`[data-tile="${tile}"]`, e => e.classList.contains('on'))
+          && (await p.$eval('[data-own="have"]', e => e.classList.contains('on'))) && (await p.$eval('.cbar [data-band].on', e => e.dataset.band)) === band;
+        check(`${name} ${tile} tile shows your haves`, ok, tileChecks.join(' '));
+      }
+      if (name === 'desktop') {
+        await p.click('[data-tile="dead"]'); await p.waitForTimeout(400);
+        await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(300);
+        await p.screenshot({ path: path.join(SHOTS, `tile-dead-${name}.png`) });
+      } else {
+        await p.click('[data-tile="dead"]'); await p.waitForTimeout(700);
+        await p.screenshot({ path: path.join(SHOTS, `tile-dead-${name}.png`) });
+      }
+      await p.click('[data-tile="dead"]'); await p.waitForTimeout(400);
+      check(`${name} clicking the tile again clears it`, (await visible('.card')) === 399 && !(await p.$('[data-tile].on')));
       await p.evaluate(() => window.scrollTo(0, 0));
       await p.click('.card[data-slug="for-the-faithful"]'); await p.waitForTimeout(500);
       await p.screenshot({ path: path.join(SHOTS, `editor-${name}.png`) });
