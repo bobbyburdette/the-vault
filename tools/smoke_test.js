@@ -599,6 +599,8 @@ async function discogsTests(browser, B) {
   // Answer the open questions: same album, add a find, ignore one.
   await A.p.$eval('#dg-body .dg-pick', e => e.scrollIntoView({ block: 'center' })); await A.p.waitForTimeout(200);
   await A.p.screenshot({ path: path.join(SHOTS, 'discogs-pick-desktop.png') });
+  const card = (await A.p.textContent('#dg-body [data-dg-not="105"]').then(() => A.p.$eval('[data-dg-not="105"]', b => b.closest('.dg-row').textContent))).replace(/\s+/g, ' ');
+  check('discogs: same-album card says which side is which', /On Discogs you own:/.test(card) && /In the Vault:/.test(card) && /Yes, same record/.test(card) && /No, different/.test(card), card.slice(0, 200));
   await A.p.click('[data-dg-same="105"]'); await A.p.waitForTimeout(200);
   await A.p.click('[data-dg-same="112"][data-slug="view-from-the-vault-1"]'); await A.p.waitForTimeout(200);
   await A.p.click('[data-dg-find="106"]'); await A.p.waitForTimeout(200);
@@ -606,10 +608,12 @@ async function discogsTests(browser, B) {
   const secs2 = await A.p.secs();
   check('discogs: answers clear the questions', secs2.join('|') === 'Fill in date acquired 2|Have in the Vault, not on Discogs 56', secs2.join('|'));
   await A.p.click('#dg-body [data-dg="close"]'); await A.p.settle();
-  for (let i = 0; i < 40 && !(gh.json(PRIV).discogs?.picks?.['110'] && gh.json(PRIV).discogs.picks['112'] && gh.json(PRIV).custom.length); i++) await A.p.waitForTimeout(200);
+  // Wait for the last sync to land: every answer and the find, not just some of them.
+  const synced = () => { const d = gh.json(PRIV), pk = d.discogs?.picks || {}; return ['105', '106', '110', '112'].every(k => pk[k]) && d.custom.length; };
+  for (let i = 0; i < 75 && !synced(); i++) await A.p.waitForTimeout(200);
   const priv2 = gh.json(PRIV);
   const find = priv2.custom.find(t => t.title === 'Dead In Paris 1990');
-  check('discogs: answers remembered for every device', priv2.discogs.picks['105'] === 'workingmans-dead' && priv2.discogs.picks['112'] === 'view-from-the-vault-1' && priv2.discogs.picks['110'] === 'ignore' && find && priv2.discogs.picks['106'] === find.slugKey);
+  check('discogs: answers remembered for every device', priv2.discogs.picks['105'] === 'workingmans-dead' && priv2.discogs.picks['112'] === 'view-from-the-vault-1' && priv2.discogs.picks['110'] === 'ignore' && find && priv2.discogs.picks['106'] === find.slugKey, JSON.stringify(priv2.discogs.picks) + ' finds:' + priv2.custom.map(t => t.title).join(','));
   check('discogs: a find from Discogs is Have with its date and stays out of the math', find && find.vinylStatus === 'have' && find.dateAcquired === '2018-05-05' && (await A.p.num('official-have')) === '54');
   await A.p.click('.card[data-slug="dicks-picks-volume-8"]'); await A.p.waitForTimeout(300);
   const own = await A.p.$$eval('#editor .ed-dg a', els => els.map(a => a.textContent.trim() + ' ' + a.href));

@@ -1002,6 +1002,11 @@ async function syncNow({ first = false } = {}) {
       else if (!STORE.lastSync) { STORE.dirty = {}; STORE.findsDirty = false; STORE.discogsDirty = false; }
     }
 
+    // Anything you change while this sync is on the network must survive it: if the local copy moves
+    // before step 3, keep it, keep its dirty flags, and run again instead of adopting the remote copy.
+    const localSig = () => JSON.stringify([STORE.tracking, STORE.custom, STORE.discogs, STORE.dirty, STORE.findsDirty, STORE.discogsDirty]);
+    const snap = localSig();
+
     // 1. Public: status and priority.
     const dirty = STORE.dirty || {};
     const wanted = [];
@@ -1041,6 +1046,13 @@ async function syncNow({ first = false } = {}) {
     const remote = dataText ? JSON.parse(dataText) : { tracking: {}, custom: [] };
 
     // 3. This device now matches: public catalog plus the private layer, minus anything equal to the catalog.
+    if (localSig() !== snap) {
+      sync.again = true;
+      STORE.lastSync = new Date().toISOString();
+      saveStore();
+      sync.state = 'idle'; sync.note = '';
+      return;
+    }
     const tracking = {};
     for (const [slug, t] of Object.entries(remote.tracking || {})) {
       if (!BASE[slug]) continue;
@@ -1289,6 +1301,7 @@ const dgWords = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u
   .filter((w, i) => !(i === 0 && w === 'the'));
 // "Grateful Dead Origins" and "Origins", "Phish New Year's Eve 1993" and "New Year's Eve 1993": the band name up front adds nothing.
 const BAND_WORDS = [['grateful', 'dead'], ['phish']];
+const FILLER = ['the', 'a', 'at', 'of', 'and', 'in', 'on', 'live', 'from', 'to'];
 const dgUnband = w => { const b = BAND_WORDS.find(b => b.every((x, i) => w[i] === x)); return b && w.length > b.length ? w.slice(b.length) : w; };
 const dgOnlyBand = w => BAND_WORDS.some(b => b.join(' ') === w.join(' '));
 const dgForms = s => {
@@ -1350,7 +1363,10 @@ function dgMatch(bi, band, fmts) {
     const lead = x => Math.max(...x.forms.flatMap(v => dForms.map(d => { let k = 0; while (k < v.length && k < d.length && v[k] === d[k]) k++; return k; })));
     const sameDay = mine.filter(x => [...x.dates].some(day => days.has(day)));
     if (sameDay.length) {
-      const named = sameDay.filter(x => lead(x) >= 2);
+      // With only one Vault album from that day, any shared word settles it ("Fillmore East 2-11-69" and
+      // "Live at the Fillmore East 2-11-69"). Several from that day need the first two words to agree.
+      const shared = x => { const d = new Set(dForms.flat().filter(w => !/^\d+$/.test(w) && !BAND_WORDS.flat().includes(w) && !FILLER.includes(w))); return x.forms.flat().some(w => d.has(w)); };
+      const named = sameDay.length === 1 ? sameDay.filter(shared) : sameDay.filter(x => lead(x) >= 2);
       return named.length ? choose(named, true) : choose(sameDay, false);
     }
   }
@@ -1504,11 +1520,11 @@ function renderDgReview() {
     <div class="imp-actions dg-apply"><button type="button" class="imp-go" data-dg="apply">${picked.length ? `Apply ${picked.length} change${picked.length === 1 ? '' : 's'}` : "Don't suggest these again"}</button></div>` : ''}
     ${section('Same album?', p.check, x => x.alts.length > 1 ? `
       <div class="dg-row dg-pick"><span class="dg-tile ${x.band}"></span>
-        <div class="dg-main"><span class="dg-sub">Discogs: <a href="${dgRelease(x.rid)}" target="_blank" rel="noopener">${esc(x.title)}</a> ${dgFmt(x.fmts)}${esc(dgYear(x))}</span><b>Which one is it?</b>
+        <div class="dg-main"><span class="dg-sub">On Discogs you own: <a href="${dgRelease(x.rid)}" target="_blank" rel="noopener">${esc(x.title)}</a> ${dgFmt(x.fmts)}${esc(dgYear(x))}</span><b>Which Vault album is it?</b>
           <div class="dg-btns dg-alts">${x.alts.map(s => `<button type="button" data-dg-same="${esc(x.rid)}" data-slug="${esc(s)}">${esc(titleOf(s))}</button>`).join('')}<button type="button" data-dg-not="${esc(x.rid)}">None of these</button></div></div></div>` : `
       <div class="dg-row">${dgCover(x.slug)}
-        <div class="dg-main"><span class="dg-sub">Discogs: <a href="${dgRelease(x.rid)}" target="_blank" rel="noopener">${esc(x.title)}</a> ${dgFmt(x.fmts)}${esc(dgYear(x))}</span><b>${esc(titleOf(x.slug))}</b></div>
-        <div class="dg-btns"><button type="button" data-dg-same="${esc(x.rid)}" data-slug="${esc(x.slug)}">Same</button><button type="button" data-dg-not="${esc(x.rid)}">Not it</button></div></div>`, { hint: 'Close but not certain. Your answer is remembered.' })}
+        <div class="dg-main"><span class="dg-sub">On Discogs you own: <a href="${dgRelease(x.rid)}" target="_blank" rel="noopener">${esc(x.title)}</a> ${dgFmt(x.fmts)}${esc(dgYear(x))}</span><span class="dg-sub">In the Vault:</span><b>${esc(titleOf(x.slug))}</b></div>
+        <div class="dg-btns"><button type="button" data-dg-same="${esc(x.rid)}" data-slug="${esc(x.slug)}">Yes, same record</button><button type="button" data-dg-not="${esc(x.rid)}">No, different</button></div></div>`, { hint: 'The names are close but not close enough to be sure. Yes links your Discogs copy to that Vault album (anything to mark Have still waits for Apply). No moves it to Could not match these. Answers are remembered on every device.' })}
     ${section('Could not match these', p.unmatched, x => `
       <div class="dg-row"><span class="dg-tile ${x.band}"></span>
         <div class="dg-main"><b><a href="${dgRelease(x.rid)}" target="_blank" rel="noopener">${esc(x.title)}</a></b><span class="dg-sub">${x.band === 'dead' ? 'Grateful Dead' : 'Phish'} ${dgFmt(x.fmts)}${esc(dgYear(x))}${x.why ? ` · ${esc(x.why)}` : ''}</span></div>
