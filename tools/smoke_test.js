@@ -557,13 +557,21 @@ async function discogsTests(browser, B) {
   await A.p.fill('#dg-token', DG_TOKEN); await A.p.click('#dg-go');
   await A.p.waitForSelector('#dg-wrap:not([hidden])', { timeout: 8000 }); await A.p.waitForTimeout(300);
   const secs = await A.p.secs();
-  check('discogs: review sorts the collection', secs.join('|') === 'Mark as Have 3|Fill in date acquired 3|Dates from your Discogs entry days 2|Same album? 2|On Discogs, not in the Vault 2|Have in the Vault, not on Discogs 58', secs.join('|'));
+  check('discogs: review sorts the collection', secs.join('|') === 'Mark as Have 3|Fill in date acquired 3|Dates from your Discogs entry days 2|Same album? 2|Could not match these 2|Have in the Vault, not on Discogs 58', secs.join('|'));
   check('discogs: review shows the count change', /52 of 462\s*→\s*55 of 462/.test(await A.p.textContent('#dg-body .imp-counts')), await A.p.textContent('#dg-body .imp-counts'));
   check('discogs: every page of the collection read', /12 items/.test(await A.p.textContent('#dg-body > p')), await A.p.textContent('#dg-body > p'));
   const byDate = await A.p.evaluate(() => { dgBuildIndex(currentTitles()); return [
     dgMatch({ id: 901, title: 'Veterans Memorial Coliseum 5.5.77' }, 'dead', ['vinyl']),
     dgMatch({ id: 902, title: 'Portland Memorial Coliseum 5/19/74' }, 'dead', ['vinyl']),
     dgMatch({ id: 903, title: 'Some Other Hall 5.5.77' }, 'dead', ['vinyl'])]; });
+  const named = await A.p.evaluate(() => [
+    dgMatch({ id: 904, title: 'Origins' }, 'dead', ['vinyl']),
+    dgMatch({ id: 905, title: 'Phish New Year\u2019s Eve 1993 / Live at Worcester Centrum' }, 'phish', ['vinyl']),
+    dgMatch({ id: 906, title: 'Grateful Dead' }, 'dead', ['vinyl']),
+    dgMatch({ id: 907, title: 'The Grateful Dead' }, 'dead', ['cd']),
+    dgMatch({ id: 908, title: 'The Grateful Dead Movie' }, 'dead', ['dvd'])]);
+  check('discogs: band name up front is ignored', named[0]?.slug === 'grateful-dead-origins' && named[0].sure && named[1]?.slug === 'new-years-eve-1993-live-at-worcester-centrum' && named[1].sure && named[4]?.slug === 'grateful-dead-movie' && named[4].sure, JSON.stringify([named[0], named[1], named[4]]));
+  check('discogs: a title that is just the band name asks which album', !named[2].sure && named[2].alts.includes('grateful-dead-skull-and-roses') && named[2].alts.includes('the-grateful-dead') && !named[3].sure, JSON.stringify([named[2], named[3]]));
   check('discogs: matches a show by its date however it is written', byDate[0]?.slug === 'veterans-memorial-coliseum-new-haven-may-5-1977' && byDate[0].sure
     && byDate[1]?.slug === 'portland-memorial-coliseum-may-19-1974' && byDate[1].sure && byDate[2] && !byDate[2].sure, JSON.stringify(byDate));
   check('discogs: a whole-title match needs no question', !(await A.p.$('[data-dg-same="111"]')));

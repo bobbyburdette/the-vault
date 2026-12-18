@@ -1287,7 +1287,15 @@ const dgWords = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u
   .replace(/&/g, ' and ').replace(/['\u2019]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean)
   .map(w => (w === 'volume' ? 'vol' : w === 'number' ? 'no' : NUMWORDS[w] ? String(NUMWORDS[w]) : w))
   .filter((w, i) => !(i === 0 && w === 'the'));
-const dgForms = s => { const full = dgWords(s), bare = dgWords(String(s || '').replace(/\([^)]*\)|\[[^\]]*\]/g, ' ')); return full.join(' ') === bare.join(' ') ? [full] : [full, bare]; };
+// "Grateful Dead Origins" and "Origins", "Phish New Year's Eve 1993" and "New Year's Eve 1993": the band name up front adds nothing.
+const BAND_WORDS = [['grateful', 'dead'], ['phish']];
+const dgUnband = w => { const b = BAND_WORDS.find(b => b.every((x, i) => w[i] === x)); return b && w.length > b.length ? w.slice(b.length) : w; };
+const dgOnlyBand = w => BAND_WORDS.some(b => b.join(' ') === w.join(' '));
+const dgForms = s => {
+  const full = dgWords(s), bare = dgWords(String(s || '').replace(/\([^)]*\)|\[[^\]]*\]/g, ' '));
+  const out = [full, bare, dgUnband(full), dgUnband(bare)];
+  return out.filter((w, i) => out.findIndex(v => v.join(' ') === w.join(' ')) === i);
+};
 
 // Show dates written any of the usual ways: 5.5.77, 5/5/1977, May 5, 1977, 31 December 1971.
 const MON_RE = 'jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec';
@@ -1323,8 +1331,15 @@ function dgMatch(bi, band, fmts) {
   const dForms = dgForms(bi.title);
   const fits = x => fmts.some(f => formats(x.t).includes(f));
   const choose = (list, sure) => { const fit = list.filter(fits), use = fit.length ? fit : list; return { slug: use[0].t.slugKey, sure: sure && use.length === 1, alts: use.slice(0, 6).map(x => x.t.slugKey) }; };
+  // 0. A title that is only the band name could be the debut or a self-titled later album
+  // (Discogs calls Skull and Roses just "Grateful Dead"), so it always asks unless there is one candidate.
+  if (dgOnlyBand(dForms[0])) {
+    const self = mine.filter(x => x.forms.some(v => dgOnlyBand(v)));
+    if (self.length) return choose(self, self.length === 1);
+  }
   // 1. The whole title, word for word, wins outright: "Terrapin Station" is not "Terrapin Station (Limited Edition)".
-  const whole = mine.filter(x => x.forms[0].join(' ') === dForms[0].join(' '));
+  const same = (a, b) => a.join(' ') === b.join(' ') || dgUnband(a).join(' ') === dgUnband(b).join(' ');
+  const whole = mine.filter(x => same(x.forms[0], dForms[0]));
   if (whole.length) return choose(whole, true);
   // 2. The same once anything in brackets is set aside: "American Beauty (50th Anniversary Deluxe Edition)".
   const exact = mine.filter(x => x.forms.some(v => dForms.some(d => v.join(' ') === d.join(' '))));
@@ -1494,10 +1509,10 @@ function renderDgReview() {
       <div class="dg-row">${dgCover(x.slug)}
         <div class="dg-main"><span class="dg-sub">Discogs: <a href="${dgRelease(x.rid)}" target="_blank" rel="noopener">${esc(x.title)}</a> ${dgFmt(x.fmts)}${esc(dgYear(x))}</span><b>${esc(titleOf(x.slug))}</b></div>
         <div class="dg-btns"><button type="button" data-dg-same="${esc(x.rid)}" data-slug="${esc(x.slug)}">Same</button><button type="button" data-dg-not="${esc(x.rid)}">Not it</button></div></div>`, { hint: 'Close but not certain. Your answer is remembered.' })}
-    ${section('On Discogs, not in the Vault', p.unmatched, x => `
+    ${section('Could not match these', p.unmatched, x => `
       <div class="dg-row"><span class="dg-tile ${x.band}"></span>
         <div class="dg-main"><b><a href="${dgRelease(x.rid)}" target="_blank" rel="noopener">${esc(x.title)}</a></b><span class="dg-sub">${x.band === 'dead' ? 'Grateful Dead' : 'Phish'} ${dgFmt(x.fmts)}${esc(dgYear(x))}${x.why ? ` · ${esc(x.why)}` : ''}</span></div>
-        <div class="dg-btns"><button type="button" data-dg-find="${esc(x.rid)}">Add as a find</button><button type="button" data-dg-ignore="${esc(x.rid)}">Ignore</button></div></div>`, { hint: 'Ignored items stay ignored on every device.' })}
+        <div class="dg-btns"><button type="button" data-dg-find="${esc(x.rid)}">Add as a find</button><button type="button" data-dg-ignore="${esc(x.rid)}">Ignore</button></div></div>`, { hint: 'Dead and Phish records the Vault could not place, usually because it has them under a very different name. Ignored items stay ignored on every device.' })}
     ${section('Have in the Vault, not on Discogs', p.missing, x => `
       <div class="dg-row">${dgCover(x.slug)}<div class="dg-main"><b>${esc(x.title)}</b><span class="dg-sub"><span class="dg-chip">${FMT[x.f]}</span> marked Have here</span></div></div>`,
       { open: !p.haves.length && !p.dates.length && !p.check.length && !p.unmatched.length, hint: 'Just a heads up. Nothing here gets removed. Add them on Discogs, or fix the status in the Vault.' })}
