@@ -491,15 +491,17 @@ function fakeDiscogs() {
     basic_information: { id, master_id: 0, title, year: 2020, artists: [{ name: artist }], formats: fmts.map(name => ({ name, qty: '1', descriptions: [] })) } });
   const dgx = { calls: 0, items: [
     rel(101, "Dick's Picks Volume Eight", 'Grateful Dead', ['CD'], '2019-03-02'),
-    rel(102, 'American Beauty (50th Anniversary Deluxe Edition)', 'The Grateful Dead', ['Vinyl'], '2020-11-01'),
+    rel(102, 'American Beauty (50th Anniversary Deluxe Edition)', 'The Grateful Dead', ['Vinyl'], '2025-04-13'),
     rel(103, "Dave's Picks Volume 1: Mosque, Richmond, VA 5/25/77", 'Grateful Dead', ['CD', 'Box Set'], '2012-02-01'),
     rel(104, 'Billy Breathes', 'Phish', ['CD'], '2001-06-15'),
     rel(105, "Workingman's Dead Demos", 'Grateful Dead', ['Vinyl'], '2021-01-01'),
     rel(106, 'Dead In Paris 1990', 'Grateful Dead', ['Vinyl'], '2018-05-05'),
-    rel(107, 'Live At The Fillmore', 'Some Other Band', ['Vinyl'], '2018-05-05'),
-    rel(108, "Europe '72", 'Grateful Dead', ['Cassette'], '2010-01-01'),
-    rel(109, 'Terrapin Station', 'Grateful Dead', ['Vinyl'], '2015-04-04'),
+    rel(107, 'Live At The Fillmore', 'Some Other Band', ['Vinyl'], '2025-04-13'),
+    rel(108, "Europe '72", 'Grateful Dead', ['Cassette'], '2025-04-13'),
+    rel(109, 'Terrapin Station', 'Grateful Dead', ['Vinyl'], '2025-04-13'),
     rel(110, 'Zebra Session Tapes', 'Phish', ['CD'], '2022-08-08'),
+    rel(111, 'Terrapin Station', 'Grateful Dead', ['CD'], '2025-04-13'),
+    rel(112, 'View From The Vault', 'Grateful Dead', ['DVD'], '2016-07-07'),
   ] };
   dgx.route = async route => {
     const req = route.request();
@@ -555,32 +557,45 @@ async function discogsTests(browser, B) {
   await A.p.fill('#dg-token', DG_TOKEN); await A.p.click('#dg-go');
   await A.p.waitForSelector('#dg-wrap:not([hidden])', { timeout: 8000 }); await A.p.waitForTimeout(300);
   const secs = await A.p.secs();
-  check('discogs: review sorts the collection', secs.join('|') === 'Mark as Have 3|Fill in date acquired 5|Same album? 1|On Discogs, not in the Vault 2|Have in the Vault, not on Discogs 59', secs.join('|'));
+  check('discogs: review sorts the collection', secs.join('|') === 'Mark as Have 3|Fill in date acquired 3|Dates from your Discogs entry days 2|Same album? 2|On Discogs, not in the Vault 2|Have in the Vault, not on Discogs 58', secs.join('|'));
   check('discogs: review shows the count change', /52 of 462\s*→\s*55 of 462/.test(await A.p.textContent('#dg-body .imp-counts')), await A.p.textContent('#dg-body .imp-counts'));
-  check('discogs: every page of the collection read', /10 items/.test(await A.p.textContent('#dg-body > p')), await A.p.textContent('#dg-body > p'));
+  check('discogs: every page of the collection read', /12 items/.test(await A.p.textContent('#dg-body > p')), await A.p.textContent('#dg-body > p'));
+  check('discogs: a whole-title match needs no question', !(await A.p.$('[data-dg-same="111"]')));
+  check('discogs: entry-day dates start unchecked', (await A.p.getAttribute('[data-dg-toggle="entry:terrapin-station:"]', 'aria-checked')) === 'false' && (await A.p.getAttribute('[data-dg-toggle="date:dicks-picks-volume-8:"]', 'aria-checked')) === 'true');
+  const alts = await A.p.$$eval('[data-dg-same="112"]', els => els.map(e => e.dataset.slug));
+  check('discogs: a tie offers each album to pick from', alts.includes('view-from-the-vault-1') && alts.length > 1 && !!(await A.p.$('[data-dg-not="112"]')), alts.join(','));
   await A.p.screenshot({ path: path.join(SHOTS, 'discogs-review-desktop.png') });
+  await A.p.click('[data-dg-all="date"]');
+  await A.p.click('[data-dg-none="date"]');
+  check('discogs: uncheck all clears a section', (await A.p.$$eval('[data-dg-toggle^="date:"]', els => els.every(e => e.getAttribute('aria-checked') === 'false'))));
+  await A.p.click('[data-dg-all="date"]');
 
   // Skip one, apply the rest.
   await A.p.click('[data-dg-toggle="have:billy-breathes:cd"]');
-  check('discogs: skipping one updates the button', (await A.p.textContent('[data-dg="apply"]')).trim() === 'Apply 7 changes');
+  check('discogs: skipping one updates the button', (await A.p.textContent('[data-dg="apply"]')).trim() === 'Apply 5 changes');
   await A.p.click('[data-dg="apply"]'); await A.p.settle();
   const pub = gh.json(PUB).titles, by = s => pub.find(t => t.slugKey === s), priv = gh.json(PRIV);
   check('discogs: applied haves publish, the skipped one does not', by('dicks-picks-volume-8').cdStatus === 'have' && by('daves-picks-volume-1').cdStatus === 'have' && by('billy-breathes').cdStatus === 'need');
   check('discogs: counts move by exactly what was applied', (await A.p.num('official-have')) === '54' && (await A.p.num('dead-have')) === '45' && (await A.p.num('phish-have')) === '9', `${await A.p.num('official-have')} ${await A.p.num('dead-have')} ${await A.p.num('phish-have')}`);
-  check('discogs: dates fill blanks, privately', priv.tracking['dicks-picks-volume-8']?.dateAcquired === '2019-03-02' && priv.tracking['terrapin-station']?.dateAcquired === '2015-04-04' && !by('terrapin-station').dateAcquired);
+  check('discogs: dates fill blanks, privately', priv.tracking['dicks-picks-volume-8']?.dateAcquired === '2019-03-02' && !priv.tracking['terrapin-station']?.dateAcquired && !by('dicks-picks-volume-8').dateAcquired);
+  check('discogs: unchecked rows are remembered as no', priv.discogs.no['have:billy-breathes:cd'] === 1 && priv.discogs.no['date:terrapin-station'] === 1 && priv.discogs.no['date:american-beauty'] === 1);
   check('discogs: token and pressings saved privately', priv.discogs?.token === DG_TOKEN && priv.discogs.links['dicks-picks-volume-8']?.cd === '101' && priv.discogs.links['american-beauty']?.vinyl === '102');
   check('discogs: token never reaches the public repo', [...gh.files.entries()].every(([id, f]) => id === PRIV || !f.text.includes(DG_TOKEN)));
 
   // Answer the open questions: same album, add a find, ignore one.
+  await A.p.$eval('#dg-body .dg-pick', e => e.scrollIntoView({ block: 'center' })); await A.p.waitForTimeout(200);
+  await A.p.screenshot({ path: path.join(SHOTS, 'discogs-pick-desktop.png') });
   await A.p.click('[data-dg-same="105"]'); await A.p.waitForTimeout(200);
+  await A.p.click('[data-dg-same="112"][data-slug="view-from-the-vault-1"]'); await A.p.waitForTimeout(200);
   await A.p.click('[data-dg-find="106"]'); await A.p.waitForTimeout(200);
   await A.p.click('[data-dg-ignore="110"]'); await A.p.waitForTimeout(200);
   const secs2 = await A.p.secs();
-  check('discogs: answers clear the questions', secs2.join('|') === 'Mark as Have 1|Fill in date acquired 1|Have in the Vault, not on Discogs 58', secs2.join('|'));
+  check('discogs: answers clear the questions', secs2.join('|') === 'Fill in date acquired 2|Have in the Vault, not on Discogs 56', secs2.join('|'));
   await A.p.click('#dg-body [data-dg="close"]'); await A.p.settle();
+  for (let i = 0; i < 40 && !(gh.json(PRIV).discogs?.picks?.['110'] && gh.json(PRIV).discogs.picks['112'] && gh.json(PRIV).custom.length); i++) await A.p.waitForTimeout(200);
   const priv2 = gh.json(PRIV);
   const find = priv2.custom.find(t => t.title === 'Dead In Paris 1990');
-  check('discogs: answers remembered for every device', priv2.discogs.picks['105'] === 'workingmans-dead' && priv2.discogs.picks['110'] === 'ignore' && find && priv2.discogs.picks['106'] === find.slugKey);
+  check('discogs: answers remembered for every device', priv2.discogs.picks['105'] === 'workingmans-dead' && priv2.discogs.picks['112'] === 'view-from-the-vault-1' && priv2.discogs.picks['110'] === 'ignore' && find && priv2.discogs.picks['106'] === find.slugKey);
   check('discogs: a find from Discogs is Have with its date and stays out of the math', find && find.vinylStatus === 'have' && find.dateAcquired === '2018-05-05' && (await A.p.num('official-have')) === '54');
   await A.p.click('.card[data-slug="dicks-picks-volume-8"]'); await A.p.waitForTimeout(300);
   const own = await A.p.$$eval('#editor .ed-dg a', els => els.map(a => a.textContent.trim() + ' ' + a.href));
