@@ -259,6 +259,9 @@ server.listen(0, async () => {
       await p.screenshot({ path: path.join(SHOTS, `editor-scrolled-${name}.png`) });
       check(`${name} close button stays on screen`, atTop && atBottom, `top:${atTop} bottom:${atBottom}`);
       await p.click('#editor .ed-close'); await p.waitForTimeout(400);
+      await p.click('.card[data-slug="dicks-picks-volume-8"]'); await p.waitForTimeout(400);
+      check(`${name} next album opens at the top`, (await p.$eval('#editor', e => e.scrollTop)) === 0, String(await p.$eval('#editor', e => e.scrollTop)));
+      await p.click('#editor .ed-close'); await p.waitForTimeout(400);
       check(`${name} close button closes`, await p.isHidden('#editor-wrap') && !new URL(p.url()).searchParams.has('t'));
       // The phone's Back gesture closes the editor and stays on the page.
       const before = p.url();

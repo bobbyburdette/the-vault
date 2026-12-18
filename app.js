@@ -705,9 +705,10 @@ function openEditor(slug) {
   renderEditor(slug);
   const dlg = $('#editor-wrap');
   dlg.hidden = false;
+  $('#editor').scrollTop = 0; // every album starts at the top, not where the last one was left
   document.body.classList.add('locked');
   requestAnimationFrame(() => dlg.classList.add('open'));
-  $('#editor .ed-close').focus();
+  $('#editor .ed-close').focus({ preventScroll: true });
   const u = new URL(location.href); u.searchParams.set('t', slug);
   if (history.state && history.state.vaultEditor) history.replaceState({ vaultEditor: true }, '', u);
   else history.pushState({ vaultEditor: true }, '', u);
