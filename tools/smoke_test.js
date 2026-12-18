@@ -560,6 +560,12 @@ async function discogsTests(browser, B) {
   check('discogs: review sorts the collection', secs.join('|') === 'Mark as Have 3|Fill in date acquired 3|Dates from your Discogs entry days 2|Same album? 2|On Discogs, not in the Vault 2|Have in the Vault, not on Discogs 58', secs.join('|'));
   check('discogs: review shows the count change', /52 of 462\s*→\s*55 of 462/.test(await A.p.textContent('#dg-body .imp-counts')), await A.p.textContent('#dg-body .imp-counts'));
   check('discogs: every page of the collection read', /12 items/.test(await A.p.textContent('#dg-body > p')), await A.p.textContent('#dg-body > p'));
+  const byDate = await A.p.evaluate(() => { dgBuildIndex(currentTitles()); return [
+    dgMatch({ id: 901, title: 'Veterans Memorial Coliseum 5.5.77' }, 'dead', ['vinyl']),
+    dgMatch({ id: 902, title: 'Portland Memorial Coliseum 5/19/74' }, 'dead', ['vinyl']),
+    dgMatch({ id: 903, title: 'Some Other Hall 5.5.77' }, 'dead', ['vinyl'])]; });
+  check('discogs: matches a show by its date however it is written', byDate[0]?.slug === 'veterans-memorial-coliseum-new-haven-may-5-1977' && byDate[0].sure
+    && byDate[1]?.slug === 'portland-memorial-coliseum-may-19-1974' && byDate[1].sure && byDate[2] && !byDate[2].sure, JSON.stringify(byDate));
   check('discogs: a whole-title match needs no question', !(await A.p.$('[data-dg-same="111"]')));
   check('discogs: entry-day dates start unchecked', (await A.p.getAttribute('[data-dg-toggle="entry:terrapin-station:"]', 'aria-checked')) === 'false' && (await A.p.getAttribute('[data-dg-toggle="date:dicks-picks-volume-8:"]', 'aria-checked')) === 'true');
   const alts = await A.p.$$eval('[data-dg-same="112"]', els => els.map(e => e.dataset.slug));

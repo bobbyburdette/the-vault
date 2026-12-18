@@ -1289,13 +1289,28 @@ const dgWords = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u
   .filter((w, i) => !(i === 0 && w === 'the'));
 const dgForms = s => { const full = dgWords(s), bare = dgWords(String(s || '').replace(/\([^)]*\)|\[[^\]]*\]/g, ' ')); return full.join(' ') === bare.join(' ') ? [full] : [full, bare]; };
 
+// Show dates written any of the usual ways: 5.5.77, 5/5/1977, May 5, 1977, 31 December 1971.
+const MON_RE = 'jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec';
+function dgDates(text) {
+  const out = new Set(), s = String(text || '').toLowerCase();
+  const add = (y, m, d) => {
+    y = Number(y); m = Number(m); d = Number(d);
+    if (y < 100) y += y >= 60 ? 1900 : 2000;
+    if (y >= 1960 && y <= 2035 && m >= 1 && m <= 12 && d >= 1 && d <= 31) out.add(`${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`);
+  };
+  for (const m of s.matchAll(/(?:^|[^\d])(\d{1,2})[./-](\d{1,2})[./-](\d{4}|\d{2})(?!\d)/g)) add(m[3], m[1], m[2]);
+  for (const m of s.matchAll(new RegExp(`\\b(${MON_RE})[a-z]*\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:\\s*(?:-|to|and|&)\\s*\\d{1,2})?,?\\s+(\\d{4})\\b`, 'g'))) add(m[3], MONTHS[m[1]], m[2]);
+  for (const m of s.matchAll(new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(${MON_RE})[a-z]*\\.?,?\\s+(\\d{4})\\b`, 'g'))) add(m[3], MONTHS[m[2]], m[1]);
+  return out;
+}
+
 let dgIndex = null; // built once per check: catalog Discogs links and the words of every title
 function dgBuildIndex(titles) {
   const byId = {}, words = [];
   for (const t of titles) {
     for (const u of t.sources || []) { const m = /discogs\.com\/(master|release)\/(\d+)/.exec(u); if (m) byId[`${m[1]}:${m[2]}`] = t.slugKey; }
     for (const rid of Object.values((dgData().links || {})[t.slugKey] || {})) byId[`release:${rid}`] ||= t.slugKey;
-    words.push({ t, forms: dgForms(t.title) });
+    words.push({ t, forms: dgForms(t.title), dates: dgDates(`${t.title} ${t.concertLabel || ''}`) });
   }
   dgIndex = { byId, words };
 }
@@ -1314,7 +1329,17 @@ function dgMatch(bi, band, fmts) {
   // 2. The same once anything in brackets is set aside: "American Beauty (50th Anniversary Deluxe Edition)".
   const exact = mine.filter(x => x.forms.some(v => dForms.some(d => v.join(' ') === d.join(' '))));
   if (exact.length) return choose(exact, true);
-  // 3. Titles that start the same way: "Dave's Picks, Volume 1" and "Dave's Picks Volume 1: Mosque, Richmond, VA".
+  // 3. The same show date: "Veterans Memorial Coliseum 5.5.77" and "Veterans Memorial Coliseum, New Haven, May 5, 1977".
+  const days = dgDates(bi.title);
+  if (days.size) {
+    const lead = x => Math.max(...x.forms.flatMap(v => dForms.map(d => { let k = 0; while (k < v.length && k < d.length && v[k] === d[k]) k++; return k; })));
+    const sameDay = mine.filter(x => [...x.dates].some(day => days.has(day)));
+    if (sameDay.length) {
+      const named = sameDay.filter(x => lead(x) >= 2);
+      return named.length ? choose(named, true) : choose(sameDay, false);
+    }
+  }
+  // 4. Titles that start the same way: "Dave's Picks, Volume 1" and "Dave's Picks Volume 1: Mosque, Richmond, VA".
   // Where they part ways on two different numbers (Volume 1 and Volume 10), they are different albums.
   const num = w => /^\d+$/.test(w || '');
   const cands = [];
