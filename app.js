@@ -656,7 +656,7 @@ function renderEditor(slug) {
         </div>
       </section>` : '';
   $('#editor').innerHTML = `
-    <div class="ed-x"><button type="button" class="ed-close" data-close aria-label="Close">&times;</button></div>
+    <div class="ed-x"><button type="button" class="ed-close" data-close aria-label="Close"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
     <header class="ed-head ${t.band}${unoff ? ' unofficial' : ''}">
       ${cover ? `<img src="${cover}?v=1" alt="" width="120" height="120">` : `<div class="ed-tile"></div>`}
       <div>

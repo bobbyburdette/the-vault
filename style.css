@@ -384,3 +384,4 @@ html{overflow-x:hidden}
 .ed-facts dl{grid-template-columns:92px minmax(0,1fr)}
 .ed-facts dd,.ed-sub,.ed-head h2{overflow-wrap:anywhere}
 .ed-head>div{min-width:0}
+.ed-close svg{display:block}
