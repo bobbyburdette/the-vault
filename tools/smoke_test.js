@@ -240,7 +240,7 @@ server.listen(0, async () => {
       await p.evaluate(() => scrollTo(0, innerHeight * 6)); await p.waitForTimeout(500);
       const shownDown = await pillShown();
       await p.screenshot({ path: path.join(SHOTS, `totop-${name}.png`) });
-      await p.evaluate(() => document.elementFromPoint(innerWidth / 3, innerHeight / 2).closest('.card').click()); await p.waitForTimeout(400);
+      await p.evaluate(() => { for (let y = innerHeight / 2; y < innerHeight; y += 20) { const c = document.elementFromPoint(innerWidth / 3, y).closest('.card'); if (c) return c.click(); } }); await p.waitForTimeout(400);
       const hiddenUnderEditor = !(await pillShown());
       await p.keyboard.press('Escape'); await p.waitForTimeout(400);
       // Closing the editor leaves you where you were, even if a tile had focus before.
@@ -309,6 +309,7 @@ async function realCatalog(browser, B) {
     && (await n('unofficial-have')) === String(py.unofficial_have) && (await n('unofficial-hunting')) === String(py.unofficial_hunting);
   check('real catalog header matches check_counts', ok, `${await n('official-have')} ${await n('official-of')}`);
   check('real catalog cards', (await p.$$('.card')).length === py.titles);
+  await extrasTests(p, py, n);
   await ctx.close();
   useFixture = true;
 }
@@ -637,4 +638,32 @@ async function discogsTests(browser, B) {
 
   check('discogs: no page errors', !errors.length, errors.join(' | '));
   for (const d of [P, A, M]) await d.ctx.close();
+}
+
+// Extras: singles and bonus discs. Own strip, counted per pressing, never in official math, not matched to Discogs.
+async function extrasTests(p, py, n) {
+  const official = async () => `${await n('official-have')} ${await n('official-of')} ${await n('dead-have')} ${await n('phish-have')} ${await n('unofficial-have')}`;
+  const base = await official();
+  check('extras strip counts', (await n('extras-have')) === String(py.extras_have) && (await n('extras-hunting')) === String(py.extras_hunting),
+    `${await n('extras-have')} / ${await n('extras-hunting')}`);
+  const singles = await p.$$eval('#grid-singles .card', els => els.length), bonus = await p.$$eval('#grid-bonus .card', els => els.length);
+  check('extras split singles/bonus', singles === 54 && bonus === 39, `${singles}/${bonus}`);
+  check('official grid has no extras', (await p.$$('#grid-official .card.extra')).length === 0);
+  const tog = '.card[data-slug="single-touch-of-grey-my-brother-esau"]';
+  const chips = await p.$$eval(`${tog} .chip`, els => els.map(e => e.textContent.trim()));
+  check('single chips name each pressing', chips.length === 7 && chips[0].includes('Original 7"') && chips.some(c => c.includes('Promo 12"')), chips.join(' | '));
+  const pc = '.card[data-slug="bonus-postcards-of-the-hanging-bonus-cd"]';
+  check('bonus disc has badge and parent cover', (await p.isVisible(`${pc} .xbadge`)) && !!(await p.$(`${pc} img`)));
+  check('bonus disc names what it came with', /Postcards/i.test(await p.textContent(`${pc} .body`)));
+  await p.click(tog); await p.waitForTimeout(300);
+  check('extra editor says Extras count only', (await p.textContent('#editor')).includes('Extras count only'));
+  const rows = await p.$$eval('#editor .ed-format', els => els.map(e => Math.round(e.getBoundingClientRect().height)));
+  check('extra editor rows do not overlap', rows.length === 7 && rows.every(h => h > 40), rows.join(','));
+  await p.locator('#editor .ed-seg').first().locator('button[data-value="have"]').click(); await p.waitForTimeout(200);
+  check('extra edit moves the Extras strip only', (await n('extras-have')) === String(py.extras_have + 1) && (await official()) === base,
+    `${await n('extras-have')} · ${await official()}`);
+  await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+  check('extra chip shows have', ((await p.textContent(`${tog} .chip.have`).catch(() => '')) || '').includes('Original 7"'));
+  const dg = await p.evaluate(() => { dgBuildIndex(currentTitles()); return dgIndex.words.some(w => w.t.grp === 'extra'); }).catch(e => 'err ' + e.message);
+  check('Discogs matching skips extras', dg === false, String(dg));
 }

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,600,100,1;0,9..144,700,100,1;1,9..144,700,100,1&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/style.css?v=18">
+<link rel="stylesheet" href="/style.css?v=19">
 </head>
 <body>
 <div class="topline" aria-hidden="true"><span class="tl-dead"><i></i><i></i><i></i></span><span class="tl-phish"></span></div>
@@ -45,6 +45,12 @@
       <span><b data-count="unofficial-have">0</b> owned</span>
       <span><b data-count="unofficial-hunting">0</b> hunting</span>
       <span class="us-link">Bootlegs <span aria-hidden="true">&rarr;</span></span>
+    </a>
+    <a class="unofficial-strip extras-strip" href="#extras">
+      <span class="us-label">Extras</span>
+      <span><b data-count="extras-have">0</b> owned</span>
+      <span><b data-count="extras-hunting">0</b> hunting</span>
+      <span class="us-link">Singles and bonus discs <span aria-hidden="true">→</span></span>
     </a>
     <button type="button" id="dg-notice" class="dg-notice" hidden></button>
   </header>
@@ -89,6 +95,11 @@
     <p class="empty" id="empty" hidden>Nothing matches. <button type="button" id="clear">Clear search and filters</button></p>
     <div class="sect" id="finds"><h2>Your finds</h2><span>Yours, not counted in official math</span></div>
     <div class="grid" id="grid-finds"></div>
+    <div class="sect" id="extras"><h2>Extras</h2><span>Singles and bonus discs. Own count, never in official math</span></div>
+    <div class="xsub" id="singles">Singles <em>every US pressing: original, promo, replica</em></div>
+    <div class="grid" id="grid-singles"></div>
+    <div class="xsub" id="bonus">Bonus discs <em>each one names the release it came with</em></div>
+    <div class="grid" id="grid-bonus"></div>
     <div class="sect" id="unofficial"><h2>Unofficial and bootlegs</h2><span>Never counted in official math</span></div>
     <div class="grid" id="grid-unofficial"></div>
     <div class="sect" id="circulating"><h2>Circulating DVDs</h2><span>Shortlist, not counted</span></div>
@@ -167,6 +178,6 @@
 <div id="toast" class="toast" role="status" hidden></div>
 <datalist id="conditions"><option value="Sealed"><option value="M"><option value="NM"><option value="VG+"><option value="VG"><option value="G+"><option value="G"></datalist>
 <button type="button" id="totop" class="totop" aria-label="Back to top" tabindex="-1"><span aria-hidden="true">&uarr;</span> Top</button>
-<script src="/app.js?v=22"></script>
+<script src="/app.js?v=23"></script>
 </body>
 </html>

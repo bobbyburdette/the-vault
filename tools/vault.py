@@ -6,7 +6,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CATALOG = ROOT / 'data' / 'catalog.json'
 
 # Groups that never touch official completion math.
-NON_OFFICIAL = {'unofficial', 'bootleg', 'circulating', 'find'}
+NON_OFFICIAL = {'unofficial', 'bootleg', 'circulating', 'find', 'extra'}
 # Groups shown in the tan Unofficial strip.
 UNOFFICIAL_STRIP = {'unofficial', 'bootleg'}
 # Personal fields kept out of the public catalog. They live in the owner's browser storage.
@@ -18,11 +18,13 @@ def formats(t):
 
 
 def status(t, fmt):
-    return {'cd': t['cdStatus'], 'vinyl': t['vinylStatus'], 'dvd': t['status']}[fmt]
+    # Extras carry pressing slots x1 to x8, each with its own <slot>Status field.
+    return {'cd': t['cdStatus'], 'vinyl': t['vinylStatus'], 'dvd': t['status']}.get(fmt) or t[f'{fmt}Status']
 
 
 def counts(titles):
-    out = {'slots': 0, 'have': 0, 'band': {}, 'format': {}, 'unofficial_have': 0, 'unofficial_hunting': 0}
+    out = {'slots': 0, 'have': 0, 'band': {}, 'format': {}, 'unofficial_have': 0, 'unofficial_hunting': 0,
+           'extras_have': 0, 'extras_hunting': 0, 'extras_slots': 0}
     for t in titles:
         if t.get('isCustom'):  # your finds never count
             continue
@@ -32,6 +34,12 @@ def counts(titles):
                 out['unofficial_have'] += 1
             elif any(s in ('need', 'ordered') for s in sts):
                 out['unofficial_hunting'] += 1
+        if t['grp'] == 'extra':  # singles and bonus discs: counted by pressing, in their own strip
+            for f in formats(t):
+                s = status(t, f)
+                if s not in ('skip', 'na'):
+                    out['extras_slots'] += 1
+                    out['extras_have' if s == 'have' else 'extras_hunting'] += 1
         if t['grp'] in NON_OFFICIAL:
             continue
         for f in formats(t):

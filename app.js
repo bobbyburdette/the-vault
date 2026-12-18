@@ -4,9 +4,12 @@
 
 const STORE_KEY = 'vault-v1';
 // Same rules as tools/vault.py. tools/check_counts.py guards the numbers.
-const NON_OFFICIAL = new Set(['unofficial', 'bootleg', 'circulating', 'find']);
+const NON_OFFICIAL = new Set(['unofficial', 'bootleg', 'circulating', 'find', 'extra']);
 const UNOFFICIAL_STRIP = new Set(['unofficial', 'bootleg']);
 const STATUS_FIELD = { cd: 'cdStatus', vinyl: 'vinylStatus', dvd: 'status' };
+// Extras (singles and bonus discs) carry their own pressings: slots x1 to x8, each with a label and a status.
+const XSLOTS = ['x1', 'x2', 'x3', 'x4', 'x5', 'x6', 'x7', 'x8'];
+for (const x of XSLOTS) STATUS_FIELD[x] = `${x}Status`;
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -15,7 +18,7 @@ const formats = t => t.mediums.split(',').filter(Boolean);
 const statusOf = (t, f) => t[STATUS_FIELD[f]];
 
 // Fields you own. Everything else in a title is catalog fact and comes from the repo.
-const TRACKING = ['cdStatus', 'vinylStatus', 'status', 'cdEdition', 'vinylEdition', 'editionOwned',
+const TRACKING = ['cdStatus', 'vinylStatus', 'status', ...XSLOTS.map(x => `${x}Status`), 'cdEdition', 'vinylEdition', 'editionOwned',
   'condition', 'pricePaid', 'dateAcquired', 'priorityUser', 'userNotes'];
 const STATUSES = ['have', 'need', 'ordered', 'skip'];
 let CATALOG, STORE, COVERS, BASE;
@@ -41,7 +44,7 @@ function merged(catalog, store) {
 }
 
 function counts(titles) {
-  const c = { slots: 0, have: 0, band: {}, format: {}, unofficialHave: 0, unofficialHunting: 0 };
+  const c = { slots: 0, have: 0, band: {}, format: {}, unofficialHave: 0, unofficialHunting: 0, extrasHave: 0, extrasHunting: 0, extrasSlots: 0 };
   for (const t of titles) {
     // Your finds never count, in official math or the unofficial strip, whatever grp they carry.
     if (t.isCustom) continue;
@@ -49,6 +52,14 @@ function counts(titles) {
       const sts = formats(t).map(f => statusOf(t, f));
       if (sts.includes('have')) c.unofficialHave++;
       else if (sts.some(s => s === 'need' || s === 'ordered')) c.unofficialHunting++;
+    }
+    if (t.grp === 'extra') {  // counted by pressing, in their own strip
+      for (const f of formats(t)) {
+        const s = statusOf(t, f);
+        if (s === 'skip' || s === 'na') continue;
+        c.extrasSlots++;
+        if (s === 'have') c.extrasHave++; else c.extrasHunting++;
+      }
     }
     if (NON_OFFICIAL.has(t.grp)) continue;
     for (const f of formats(t)) {
@@ -75,6 +86,8 @@ function renderHeader(c) {
   setText('official-of', `of ${c.slots}`);
   setText('unofficial-have', c.unofficialHave);
   setText('unofficial-hunting', c.unofficialHunting);
+  setText('extras-have', c.extrasHave);
+  setText('extras-hunting', c.extrasHunting);
   setText('official-line', `${c.have} of ${c.slots}`);
   $('[data-fill="dead"]').style.width = pct(dead.have, dead.slots) + '%';
   $('[data-fill="phish"]').style.width = pct(phish.have, phish.slots) + '%';
@@ -141,6 +154,8 @@ addEventListener('resize', () => { if (innerWidth !== eqWidth) { eqWidth = inner
 
 // Board: cards, search, band and owned toggles, Filters panel, sort. State lives in the URL query.
 const FMT = { cd: 'CD', vinyl: 'LP', dvd: 'DVD' };
+const fmtLabel = (t, f) => FMT[f] || t[`${f}Label`] || f;
+const isExtra = t => t.grp === 'extra';
 const SERIES = [
   ['any', 'Any', () => true],
   ['studio', 'Studio', t => t.grp === 'studio'],
@@ -183,21 +198,33 @@ function subLine(t) {
 function cardHtml(t, cover) {
   const unoff = UNOFFICIAL_STRIP.has(t.grp);
   const bandName = t.band === 'dead' ? 'Grateful Dead' : 'Phish';
-  const label = t.isCustom ? 'Your find' : unoff ? (t.grp === 'bootleg' ? 'Bootleg' : 'Unofficial') : t.grp === 'circulating' ? 'Circulating' : (t.band === 'dead' ? 'Dead' : 'Phish');
+  const label = t.isCustom ? 'Your find' : isExtra(t) ? (t.series === 'Singles' ? 'Single' : 'Bonus disc') : unoff ? (t.grp === 'bootleg' ? 'Bootleg' : 'Unofficial') : t.grp === 'circulating' ? 'Circulating' : (t.band === 'dead' ? 'Dead' : 'Phish');
   const chips = formats(t).map(f => {
-    const s = statusOf(t, f);
-    return `<span class="chip ${s}" title="${FMT[f]}: ${s}">${s === 'have' ? '&#10003; ' : ''}${FMT[f]}</span>`;
+    const s = statusOf(t, f), l = esc(fmtLabel(t, f));
+    return `<span class="chip ${s}" title="${l}: ${s}">${s === 'have' ? '&#10003; ' : ''}${l}</span>`;
   }).join('');
   const art = cover
-    ? `<img class="cover" src="${cover}?v=1" alt="" loading="lazy" decoding="async" width="500" height="500">`
+    ? `<div class="art"><img class="cover" src="${cover}?v=1" alt="" loading="lazy" decoding="async" width="500" height="500">${isExtra(t) ? '<span class="xbadge">Bonus disc</span>' : ''}</div>`
     : `<div class="tile"><span class="ts"><b>${bandName}</b><br>${esc(t.series && !/^Unofficial/.test(t.series) ? t.series : t.type)}</span><span class="tt">${esc(t.title)}</span></div>`;
-  return `<article class="card ${t.band}${unoff ? ' unofficial' : ''}${t.isCustom ? ' find' : ''}" data-slug="${esc(t.slugKey)}" tabindex="0" role="button" aria-label="${esc(t.title)}, open to edit">${art}<div class="body">
+  return `<article class="card ${t.band}${unoff ? ' unofficial' : ''}${t.isCustom ? ' find' : ''}${isExtra(t) ? ' extra' : ''}" data-slug="${esc(t.slugKey)}" tabindex="0" role="button" aria-label="${esc(t.title)}, open to edit">${art}<div class="body">
     <div class="meta"><span class="b">${label}</span><span>${t.releaseYear || ''}</span></div>
-    <h3 class="title">${esc(t.title)}</h3><div class="sub">${esc(subLine(t))}</div><div class="chips">${chips}</div></div></article>`;
+    <h3 class="title">${esc(t.title)}</h3><div class="sub">${esc(isExtra(t) ? extraLine(t) : subLine(t))}</div><div class="chips">${chips}</div></div></article>`;
 }
 
 const coverOf = slug => { const c = COVERS[slug]; return c && c.review === 'approved' && c.file; };
-const homeOf = t => t.isCustom ? 'finds' : t.grp === 'circulating' ? 'circulating' : UNOFFICIAL_STRIP.has(t.grp) ? 'unofficial' : 'official';
+// The card line for an Extra: which release a bonus disc came with, or the single's note.
+function extraLine(t) {
+  const parent = t.coverFrom && BASE[t.coverFrom];
+  if (parent) return `Came with ${parent.title}`;
+  const sub = /distributed to (.+?) subscribers/i.exec(t.came || '');
+  if (sub) return `Came with ${sub[1]} subscriptions`;
+  return t.came || t.notes || '';
+}
+
+// A bonus disc shows the cover of the album it came with.
+const artOf = t => coverOf(t.slugKey) || (t.coverFrom && coverOf(t.coverFrom));
+const homeOf = t => t.isCustom ? 'finds' : isExtra(t) ? (t.series === 'Singles' ? 'singles' : 'bonus') : t.grp === 'circulating' ? 'circulating' : UNOFFICIAL_STRIP.has(t.grp) ? 'unofficial' : 'official';
+const HOMES = ['official', 'finds', 'singles', 'bonus', 'unofficial', 'circulating'];
 
 // Volume number for numbered series, read from the title: "Dave's Picks, Volume 12", "Road Trips Vol. 2 No. 3",
 // "LP on LP 04", "View from the Vault IV", "Dead in Cornell Volume I". The family is the title before the number.
@@ -233,7 +260,7 @@ function sortCards(list) {
 function cardModel(t) {
   return {
     t, home: homeOf(t),
-    text: norm([t.title, t.venue, t.concertLabel, t.series, t.catalogNo, t.releaseLabel, t.label, t.highlights, t.releaseYear, t.userNotes, t.cdEdition, t.vinylEdition, t.editionOwned].join(' ')),
+    text: norm([t.title, t.venue, t.concertLabel, t.series, t.came, ...formats(t).map(f => fmtLabel(t, f)), t.catalogNo, t.releaseLabel, t.label, t.highlights, t.releaseYear, t.userNotes, t.cdEdition, t.vinylEdition, t.editionOwned].join(' ')),
     played: playedKey(t),
     vol: volumeOf(t.title),
     priority: PRIORITY[t.priorityUser || t.prioritySuggested] ?? 3,
@@ -241,11 +268,11 @@ function cardModel(t) {
 }
 
 function buildBoard(titles) {
-  const homes = { official: $('#grid-official'), finds: $('#grid-finds'), unofficial: $('#grid-unofficial'), circulating: $('#grid-circulating') };
-  const frag = { official: [], finds: [], unofficial: [], circulating: [] };
+  const homes = Object.fromEntries(HOMES.map(k => [k, $(`#grid-${k}`)]));
+  const frag = Object.fromEntries(HOMES.map(k => [k, []]));
   cards = titles.map(t => {
     const c = cardModel(t);
-    frag[c.home].push(cardHtml(t, coverOf(t.slugKey)));
+    frag[c.home].push(cardHtml(t, artOf(t)));
     return c;
   });
   for (const k in homes) homes[k].innerHTML = frag[k].join('');
@@ -308,21 +335,23 @@ function listGroups(view) {
     for (const k of ['must', 'nice', 'completist']) add(k, PRIORITY_GROUP[k], rest.filter(c => (c.t.priorityUser || c.t.prioritySuggested) === k));
     add('other', 'No priority', rest.filter(c => !PRIORITY_GROUP[c.t.priorityUser || c.t.prioritySuggested]));
     add('finds', 'Your finds, hunting', rows.filter(c => c.home === 'finds'), 'Not in official math');
+    add('extras', 'Extras, hunting', rows.filter(c => c.home === 'singles' || c.home === 'bonus'), 'Singles and bonus discs, own count');
     add('unofficial', 'Unofficial, hunting', rows.filter(c => c.home === 'unofficial'), 'Not in official math');
   } else {
     add('dead', 'Grateful Dead', rows.filter(c => c.home === 'official' && c.t.band === 'dead'));
     add('phish', 'Phish', rows.filter(c => c.home === 'official' && c.t.band === 'phish'));
     add('finds', 'Your finds', rows.filter(c => c.home === 'finds'), 'Not in official math');
+    add('extras', 'Extras', rows.filter(c => c.home === 'singles' || c.home === 'bonus'), 'Singles and bonus discs, own count');
     add('unofficial', 'Unofficial and bootlegs', rows.filter(c => c.home === 'unofficial'), 'Not in official math');
   }
   return groups;
 }
 
 function listRow(c, view) {
-  const t = c.t, cover = coverOf(t.slugKey);
+  const t = c.t, cover = artOf(t);
   const fmts = listFormats(t, view === 'need' ? ['need', 'ordered'] : ['have']);
-  const chips = fmts.map(f => `<span class="chip ${statusOf(t, f)}">${statusOf(t, f) === 'have' ? '&#10003; ' : ''}${FMT[f]}</span>`).join('');
-  const editions = view === 'have' ? fmts.map(f => t[EDITION_FIELD[f]] && `<span><b>${FMT[f]}</b> ${esc(t[EDITION_FIELD[f]])}</span>`).filter(Boolean).join('') : '';
+  const chips = fmts.map(f => `<span class="chip ${statusOf(t, f)}">${statusOf(t, f) === 'have' ? '&#10003; ' : ''}${esc(fmtLabel(t, f))}</span>`).join('');
+  const editions = view === 'have' ? fmts.map(f => EDITION_FIELD[f] && t[EDITION_FIELD[f]] && `<span><b>${FMT[f]}</b> ${esc(t[EDITION_FIELD[f]])}</span>`).filter(Boolean).join('') : '';
   const extra = view === 'have' ? [t.condition, t.pricePaid && `$${String(t.pricePaid).replace(/^\$/, '')}`, t.dateAcquired].filter(Boolean).map(esc).join(' · ') : '';
   return `<li class="lrow ${t.band}${c.home === 'unofficial' ? ' unofficial' : ''}${t.isCustom ? ' find' : ''}" data-slug="${esc(t.slugKey)}" tabindex="0" role="button" aria-label="${esc(t.title)}, open to edit">
     ${cover ? `<img src="${cover}?v=1" alt="" loading="lazy" width="56" height="56">` : '<span class="lthumb"></span>'}
@@ -354,7 +383,7 @@ function listText(view) {
     for (const c of g.items) {
       const t = c.t, fmts = listFormats(t, view === 'need' ? ['need', 'ordered'] : ['have']);
       const when = t.concertLabel ? t.concertLabel.split('. ')[0] : t.releaseYear;
-      lines.push(`- ${t.title}${when && !t.title.includes(String(when)) ? ` (${when})` : ''}: ${fmts.map(f => FMT[f] + (statusOf(t, f) === 'ordered' ? ' ordered' : '') + (view === 'have' && t[EDITION_FIELD[f]] ? `, ${t[EDITION_FIELD[f]]}` : '')).join(' / ')}`);
+      lines.push(`- ${t.title}${when && !t.title.includes(String(when)) ? ` (${when})` : ''}: ${fmts.map(f => fmtLabel(t, f) + (statusOf(t, f) === 'ordered' ? ' ordered' : '') + (view === 'have' && EDITION_FIELD[f] && t[EDITION_FIELD[f]] ? `, ${t[EDITION_FIELD[f]]}` : '')).join(' / ')}`);
     }
   }
   return lines.join('\n');
@@ -369,7 +398,7 @@ function apply({ push = true } = {}) {
   $$('[data-own]').forEach(b => { b.disabled = listing; });
   if (listing) {
     const n = renderList(state.view);
-    for (const id of ['grid-official', 'grid-finds', 'grid-unofficial', 'grid-circulating', 'finds', 'unofficial', 'circulating']) $('#' + id).hidden = true;
+    for (const id of [...HOMES.map(k => `grid-${k}`), 'finds', 'extras', 'singles', 'bonus', 'unofficial', 'circulating']) $('#' + id).hidden = true;
     $('#empty').hidden = true;
     $('#result').textContent = `${state.view === 'need' ? 'Need' : 'Have'} list · ${n} title${n === 1 ? '' : 's'}`;
     const extra = ['fmt', 'series'].filter(k => state[k] !== DEFAULTS[k]).length + (state.sort !== DEFAULTS.sort ? 1 : 0);
@@ -379,7 +408,7 @@ function apply({ push = true } = {}) {
     if (push) pushState();
     return;
   }
-  const shown = { official: 0, finds: 0, unofficial: 0, circulating: 0 };
+  const shown = Object.fromEntries(HOMES.map(k => [k, 0]));
   const order = sortCards([...cards]);
   for (const c of order) {
     const ok = matches(c);
@@ -387,18 +416,20 @@ function apply({ push = true } = {}) {
     if (ok) shown[c.home]++;
     c.el.parentNode.appendChild(c.el);
   }
-  const totals = { official: 0, finds: 0, unofficial: 0, circulating: 0 };
+  const totals = Object.fromEntries(HOMES.map(k => [k, 0]));
   cards.forEach(c => totals[c.home]++);
   const filtered = Object.keys(DEFAULTS).some(k => k !== 'sort' && state[k] !== DEFAULTS[k]);
   const finds = n => totals.finds ? ` · ${n} find${n === 1 ? '' : 's'}` : '';
+  const extras = n => totals.singles + totals.bonus ? ` · ${n} extras` : '';
   $('#result').textContent = filtered
-    ? `Showing ${shown.official} of ${totals.official} official${finds(shown.finds)} · ${shown.unofficial} unofficial · ${shown.circulating} circulating`
-    : `${totals.official} official titles${finds(totals.finds)} · ${totals.unofficial} unofficial · ${totals.circulating} circulating`;
+    ? `Showing ${shown.official} of ${totals.official} official${finds(shown.finds)}${extras(shown.singles + shown.bonus)} · ${shown.unofficial} unofficial · ${shown.circulating} circulating`
+    : `${totals.official} official${finds(totals.finds)}${extras(totals.singles + totals.bonus)} · ${totals.unofficial} unofficial · ${totals.circulating} circulating`;
   $('#empty').hidden = Object.values(shown).some(Boolean);
-  for (const k of ['finds', 'unofficial', 'circulating']) {
+  for (const k of ['finds', 'singles', 'bonus', 'unofficial', 'circulating']) {
     $(`#${k}`).hidden = !shown[k];
     $(`#grid-${k}`).hidden = !shown[k];
   }
+  $('#extras').hidden = !(shown.singles || shown.bonus);
   $('#grid-official').hidden = !shown.official;
   $$('[data-band]').forEach(b => b.classList.toggle('on', b.dataset.band === state.band));
   $$('[data-own]').forEach(b => b.classList.toggle('on', b.dataset.own === state.own));
@@ -590,7 +621,7 @@ function refreshTitle(slug) {
   const i = cards.findIndex(c => c.t.slugKey === slug);
   const old = cards[i].el;
   const tmp = document.createElement('div');
-  tmp.innerHTML = cardHtml(t, coverOf(slug));
+  tmp.innerHTML = cardHtml(t, artOf(t));
   const el = tmp.firstElementChild;
   el.hidden = old.hidden;
   old.replaceWith(el);
@@ -632,7 +663,7 @@ function toggleFindFormat(slug, f) {
 
 function renderEditor(slug) {
   const t = cardFor(slug).t, base = BASE[slug] || {};
-  const cover = coverOf(slug);
+  const cover = artOf(t);
   const changed = !t.isCustom && STORE.tracking[slug] ? Object.keys(STORE.tracking[slug]).length : 0;
   const facts = [
     ['Released', [t.releaseLabel || t.releaseYear, t.label].filter(Boolean).join(' · ')],
@@ -643,6 +674,7 @@ function renderEditor(slug) {
     ['Why', t.why],
     ['Notes', t.notes],
     ['Bonus', t.bonus],
+    ['Came with', t.came],
     ['Heads up', t.warning],
   ].filter(([, v]) => v);
   const unoff = UNOFFICIAL_STRIP.has(t.grp), circ = t.grp === 'circulating';
@@ -664,7 +696,7 @@ function renderEditor(slug) {
     <header class="ed-head ${t.band}${unoff ? ' unofficial' : ''}">
       ${cover ? `<img src="${cover}?v=1" alt="" width="120" height="120">` : `<div class="ed-tile"></div>`}
       <div>
-        <p class="ed-eyebrow"><span class="b">${t.band === 'dead' ? 'Grateful Dead' : 'Phish'}</span>${unoff ? ' · Unofficial, not in official math' : circ ? ' · Circulating, not counted' : ''}${t.isCustom ? ' · Your find' : ''}</p>
+        <p class="ed-eyebrow"><span class="b">${t.band === 'dead' ? 'Grateful Dead' : 'Phish'}</span>${unoff ? ' · Unofficial, not in official math' : circ ? ' · Circulating, not counted' : ''}${t.isCustom ? ' · Your find' : ''}${isExtra(t) ? ` · ${t.series === 'Singles' ? 'Single' : 'Bonus disc'}, Extras count only` : ''}</p>
         <h2 id="ed-title">${esc(t.title)}</h2>
         <p class="ed-sub">${esc(subLine(t))}${t.isCustom ? `${subLine(t) ? ' · ' : ''}Not counted in official math` : ''}</p>
       </div>
@@ -673,10 +705,10 @@ function renderEditor(slug) {
       <section class="ed-group">
         <h3>Status</h3>
         ${formats(t).map(f => `
-          <div class="ed-format">
-            <span class="ed-flabel">${FMT[f]}</span>
-            ${seg(`${FMT[f]} status`, STATUSES.map(k => [k, STATUS_LABEL[k]]), statusOf(t, f), `data-field="${STATUS_FIELD[f]}"`)}
-            <label class="ed-field ed-edition"><span>Edition owned</span><input data-field="${EDITION_FIELD[f]}" value="${esc(t[EDITION_FIELD[f]])}" placeholder="${f === 'vinyl' ? 'e.g. 2023 RSD 180g' : f === 'cd' ? 'e.g. 2001 HDCD reissue' : 'e.g. 2003 US 2-DVD'}"></label>
+          <div class="ed-format${isExtra(t) ? ' ed-pressing' : ''}">
+            <span class="ed-flabel">${esc(fmtLabel(t, f))}</span>
+            ${seg(`${esc(fmtLabel(t, f))} status`, STATUSES.map(k => [k, STATUS_LABEL[k]]), statusOf(t, f), `data-field="${STATUS_FIELD[f]}"`)}
+            ${EDITION_FIELD[f] ? `<label class="ed-field ed-edition"><span>Edition owned</span><input data-field="${EDITION_FIELD[f]}" value="${esc(t[EDITION_FIELD[f]])}" placeholder="${f === 'vinyl' ? 'e.g. 2023 RSD 180g' : f === 'cd' ? 'e.g. 2001 HDCD reissue' : 'e.g. 2003 US 2-DVD'}"></label>` : ''}
           </div>`).join('')}
         ${dgLinks(t)}
       </section>
@@ -909,7 +941,7 @@ function wireAdd() {
 // except in requests to api.github.com.
 const SYNC = { site: 'bobbyburdette/the-vault', catalog: 'data/catalog.json', data: 'bobbyburdette/the-vault-data', file: 'vault.json' };
 const KEY_STORE = 'vault-key';
-const PUBLISH = ['cdStatus', 'vinylStatus', 'status', 'priorityUser'];
+const PUBLISH = ['cdStatus', 'vinylStatus', 'status', ...XSLOTS.map(x => `${x}Status`), 'priorityUser'];
 const PRIVATE = TRACKING.filter(f => !PUBLISH.includes(f));
 const sync = { busy: false, again: false, timer: null, state: 'idle', note: '' };
 
@@ -1329,6 +1361,7 @@ let dgIndex = null; // built once per check: catalog Discogs links and the words
 function dgBuildIndex(titles) {
   const byId = {}, words = [];
   for (const t of titles) {
+    if (isExtra(t)) continue;  // singles and bonus discs are not matched against Discogs yet
     for (const u of t.sources || []) { const m = /discogs\.com\/(master|release)\/(\d+)/.exec(u); if (m) byId[`${m[1]}:${m[2]}`] = t.slugKey; }
     for (const rid of Object.values((dgData().links || {})[t.slugKey] || {})) byId[`release:${rid}`] ||= t.slugKey;
     words.push({ t, forms: dgForms(t.title), dates: dgDates(`${t.title} ${t.concertLabel || ''}`) });
@@ -1428,7 +1461,7 @@ function dgPlan(items) {
     if (real[slug]) plan.dates.push({ slug, date: real[slug], title: by[slug].title });
     else plan.entry.push({ slug, date: bulk[slug], title: by[slug].title, n: perDay[bulk[slug]] });
   }
-  for (const t of titles) for (const f of formats(t)) if (statusOf(t, f) === 'have' && !covered.has(`${t.slugKey}:${f}`)) plan.missing.push({ slug: t.slugKey, f, title: t.title });
+  for (const t of titles) for (const f of isExtra(t) ? [] : formats(t)) if (statusOf(t, f) === 'have' && !covered.has(`${t.slugKey}:${f}`)) plan.missing.push({ slug: t.slugKey, f, title: t.title });
   // Entry-day dates sit quietly in the review; they never raise the notice.
   plan.todo = plan.haves.length + plan.dates.length + plan.check.length + plan.unmatched.length;
   return plan;

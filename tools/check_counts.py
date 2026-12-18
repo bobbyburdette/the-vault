@@ -5,7 +5,9 @@
 
 The owner's Have/Need edits publish straight to data/catalog.json from the app, so the have counts
 move on purpose and are not pinned here. What must never drift without a reason:
-- the number of titles (399, approved Dec 17, 2026);
+- the number of titles (399 approved Dec 17, 2026, plus 93 Extras added Dec 18, 2026: 492);
+- Extras (grp extra: singles and bonus discs) never count in official math; they have their own strip,
+  counted by pressing (144 when added), and each pressing slot x1 to x8 has a label;
 - the official slot rule: grp unofficial, bootleg and circulating, and the owner's finds, never count.
   The Muse export claimed 472 official slots because it counted 10 grp "unofficial" Dead DVDs;
   the rule gave 462; on Dec 18, 2026 the first source check added LP slots the official store sells
@@ -22,7 +24,8 @@ import sys
 
 from vault import NON_OFFICIAL, PERSONAL, counts, formats, load, status
 
-TITLES = 399
+TITLES = 492
+EXTRAS_SLOTS = 144  # pressings across all Extras, before any Skip
 OFFICIAL_SLOTS = 466  # before any Skip
 STATUS_VALUES = {'have', 'need', 'ordered', 'skip', 'na'}
 
@@ -33,6 +36,7 @@ got = {
     'titles': len(titles),
     'slots': c['slots'], 'have': c['have'],
     'unofficial_have': c['unofficial_have'], 'unofficial_hunting': c['unofficial_hunting'],
+    'extras_have': c['extras_have'], 'extras_hunting': c['extras_hunting'],
 }
 for band, v in c['band'].items():
     got[band] = [v['have'], v['slots']]
@@ -58,6 +62,13 @@ for t in titles:
     for f in PERSONAL:
         if t.get(f):
             problems.append(f'{t["slugKey"]}: personal field {f} is filled in')
+    if t['grp'] == 'extra':
+        for f in formats(t):
+            if not t.get(f'{f}Label'):
+                problems.append(f'{t["slugKey"]}: pressing {f} has no label')
+x_skips = sum(1 for t in titles if t['grp'] == 'extra' for f in formats(t) if status(t, f) == 'skip')
+if c['extras_slots'] + x_skips != EXTRAS_SLOTS:
+    problems.append(f'extras pressings {c["extras_slots"]} plus {x_skips} skipped is {c["extras_slots"] + x_skips}, expected {EXTRAS_SLOTS}')
 skips = sum(1 for t in titles if t['grp'] not in NON_OFFICIAL and not t.get('isCustom') for f in formats(t) if status(t, f) == 'skip')
 if c['slots'] + skips != OFFICIAL_SLOTS:
     problems.append(f'official slots {c["slots"]} plus {skips} skipped is {c["slots"] + skips}, expected {OFFICIAL_SLOTS}')
