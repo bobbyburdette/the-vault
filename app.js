@@ -413,7 +413,7 @@ function pushState() {
   for (const k in DEFAULTS) {
     if (state[k] !== DEFAULTS[k]) u.searchParams.set(k, state[k]); else u.searchParams.delete(k);
   }
-  history.replaceState(null, '', u);
+  history.replaceState(history.state, '', u);
 }
 
 // Count tiles: click one to see just what you have for that band (Official is both). Click again to clear.
@@ -520,7 +520,7 @@ function wireBoard() {
   $('.home').addEventListener('click', e => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
     e.preventDefault();
-    closeEditor();
+    closeEditor({ fromHistory: true });
     if (!$('#add-wrap').hidden) closeAdd();
     $('#import-wrap').hidden = true;
     Object.assign(state, DEFAULTS);
@@ -656,6 +656,7 @@ function renderEditor(slug) {
         </div>
       </section>` : '';
   $('#editor').innerHTML = `
+    <div class="ed-x"><button type="button" class="ed-close" data-close aria-label="Close">&times;</button></div>
     <header class="ed-head ${t.band}${unoff ? ' unofficial' : ''}">
       ${cover ? `<img src="${cover}?v=1" alt="" width="120" height="120">` : `<div class="ed-tile"></div>`}
       <div>
@@ -663,7 +664,6 @@ function renderEditor(slug) {
         <h2 id="ed-title">${esc(t.title)}</h2>
         <p class="ed-sub">${esc(subLine(t))}${t.isCustom ? `${subLine(t) ? ' · ' : ''}Not counted in official math` : ''}</p>
       </div>
-      <button type="button" class="ed-close" data-close aria-label="Close">&times;</button>
     </header>
     <div class="ed-body">${findDetails}
       <section class="ed-group">
@@ -708,11 +708,15 @@ function openEditor(slug) {
   document.body.classList.add('locked');
   requestAnimationFrame(() => dlg.classList.add('open'));
   $('#editor .ed-close').focus();
-  const u = new URL(location.href); u.searchParams.set('t', slug); history.replaceState(null, '', u);
+  const u = new URL(location.href); u.searchParams.set('t', slug);
+  if (history.state && history.state.vaultEditor) history.replaceState({ vaultEditor: true }, '', u);
+  else history.pushState({ vaultEditor: true }, '', u);
 }
 
-function closeEditor() {
+function closeEditor({ fromHistory = false } = {}) {
   if (!editing) return;
+  // Opened with its own history step: step back, and popstate finishes closing.
+  if (!fromHistory && history.state && history.state.vaultEditor) { history.back(); return; }
   editing = null;
   const dlg = $('#editor-wrap');
   dlg.classList.remove('open');
@@ -784,6 +788,7 @@ function wireEditor() {
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     }
   });
+  addEventListener('popstate', () => { if (editing && !(history.state && history.state.vaultEditor)) closeEditor({ fromHistory: true }); });
   const slug = new URLSearchParams(location.search).get('t');
   if (slug) openEditor(slug);
 }

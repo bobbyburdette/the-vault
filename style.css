@@ -194,7 +194,8 @@ body.locked{overflow:hidden}
 .ed-head.dead .b{color:var(--dead-red-light)} .ed-head.phish .b{color:var(--phish-2)} .ed-head.unofficial .b{color:var(--tan)}
 .ed-head h2{margin:0;font:600 22px/1.15 var(--display)}
 .ed-sub{margin:4px 0 0;color:var(--muted);font-size:13px}
-.ed-close{all:unset;cursor:pointer;position:absolute;top:14px;right:14px;width:32px;height:32px;display:grid;place-items:center;font-size:26px;line-height:1;color:var(--muted);border-radius:var(--radius)}
+.ed-x{position:sticky;top:0;height:0;z-index:3}
+.ed-close{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;top:10px;right:10px;width:40px;height:40px;display:grid;place-items:center;font-size:26px;line-height:1;color:var(--text);background:rgba(11,11,11,.85);border:1px solid var(--line);border-radius:50%}
 .ed-close:hover{color:var(--text)}
 .ed-close:focus-visible{outline:2px solid var(--text)}
 .ed-body{padding:6px 20px 28px}
@@ -236,7 +237,7 @@ body.locked{overflow:hidden}
 /* Import preview. */
 .imp-wrap{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.7);display:grid;place-items:center;padding:20px}
 .imp-wrap[hidden]{display:none}
-.imp{width:min(460px,100%);background:#0b0b0b;border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.imp{width:min(460px,100%);max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow-y:auto;overscroll-behavior:contain;background:#0b0b0b;border:1px solid var(--line);border-radius:var(--radius);padding:22px}
 .imp h2{margin:0 0 8px;font:600 22px/1.2 var(--display);word-break:break-word}
 .imp p{color:var(--muted);font-size:14px;margin:0 0 14px}
 .imp-counts{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:6px}
@@ -298,7 +299,7 @@ body.locked{overflow:hidden}
   .tile{padding:11px}
   .tile .tt{font-size:16px}
   .sect h2{font-size:21px}
-  .editor{top:auto;left:0;width:100%;max-height:92vh;border-left:0;border-top:1px solid var(--line);border-radius:10px 10px 0 0;transform:translateY(24px)}
+  .editor{top:auto;left:0;width:100%;max-height:85vh;max-height:calc(100dvh - 56px);border-left:0;border-top:1px solid var(--line);border-radius:10px 10px 0 0;transform:translateY(24px)}
   .ed-head{grid-template-columns:72px 1fr;padding:18px 48px 14px 16px}
   .ed-head img,.ed-tile{width:72px;height:72px}
   .ed-head h2{font-size:19px}

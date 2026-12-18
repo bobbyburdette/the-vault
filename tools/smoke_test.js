@@ -251,7 +251,23 @@ server.listen(0, async () => {
       await p.evaluate(() => window.scrollTo(0, 0));
       await p.click('.card[data-slug="for-the-faithful"]'); await p.waitForTimeout(500);
       await p.screenshot({ path: path.join(SHOTS, `editor-${name}.png`) });
-      await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+      // The close button is always on screen, even scrolled to the bottom of the editor.
+      const closeBox = () => p.$eval('#editor .ed-close', e => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.width >= 40; });
+      const atTop = await closeBox();
+      await p.$eval('#editor', e => { e.scrollTop = e.scrollHeight; }); await p.waitForTimeout(200);
+      const atBottom = await closeBox();
+      await p.screenshot({ path: path.join(SHOTS, `editor-scrolled-${name}.png`) });
+      check(`${name} close button stays on screen`, atTop && atBottom, `top:${atTop} bottom:${atBottom}`);
+      await p.click('#editor .ed-close'); await p.waitForTimeout(400);
+      check(`${name} close button closes`, await p.isHidden('#editor-wrap') && !new URL(p.url()).searchParams.has('t'));
+      // The phone's Back gesture closes the editor and stays on the page.
+      const before = p.url();
+      await p.click('.card[data-slug="for-the-faithful"]'); await p.waitForTimeout(400);
+      await p.goBack(); await p.waitForTimeout(500);
+      check(`${name} back closes the editor`, await p.isHidden('#editor-wrap') && p.url() === before, p.url());
+      await p.click('.card[data-slug="for-the-faithful"]'); await p.waitForTimeout(400);
+      await p.keyboard.press('Escape'); await p.waitForTimeout(400);
+      check(`${name} escape still closes`, await p.isHidden('#editor-wrap') && p.url() === before, p.url());
       await p.click('.appendix summary');
       await p.waitForTimeout(300);
       await p.screenshot({ path: path.join(SHOTS, `full-${name}.png`), fullPage: true });
