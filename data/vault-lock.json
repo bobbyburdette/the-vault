@@ -1,0 +1,9 @@
+{
+ "v": 1,
+ "kdf": "PBKDF2-SHA256",
+ "iter": 600000,
+ "salt": "4CuI2lrOiB3gbqDUH8wWBg==",
+ "iv": "+0w+FjZODiaXR97X",
+ "ct": "bNYG2Pjy3ppveRGvlgcRZatMU7jM1VLbQ2V7W+yaeZ5sAB6ZW3sBkR9nUWZtZcQEUaSGIo/M6VJPDaDcw2z3jII8A2x7In66VZJx49T+GPcUo4xCxiud6tpf5x0rv4VCzdaOLtJWmB+5FJganw==",
+ "note": "The Vault login: the sync key, locked with the owner password. Useless without it."
+}
