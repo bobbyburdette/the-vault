@@ -232,6 +232,22 @@ server.listen(0, async () => {
       }
       await p.click('[data-tile="dead"]'); await p.waitForTimeout(400);
       check(`${name} clicking the tile again clears it`, (await visible('.card')) === 399 && !(await p.$('[data-tile].on')));
+      // Back to top: hidden near the top, shows two screens down, takes you up, hides under the editor.
+      const pillShown = () => p.$eval('#totop', e => e.classList.contains('show'));
+      await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(300);
+      const hiddenAtTop = !(await pillShown());
+      await p.evaluate(() => scrollTo(0, innerHeight * 6)); await p.waitForTimeout(500);
+      const shownDown = await pillShown();
+      await p.screenshot({ path: path.join(SHOTS, `totop-${name}.png`) });
+      await p.evaluate(() => document.elementFromPoint(innerWidth / 3, innerHeight / 2).closest('.card').click()); await p.waitForTimeout(400);
+      const hiddenUnderEditor = !(await pillShown());
+      await p.keyboard.press('Escape'); await p.waitForTimeout(400);
+      // Closing the editor leaves you where you were, even if a tile had focus before.
+      check(`${name} closing the editor keeps your place`, (await p.evaluate(() => scrollY)) > 0, String(await p.evaluate(() => scrollY)));
+      const backAfterEditor = await pillShown();
+      if (backAfterEditor) { await p.click('#totop'); await p.waitForTimeout(1500); }
+      check(`${name} back to top pill`, hiddenAtTop && shownDown && hiddenUnderEditor && backAfterEditor && (await p.evaluate(() => scrollY)) === 0 && !(await pillShown()),
+        `top:${hiddenAtTop} down:${shownDown} editor:${hiddenUnderEditor} back:${backAfterEditor} y:${await p.evaluate(() => scrollY)}`);
       await p.evaluate(() => window.scrollTo(0, 0));
       await p.click('.card[data-slug="for-the-faithful"]'); await p.waitForTimeout(500);
       await p.screenshot({ path: path.join(SHOTS, `editor-${name}.png`) });

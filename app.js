@@ -421,6 +421,28 @@ const tileBand = tile => tile === 'official' ? 'all' : tile;
 const tileOn = tile => !state.view && state.own === 'have' && state.band === tileBand(tile)
   && !state.q && state.fmt === DEFAULTS.fmt && state.series === DEFAULTS.series;
 
+// Back to top: shows once you are about two screens down, hides while a dialog is open.
+function wireToTop() {
+  const b = $('#totop');
+  let queued = false;
+  const update = () => {
+    queued = false;
+    const open = ['#editor-wrap', '#import-wrap', '#add-wrap'].some(id => !$(id).hidden);
+    const show = scrollY > innerHeight * 2 && !open;
+    b.classList.toggle('show', show);
+    b.tabIndex = show ? 0 : -1;
+  };
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', queue);
+  new MutationObserver(queue).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
+  b.addEventListener('click', () => {
+    scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    $('.home').focus({ preventScroll: true });
+  });
+  update();
+}
+
 function wireBoard() {
   const params = new URLSearchParams(location.search);
   for (const k in DEFAULTS) if (params.has(k)) state[k] = params.get(k);
@@ -697,7 +719,7 @@ function closeEditor() {
   document.body.classList.remove('locked');
   setTimeout(() => { if (!editing) dlg.hidden = true; }, 200);
   const u = new URL(location.href); u.searchParams.delete('t'); history.replaceState(null, '', u);
-  if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
+  if (lastFocus && document.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
 }
 
 function wireEditor() {
@@ -1316,6 +1338,7 @@ async function init() {
   wireAdd();
   wireSync();
   wireLogin();
+  wireToTop();
   renderDataBar();
   apply({ push: false });
   if (linked) toast('Connecting this device...');
