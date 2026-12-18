@@ -336,3 +336,9 @@ body.locked{overflow:hidden}
 /* The logo is the home link. */
 .home{color:inherit;text-decoration:none}
 .home:focus-visible{outline:2px solid var(--text);outline-offset:4px}
+
+/* Sync state in the data bar. */
+.data-bar p.ok::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#6ee7a0;margin-right:8px;vertical-align:1px}
+#disconnect{color:var(--muted)}
+#disconnect.armed{border-color:#ff5a63;color:#ff5a63}
+.data-actions{flex-wrap:wrap}

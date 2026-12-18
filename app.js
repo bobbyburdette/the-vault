@@ -23,9 +23,9 @@ let CATALOG, STORE, COVERS, BASE;
 function loadStore() {
   try {
     const s = JSON.parse(localStorage.getItem(STORE_KEY));
-    if (s && typeof s.tracking === 'object') return { custom: [], ...s };
+    if (s && typeof s.tracking === 'object') return { custom: [], dirty: {}, findsDirty: false, ...s };
   } catch {}
-  return { tracking: {}, custom: [], lastExport: null, updated: null };
+  return { tracking: {}, custom: [], dirty: {}, findsDirty: false, lastExport: null, lastSync: null, updated: null };
 }
 
 function saveStore() {
@@ -528,13 +528,16 @@ function setField(slug, field, value) {
   if (c.t.isCustom) {
     const i = STORE.custom.findIndex(x => x.slugKey === slug);
     STORE.custom[i] = { ...STORE.custom[i], [field]: value };
+    STORE.findsDirty = true;
   } else {
     const t = STORE.tracking[slug] = { ...(STORE.tracking[slug] || {}) };
     if ((BASE[slug][field] ?? '') === value) delete t[field]; else t[field] = value;
     if (!Object.keys(t).length) delete STORE.tracking[slug];
+    markDirty(slug, [field]);
   }
   saveStore();
   refreshTitle(slug);
+  queueSync();
 }
 
 function currentTitles() {
@@ -580,7 +583,9 @@ function toggleFindFormat(slug, f) {
   const patch = { mediums: next.join(',') };
   if (!now.includes(f) && !STATUSES.includes(t[STATUS_FIELD[f]])) patch[STATUS_FIELD[f]] = 'have';
   STORE.custom[i] = { ...t, ...patch };
+  STORE.findsDirty = true;
   saveStore();
+  queueSync();
   refreshTitle(slug);
 }
 
@@ -649,7 +654,7 @@ function renderEditor(slug) {
       ${facts.length ? `<section class="ed-group ed-facts"><h3>About this release</h3><dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
         ${(t.sources || []).length ? `<p class="ed-sources">${t.sources.map(u => { try { return `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(new URL(u).hostname.replace(/^www\./, ''))}</a>`; } catch { return ''; } }).join('')}</p>` : ''}</section>` : ''}
       <footer class="ed-foot">
-        <span>${changed ? `${changed} change${changed > 1 ? 's' : ''} from the catalog · saved in this browser` : 'Saved in this browser'}</span>
+        <span>${changed ? `${changed} change${changed > 1 ? 's' : ''} from the catalog · ` : ''}${syncKey() ? 'Saves here and syncs' : 'Saved in this browser'}</span>
         ${changed ? '<button type="button" class="ed-reset" data-reset>Reset to catalog</button>' : ''}
         ${t.isCustom ? '<button type="button" class="ed-reset ed-delete" data-delete>Delete this find</button>' : ''}
       </footer>
@@ -688,8 +693,10 @@ function wireEditor() {
   wrap.addEventListener('click', e => {
     if (e.target === wrap || e.target.closest('[data-close]')) return closeEditor();
     if (e.target.closest('[data-reset]')) {
+      markDirty(editing, Object.keys(STORE.tracking[editing] || {}));
       delete STORE.tracking[editing];
       saveStore();
+      queueSync();
       refreshTitle(editing);
       return toast('Back to the catalog version.');
     }
@@ -706,8 +713,10 @@ function wireEditor() {
       const slug = editing, title = cardFor(slug).t.title;
       closeEditor();
       STORE.custom = STORE.custom.filter(x => x.slugKey !== slug);
+      STORE.findsDirty = true;
       saveStore();
       rebuildAll();
+      queueSync();
       return toast(`Deleted ${title}.`);
     }
     const b = e.target.closest('.ed-seg button');
@@ -826,9 +835,11 @@ function wireAdd() {
     if (year && !/^\d{4}$/.test(year)) { form.year.focus(); return err('Year should be four digits, or leave it blank.'); }
     const t = makeFind({ title, band: add.band, fmts: add.fmts, year, recorded: form.recorded.value.trim(), status: add.status });
     STORE.custom.push(t);
+    STORE.findsDirty = true;
     if (!saveStore()) { STORE.custom.pop(); return; }
     closeAdd();
     rebuildAll();
+    queueSync();
     openEditor(t.slugKey);
     toast('Added to Your finds. Not counted in official math.');
   });
@@ -838,6 +849,215 @@ function wireAdd() {
     const first = els[0], last = els[els.length - 1];
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+}
+
+// Sync. Optional, per device. A setup link (#k=<key>) saves a GitHub key in this browser. Then:
+//  - status and priority edits publish to the public catalog (data/catalog.json in the site repo), so anyone
+//    looking at the site sees what you have and need;
+//  - everything personal (price, date, condition, notes, editions) and your finds sync to a private repo.
+// Edits always save in the browser first. Sync runs a few seconds after you stop editing, when the page
+// opens or comes back into view, and when the device comes back online. The key never leaves this browser
+// except in requests to api.github.com.
+const SYNC = { site: 'bobbyburdette/the-vault', catalog: 'data/catalog.json', data: 'bobbyburdette/the-vault-data', file: 'vault.json' };
+const KEY_STORE = 'vault-key';
+const PUBLISH = ['cdStatus', 'vinylStatus', 'status', 'priorityUser'];
+const PRIVATE = TRACKING.filter(f => !PUBLISH.includes(f));
+const sync = { busy: false, again: false, timer: null, state: 'idle', note: '' };
+
+const syncKey = () => { try { return localStorage.getItem(KEY_STORE); } catch { return null; } };
+const syncDelay = () => Number(localStorage.getItem('vault-sync-delay')) || 20000;
+
+function markDirty(slug, fields) {
+  if (!fields.length) return;
+  STORE.dirty ||= {};
+  STORE.dirty[slug] = [...new Set([...(STORE.dirty[slug] || []), ...fields])];
+}
+const pendingCount = () => Object.keys(STORE.dirty || {}).length + (STORE.findsDirty ? 1 : 0);
+
+function takeSetupLink() {
+  const m = /[#&]k=([\w-]+)/.exec(location.hash);
+  if (!m) return false;
+  try { localStorage.setItem(KEY_STORE, m[1]); } catch { return false; }
+  history.replaceState(null, '', location.pathname + location.search);
+  return true;
+}
+
+function queueSync(delay = syncDelay()) {
+  if (!syncKey()) return;
+  clearTimeout(sync.timer);
+  sync.timer = setTimeout(syncNow, delay);
+  renderDataBar();
+}
+
+// GitHub contents API. Text in and out is UTF-8; the API wants base64.
+const b64encode = text => { const bytes = new TextEncoder().encode(text); let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(bin); };
+const b64decode = b64 => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, '')), ch => ch.charCodeAt(0)));
+
+class SyncError extends Error { constructor(msg, status) { super(msg); this.status = status; } }
+
+// Unchanged files come back as 304 with no body, so checking in costs almost nothing on a phone.
+const ghCache = new Map();
+
+async function gh(method, repo, path, body) {
+  const headers = { Authorization: `Bearer ${syncKey()}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
+  if (body) headers['Content-Type'] = 'application/json';
+  const id = `${repo}/${path}`, cached = ghCache.get(id);
+  if (method === 'GET' && cached) headers['If-None-Match'] = cached.etag;
+  let r;
+  try { r = await fetch(`https://api.github.com/repos/${repo}/contents/${path}`, { method, headers, body: body && JSON.stringify(body), cache: 'no-store' }); }
+  catch { throw new SyncError('offline', 0); }
+  if (method === 'GET' && r.status === 304 && cached) return { sha: cached.sha, text: cached.text };
+  if (r.status === 404 && method === 'GET') return null;
+  if (!r.ok) throw new SyncError(`GitHub said ${r.status}`, r.status);
+  const json = await r.json();
+  if (method !== 'GET') { ghCache.delete(id); return json; }
+  const keep = text => { const etag = r.headers.get('ETag'); if (etag) ghCache.set(id, { etag, sha: json.sha, text }); return { sha: json.sha, text }; };
+  if (json.content) return keep(b64decode(json.content));
+  // Files over 1 MB come back without content; ask for the raw bytes.
+  const raw = await fetch(`https://api.github.com/repos/${repo}/contents/${path}`, { headers: { ...headers, Accept: 'application/vnd.github.raw' }, cache: 'no-store' });
+  if (!raw.ok) throw new SyncError(`GitHub said ${raw.status}`, raw.status);
+  return keep(await raw.text());
+}
+
+// Read, change, write, and start over if someone else wrote in between.
+async function updateFile(repo, path, change, message) {
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const cur = await gh('GET', repo, path);
+    const next = change(cur ? cur.text : null);
+    if (next == null || (cur && next === cur.text)) return cur ? cur.text : null;
+    try {
+      await gh('PUT', repo, path, { message, content: b64encode(next), ...(cur ? { sha: cur.sha } : {}) });
+      return next;
+    } catch (e) {
+      if (e.status !== 409 && e.status !== 422) throw e;
+    }
+  }
+  throw new SyncError('Kept colliding with another save. Will try again.', 409);
+}
+
+const syncSig = () => JSON.stringify([STORE.tracking, STORE.custom, CATALOG.titles.map(t => PUBLISH.map(f => t[f]))]);
+const titleOf = slug => (BASE[slug] && BASE[slug].title) || slug;
+
+async function syncNow({ first = false } = {}) {
+  if (!syncKey()) return;
+  if (sync.busy) { sync.again = true; return; }
+  if (!navigator.onLine) { sync.state = 'offline'; renderDataBar(); return; }
+  clearTimeout(sync.timer);
+  sync.busy = true; sync.state = 'syncing'; renderDataBar();
+  const before = syncSig();
+  try {
+    // A device's first sync seeds the private copy if there is none yet. If there is one, the synced copy wins.
+    if (first || !STORE.lastSync) {
+      const existing = await gh('GET', SYNC.data, SYNC.file);
+      if (!existing) { for (const [slug, t] of Object.entries(STORE.tracking)) markDirty(slug, Object.keys(t)); STORE.findsDirty = true; }
+      else if (!STORE.lastSync) { STORE.dirty = {}; STORE.findsDirty = false; }
+    }
+
+    // 1. Public: status and priority.
+    const dirty = STORE.dirty || {};
+    const wanted = [];
+    for (const [slug, fields] of Object.entries(dirty)) for (const f of fields) {
+      if (!PUBLISH.includes(f) || !BASE[slug]) continue;
+      wanted.push([slug, f, (STORE.tracking[slug] || {})[f] ?? BASE[slug][f] ?? '']);
+    }
+    const words = [...new Set(wanted.map(([slug]) => titleOf(slug)))];
+    const message = words.length ? `Vault: update ${words.slice(0, 3).join(', ')}${words.length > 3 ? ` and ${words.length - 3} more` : ''}` : '';
+    const catText = await updateFile(SYNC.site, SYNC.catalog, text => {
+      if (!wanted.length || text == null) return null;
+      const cat = JSON.parse(text), by = Object.fromEntries(cat.titles.map(t => [t.slugKey, t]));
+      for (const [slug, f, v] of wanted) if (by[slug]) by[slug][f] = v;
+      return JSON.stringify(cat, null, 1) + '\n';
+    }, message);
+    if (catText) {
+      CATALOG = JSON.parse(catText);
+      BASE = Object.fromEntries(CATALOG.titles.map(t => [t.slugKey, t]));
+    }
+
+    // 2. Private: everything else, plus your finds.
+    const dataText = await updateFile(SYNC.data, SYNC.file, text => {
+      const remote = text ? JSON.parse(text) : { tracking: {}, custom: [] };
+      const tracking = remote.tracking || {};
+      for (const [slug, fields] of Object.entries(dirty)) for (const f of fields) {
+        if (!PRIVATE.includes(f)) continue;
+        const v = (STORE.tracking[slug] || {})[f];
+        if (v === undefined) { if (tracking[slug]) delete tracking[slug][f]; }
+        else (tracking[slug] ||= {})[f] = v;
+        if (tracking[slug] && !Object.keys(tracking[slug]).length) delete tracking[slug];
+      }
+      const out = { tracking, custom: STORE.findsDirty ? STORE.custom : (remote.custom || []), note: 'The Vault private data: personal fields and finds. Statuses live in the public catalog.' };
+      return JSON.stringify(out, null, 1) + '\n';
+    }, 'Vault sync');
+    const remote = dataText ? JSON.parse(dataText) : { tracking: {}, custom: [] };
+
+    // 3. This device now matches: public catalog plus the private layer, minus anything equal to the catalog.
+    const tracking = {};
+    for (const [slug, t] of Object.entries(remote.tracking || {})) {
+      if (!BASE[slug]) continue;
+      for (const [f, v] of Object.entries(t)) if (PRIVATE.includes(f) && (BASE[slug][f] ?? '') !== v) (tracking[slug] ||= {})[f] = v;
+    }
+    STORE.tracking = tracking;
+    STORE.custom = remote.custom || [];
+    STORE.dirty = {};
+    STORE.findsDirty = false;
+    STORE.lastSync = new Date().toISOString();
+    saveStore();
+    sync.state = 'idle'; sync.note = '';
+    if (first) toast('This device is connected. Changes sync everywhere now.');
+  } catch (e) {
+    if (e.status === 401 || e.status === 403) { sync.state = 'error'; sync.note = 'GitHub did not accept this key. It may have expired; ask for a new setup link.'; }
+    else if (e.status === 404) { sync.state = 'error'; sync.note = 'The key works but cannot reach the repos. Check which repos it was given.'; }
+    else if (e.status === 0 || !navigator.onLine) { sync.state = 'offline'; }
+    else { sync.state = 'error'; sync.note = e.message; }
+    if (sync.state !== 'error' || e.status === 409) sync.timer = setTimeout(syncNow, 60000);
+  } finally {
+    sync.busy = false;
+    if (syncSig() !== before) {
+      rebuildAll();
+      // Never redraw the editor under someone mid-typing; it picks up the change when they move on.
+      const typing = document.activeElement && document.activeElement.closest('#editor') && /input|textarea/i.test(document.activeElement.tagName);
+      if (editing && cardFor(editing) && !typing) renderEditor(editing);
+    } else renderDataBar();
+    if (sync.again) { sync.again = false; queueSync(500); }
+  }
+}
+
+function renderSyncBar() {
+  const p = $('#data-state'), n = pendingCount();
+  const ago = d => { const m = Math.round((Date.now() - new Date(d)) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : new Date(d).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); };
+  const msg = {
+    syncing: 'Syncing...',
+    offline: `Offline. ${n ? `${n} change${n > 1 ? 's' : ''} saved here, ` : 'Changes save here and '}sync when you are back online.`,
+    error: `Sync problem: ${sync.note} Your changes are safe in this browser.`,
+    idle: n ? `${n} change${n > 1 ? 's' : ''} waiting to sync.` : `Synced ${STORE.lastSync ? ago(STORE.lastSync) : 'not yet'}. Have and Need show on the public site; prices, dates, condition, notes and finds stay private.`,
+  }[sync.state];
+  p.textContent = msg;
+  p.classList.toggle('warn', sync.state === 'error' || sync.state === 'offline' || n > 0);
+  p.classList.toggle('ok', sync.state === 'idle' && !n);
+  $('#disconnect').hidden = false;
+}
+
+function wireSync() {
+  addEventListener('online', () => { if (syncKey()) syncNow(); });
+  addEventListener('offline', () => { if (syncKey()) { sync.state = 'offline'; renderDataBar(); } });
+  document.addEventListener('visibilitychange', () => {
+    if (!syncKey()) return;
+    if (document.visibilityState === 'visible') syncNow();
+    else if (pendingCount()) syncNow();
+  });
+  setInterval(() => { if (syncKey() && document.visibilityState === 'visible' && sync.state === 'idle') renderDataBar(); }, 60000);
+  const d = $('#disconnect');
+  d.addEventListener('click', () => {
+    if (!d.classList.contains('armed')) {
+      d.classList.add('armed'); d.textContent = 'Tap again to disconnect';
+      setTimeout(() => { d.classList.remove('armed'); d.textContent = 'Disconnect this device'; }, 4000);
+      return;
+    }
+    try { localStorage.removeItem(KEY_STORE); } catch {}
+    clearTimeout(sync.timer);
+    d.classList.remove('armed'); d.textContent = 'Disconnect this device';
+    renderDataBar();
+    toast('Disconnected. Your data stays in this browser; it just stops syncing.');
   });
 }
 
@@ -907,9 +1127,12 @@ function showImport(plan, name) {
     if (!b && e.target !== wrap) return;
     wrap.hidden = true;
     if (b && b.dataset.imp === 'go') {
-      STORE = { ...plan.next, lastExport: STORE.lastExport };
+      const old = STORE.tracking;
+      STORE = { ...plan.next, lastExport: STORE.lastExport, findsDirty: true };
+      for (const slug of new Set([...Object.keys(old), ...Object.keys(STORE.tracking)])) markDirty(slug, [...new Set([...Object.keys(old[slug] || {}), ...Object.keys(STORE.tracking[slug] || {})])]);
       saveStore();
       rebuildAll();
+      queueSync();
       toast(`Imported. Official have is ${plan.after.have} of ${plan.after.slots}.`);
     }
   };
@@ -926,6 +1149,8 @@ function rebuildAll() {
 }
 
 function renderDataBar() {
+  if (syncKey()) return renderSyncBar();
+  $('#disconnect').hidden = true;
   const n = Object.keys(STORE.tracking).length + STORE.custom.length;
   const when = d => new Date(d).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
   $('#data-state').textContent = n
@@ -951,11 +1176,12 @@ async function init() {
   eqWidth = innerWidth;
   drawEq();
   [CATALOG, COVERS] = await Promise.all([
-    fetch('/data/catalog.json?v=2').then(r => r.json()),
+    fetch('/data/catalog.json?v=2', { cache: 'no-cache' }).then(r => r.json()),
     fetch('/data/covers.json?v=3').then(r => r.json()),
   ]);
   BASE = Object.fromEntries(CATALOG.titles.map(t => [t.slugKey, t]));
   STORE = loadStore();
+  const linked = takeSetupLink();
   const titles = currentTitles();
   const c = counts(titles);
   renderHeader(c);
@@ -965,8 +1191,11 @@ async function init() {
   wireEditor();
   wireData();
   wireAdd();
+  wireSync();
   renderDataBar();
   apply({ push: false });
+  if (linked) toast('Connecting this device...');
+  if (syncKey()) syncNow({ first: linked });
 }
 
 init();

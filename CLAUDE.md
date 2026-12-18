@@ -5,8 +5,9 @@ Grateful Dead and Phish collection tracker. Sibling of First Last Best: same fon
 - No build system. `index.html`, `app.js`, `style.css` and `data/` are served as-is. Asset and data paths stay root-absolute (`/app.js`, `/data/catalog.json`).
 - After changing `index.html`, `app.js`, `style.css` or `data/catalog.json`, bump the `?v=` numbers.
 - `data/catalog.json` is public. Never commit price paid, date acquired, condition or personal notes; build it with `python3 tools/prepare_catalog.py <full export>`, which blanks them. Full exports stay out of the repo (`private/` and `*.full.json` are ignored).
-- After every data change run `python3 tools/check_counts.py`. If a number moves on purpose, update EXPECTED there and in `tools/smoke_test.js` in the same commit and say why.
-- Before pushing to `main`, run `node tools/smoke_test.js` (needs Playwright). It checks the header counts and saves desktop and mobile screenshots to `screenshots/`.
+- The live app commits to this repo: once a device is connected (see Sync), every status change is a commit to `main` that rewrites `data/catalog.json`. Always `git pull` before touching data or pushing, or you will push over his edits.
+- After every data change run `python3 tools/check_counts.py`. It checks structure (399 titles, valid statuses, no finds, no personal fields, 462 official slots plus skips), not fixed have counts, because those move every time he marks something. `--json` prints the current counts. Explain any number that moves.
+- Before pushing to `main`, run `NODE_PATH=$(npm root -g) node tools/smoke_test.js` (needs Playwright). Board checks run on the frozen copy in `tools/fixtures/catalog.json` so his edits never break them; the live header is checked against `check_counts.py --json`; sync runs against a fake GitHub. Screenshots go to `screenshots/`.
 
 ## Data rules
 
@@ -16,6 +17,7 @@ Grateful Dead and Phish collection tracker. Sibling of First Last Best: same fon
 - Circulating DVDs are a shortlist, never in completion math.
 - Your finds (Add a find): titles not in the catalog, stored in browser storage `custom` with `isCustom: true` and `grp: "find"`. They get their own section and Have/Need list group and never count, in official math or the unofficial strip (approved Dec 17, 2026). They ride along in exports and imports; `prepare_catalog.py` leaves them out of the public catalog. If a find is a real official release, add it to the catalog properly instead.
 - Your tracking (status per format, editions, condition, price, date, priority, notes) saves in browser storage under `vault-v1`, as changes on top of the catalog keyed by slugKey. Export writes the full catalog in the Muse export shape; import previews the count changes before it replaces anything. Browser storage is per device and can be cleared, so export after real changes.
+- Sync (setup link): opening `https://thevault.firstlastbest.com/#k=<token>` stores a GitHub fine-grained token (Contents read/write on `the-vault` and `the-vault-data` only) in browser storage `vault-key` and strips it from the address bar. Status per format and priority publish to public `data/catalog.json`; editions, condition, price, date, notes and finds go to private repo `bobbyburdette/the-vault-data` as `vault.json`. Sync runs 20 seconds after an edit, on load, when the tab comes back and when the device goes online. A device that has never synced takes the synced copy if `vault.json` exists. Disconnect clears the key and keeps local data. Never put the token in the repo, a commit message or chat.
 - Covers: `data/covers.json` says where each came from and whether it is approved; only approved covers show. `tools/fetch_covers.py` finds covers for new titles, `tools/review_covers.py` builds a contact sheet to approve them.
 - Left out by design: singles, promos, digital-only releases, cassettes.
 

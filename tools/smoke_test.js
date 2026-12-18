@@ -4,19 +4,26 @@
 //
 // Serves the repo locally and exits 1 on a failed check, a page error or a missing local file.
 // Needs Playwright. Run it before every push to main.
-const fs = require('fs'), path = require('path'), http = require('http');
+//
+// The board checks run on a frozen copy of the catalog (tools/fixtures/catalog.json), because the owner's
+// Have/Need edits publish to data/catalog.json and move the real numbers on purpose. One check loads the
+// real catalog and compares the header with tools/check_counts.py. Sync runs against a fake GitHub API.
+const fs = require('fs'), path = require('path'), http = require('http'), { execFileSync } = require('child_process');
 const { chromium, devices } = require(process.env.PW || 'playwright');
 
 const ROOT = path.resolve(__dirname, '..');
 const SHOTS = path.resolve(process.argv[2] || path.join(ROOT, 'screenshots'));
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
-// Expected header numbers. Keep in step with tools/check_counts.py.
+const FIXTURE = path.join(__dirname, 'fixtures', 'catalog.json');
+let useFixture = true;
+// Header numbers for the frozen fixture.
 const EXPECT = { 'dead-have': '43', 'dead-of': 'of 346', 'phish-have': '9', 'phish-of': 'of 116',
   'official-have': '52', 'official-of': 'of 462', 'unofficial-have': '9', 'unofficial-hunting': '14' };
 
 const server = http.createServer((req, res) => {
   let f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
+  if (useFixture && f === path.join(ROOT, 'data', 'catalog.json')) f = FIXTURE;
   if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
   if (!f.startsWith(ROOT) || !fs.existsSync(f)) { res.writeHead(404); return res.end('not found'); }
   res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' });
@@ -214,9 +221,159 @@ server.listen(0, async () => {
       await p.screenshot({ path: path.join(SHOTS, `full-${name}.png`), fullPage: true });
       await ctx.close();
     }
-  } catch (e) { check('run', false, e.message); }
+    await realCatalog(browser, B);
+    await syncTests(browser, B);
+  } catch (e) { check('run', false, e.stack || e.message); }
   await browser.close();
   server.close();
   console.log(failed ? `${failed} failed` : 'all ok');
   process.exit(failed ? 1 : 0);
 });
+
+// The real, published catalog: the header must agree with the Python rules.
+async function realCatalog(browser, B) {
+  useFixture = false;
+  const py = JSON.parse(execFileSync('python3', [path.join(__dirname, 'check_counts.py'), '--json']).toString());
+  const ctx = await browser.newContext(), p = await ctx.newPage();
+  await p.goto(B + '/', { waitUntil: 'networkidle' }); await p.waitForTimeout(800);
+  const n = k => p.textContent(`[data-count="${k}"]`).then(x => x.trim());
+  const ok = (await n('official-have')) === String(py.have) && (await n('official-of')) === `of ${py.slots}`
+    && (await n('dead-have')) === String(py.dead[0]) && (await n('phish-have')) === String(py.phish[0])
+    && (await n('unofficial-have')) === String(py.unofficial_have) && (await n('unofficial-hunting')) === String(py.unofficial_hunting);
+  check('real catalog header matches check_counts', ok, `${await n('official-have')} ${await n('official-of')}`);
+  check('real catalog cards', (await p.$$('.card')).length === py.titles);
+  await ctx.close();
+  useFixture = true;
+}
+
+// A stand-in for the GitHub contents API: files with shas, ETags, 409 on a stale sha, 401 on a bad key.
+function fakeGitHub() {
+  let n = 0;
+  const sha = () => `sha${++n}`;
+  const files = new Map([['bobbyburdette/the-vault/data/catalog.json', { text: fs.readFileSync(FIXTURE, 'utf8'), sha: sha() }]]);
+  const gh = { files, commits: [], offline: false, failNextPut: 0, puts: 0 };
+  const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': 'GET, PUT', 'Access-Control-Expose-Headers': 'ETag' };
+  gh.route = async route => {
+    const req = route.request();
+    if (gh.offline) return route.abort('internetdisconnected');
+    if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+    if (req.headers().authorization !== 'Bearer good-key') return route.fulfill({ status: 401, headers: cors, body: '{"message":"Bad credentials"}' });
+    const m = /^\/repos\/([^/]+\/[^/]+)\/contents\/(.+)$/.exec(new URL(req.url()).pathname);
+    const id = `${m[1]}/${m[2]}`, f = files.get(id);
+    if (req.method() === 'GET') {
+      if (!f) return route.fulfill({ status: 404, headers: cors, body: '{}' });
+      const etag = `"${f.sha}"`;
+      if (req.headers()['if-none-match'] === etag) return route.fulfill({ status: 304, headers: { ...cors, ETag: etag } });
+      return route.fulfill({ status: 200, headers: { ...cors, ETag: etag, 'Content-Type': 'application/json' }, body: JSON.stringify({ sha: f.sha, encoding: 'base64', content: Buffer.from(f.text).toString('base64') }) });
+    }
+    const body = JSON.parse(req.postData());
+    gh.puts++;
+    if (gh.failNextPut > 0) { gh.failNextPut--; return route.fulfill({ status: 409, headers: cors, body: '{}' }); }
+    if (f ? body.sha !== f.sha : body.sha) return route.fulfill({ status: 409, headers: cors, body: '{}' });
+    const next = { text: Buffer.from(body.content, 'base64').toString('utf8'), sha: sha() };
+    files.set(id, next);
+    gh.commits.push({ id, message: body.message, before: f ? f.text : '', after: next.text });
+    return route.fulfill({ status: f ? 200 : 201, headers: { ...cors, 'Content-Type': 'application/json' }, body: JSON.stringify({ content: { sha: next.sha } }) });
+  };
+  gh.json = id => { const f = files.get(id); return f && JSON.parse(f.text); };
+  return gh;
+}
+
+async function syncTests(browser, B) {
+  const gh = fakeGitHub();
+  const PUB = 'bobbyburdette/the-vault/data/catalog.json', PRIV = 'bobbyburdette/the-vault-data/vault.json';
+  const errors = [];
+  const device = async opts => {
+    const ctx = await browser.newContext(opts);
+    await ctx.route('https://api.github.com/**', gh.route);
+    await ctx.addInitScript(() => localStorage.setItem('vault-sync-delay', '300'));
+    const p = await ctx.newPage();
+    p.on('pageerror', e => errors.push(e.message));
+    p.num = k => p.textContent(`[data-count="${k}"]`).then(x => x.trim());
+    p.bar = () => p.textContent('#data-state');
+    p.settle = async () => { await p.waitForTimeout(400); await p.waitForFunction(() => !/Syncing|waiting/.test(document.querySelector('#data-state').textContent), null, { timeout: 8000 }); await p.waitForTimeout(200); };
+    return { ctx, p };
+  };
+  const desk = { viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 2 };
+
+  // Device A, the Mac: the setup link connects it and seeds the private copy.
+  const A = await device(desk);
+  await A.p.goto(B + '/#k=good-key', { waitUntil: 'networkidle' }); await A.p.settle();
+  check('sync: setup link stores the key and leaves the address bar', (await A.p.evaluate(() => localStorage.getItem('vault-key'))) === 'good-key' && !A.p.url().includes('#'));
+  check('sync: first sync creates the private file', !!gh.json(PRIV));
+  check('sync: bar says synced', /^Synced/.test(await A.p.bar()), await A.p.bar());
+
+  // A marks a CD as Have and enters a price: the status goes public, the price stays private.
+  await A.p.click('.card[data-slug="dicks-picks-volume-8"]'); await A.p.waitForTimeout(300);
+  await A.p.click('#editor .ed-seg[aria-label="CD status"] button[data-value="have"]');
+  await A.p.fill('#editor input[data-field="pricePaid"]', '24'); await A.p.press('#editor input[data-field="pricePaid"]', 'Tab');
+  await A.p.settle();
+  const pub = gh.json(PUB).titles.find(t => t.slugKey === 'dicks-picks-volume-8');
+  const priv = gh.json(PRIV);
+  check('sync: status published', pub.cdStatus === 'have' && (await A.p.num('official-have')) === '53');
+  check('sync: price kept private', pub.pricePaid === '' && priv.tracking['dicks-picks-volume-8'].pricePaid === '24' && !('cdStatus' in priv.tracking['dicks-picks-volume-8']));
+  const pubCommit = gh.commits.filter(c => c.id === PUB).pop();
+  const changedLines = pubCommit.after.split('\n').filter((l, i) => l !== pubCommit.before.split('\n')[i]).length;
+  check('sync: public commit touches one line and names the title', changedLines === 1 && /Dick's Picks, Volume 8/.test(pubCommit.message), `${changedLines} lines, "${pubCommit.message}"`);
+  await A.p.keyboard.press('Escape');
+  await A.p.evaluate(() => scrollTo(0, document.querySelector('.data-bar').offsetTop - 300)); await A.p.waitForTimeout(300);
+  await A.p.screenshot({ path: path.join(SHOTS, 'sync-desktop.png') });
+
+  // Device B, the phone: opening the setup link pulls everything A did.
+  const Bp = await device({ ...devices['iPhone 13'] });
+  await Bp.p.goto(B + '/#k=good-key', { waitUntil: 'networkidle' }); await Bp.p.settle();
+  check('sync: phone sees the published status', (await Bp.p.num('official-have')) === '53');
+  await Bp.p.click('.card[data-slug="dicks-picks-volume-8"]'); await Bp.p.waitForTimeout(300);
+  check('sync: phone sees the private price', (await Bp.p.inputValue('#editor input[data-field="pricePaid"]')) === '24');
+  await Bp.p.keyboard.press('Escape'); await Bp.p.waitForTimeout(300);
+
+  // B goes offline, edits, and catches up when the signal comes back.
+  gh.offline = true; await Bp.ctx.setOffline(true);
+  await Bp.p.click('.card[data-slug="for-the-faithful"]'); await Bp.p.waitForTimeout(300);
+  await Bp.p.fill('#editor textarea[data-field="userNotes"]', 'Zebra test note'); await Bp.p.press('#editor textarea[data-field="userNotes"]', 'Tab');
+  await Bp.p.click('#editor .ed-seg[aria-label="CD status"] button[data-value="ordered"]');
+  await Bp.p.keyboard.press('Escape'); await Bp.p.waitForTimeout(800);
+  check('sync: offline edits wait on the device', /Offline\. 1 change/.test(await Bp.p.bar()), await Bp.p.bar());
+  await Bp.p.evaluate(() => scrollTo(0, document.querySelector('.data-bar').offsetTop - 200)); await Bp.p.waitForTimeout(200);
+  await Bp.p.screenshot({ path: path.join(SHOTS, 'sync-offline-mobile.png') });
+  gh.offline = false; await Bp.ctx.setOffline(false); await Bp.p.waitForTimeout(300); await Bp.p.settle();
+  check('sync: back online, the edits land', gh.json(PRIV).tracking['for-the-faithful']?.userNotes === 'Zebra test note' && gh.json(PUB).titles.find(t => t.slugKey === 'for-the-faithful').cdStatus === 'ordered');
+  check('sync: notes never reach the public file', !fs.readFileSync(FIXTURE, 'utf8').includes('Zebra test note') && !gh.files.get(PUB).text.includes('Zebra test note'));
+
+  // A reloads and sees B's work.
+  await A.p.reload({ waitUntil: 'networkidle' }); await A.p.settle();
+  await A.p.click('.card[data-slug="for-the-faithful"]'); await A.p.waitForTimeout(300);
+  check('sync: Mac sees the phone edits', (await A.p.inputValue('#editor textarea[data-field="userNotes"]')) === 'Zebra test note'
+    && (await A.p.getAttribute('#editor .ed-seg[aria-label="CD status"] button[data-value="ordered"]', 'aria-checked')) === 'true');
+  await A.p.keyboard.press('Escape'); await A.p.waitForTimeout(300);
+
+  // A save collides with another device: it reads again and retries, and nobody's change is lost.
+  const other = gh.json(PRIV); other.tracking['american-beauty'] = { condition: 'VG+' };
+  const cur = gh.files.get(PRIV); gh.files.set(PRIV, { text: JSON.stringify(other, null, 1) + '\n', sha: cur.sha + 'x' });
+  gh.failNextPut = 1;
+  await A.p.click('.card[data-slug="dicks-picks-volume-8"]'); await A.p.waitForTimeout(300);
+  await A.p.fill('#editor input[data-field="condition"]', 'NM'); await A.p.press('#editor input[data-field="condition"]', 'Tab');
+  await A.p.keyboard.press('Escape'); await A.p.settle();
+  const after = gh.json(PRIV).tracking;
+  check('sync: collision retried, both changes kept', after['american-beauty']?.condition === 'VG+' && after['dicks-picks-volume-8']?.condition === 'NM' && after['dicks-picks-volume-8']?.pricePaid === '24');
+
+  // Finds sync privately and never go public.
+  await A.p.click('.quiet [data-add]'); await A.p.fill('#add-body [name="title"]', 'Sync test find'); await A.p.click('#add-body .imp-go');
+  await A.p.keyboard.press('Escape'); await A.p.settle();
+  check('sync: finds go to the private file only', gh.json(PRIV).custom.length === 1 && !gh.files.get(PUB).text.includes('Sync test find'));
+
+  // A wrong key: the device still works on its own and says what is wrong.
+  const C = await device(desk);
+  await C.p.goto(B + '/#k=bad-key', { waitUntil: 'networkidle' }); await C.p.waitForTimeout(1200);
+  check('sync: bad key explained', /did not accept this key/.test(await C.p.bar()), await C.p.bar());
+  await C.p.click('.card[data-slug="american-beauty"]'); await C.p.waitForTimeout(300);
+  await C.p.click('#editor .ed-seg[aria-label="CD status"] button[data-value="have"]'); await C.p.waitForTimeout(300);
+  check('sync: bad key device still edits locally', (await C.p.num('official-have')) === '53');
+
+  // Disconnect: the key goes, the data stays.
+  await A.p.click('#disconnect'); await A.p.click('#disconnect'); await A.p.waitForTimeout(300);
+  check('sync: disconnect keeps the data', (await A.p.evaluate(() => localStorage.getItem('vault-key'))) === null && (await A.p.num('official-have')) === '53' && /saved in this browser|Nothing changed/.test(await A.p.bar()), `${await A.p.num('official-have')} | ${await A.p.bar()}`);
+
+  check('sync: no page errors', !errors.length, errors.join(' | '));
+  for (const d of [A, Bp, C]) await d.ctx.close();
+}
