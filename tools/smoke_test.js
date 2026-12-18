@@ -267,6 +267,8 @@ server.listen(0, async () => {
       if (name === 'mobile') {
         await p.click('.card[data-slug="for-the-faithful"]'); await p.waitForTimeout(400);
         const small = await p.$$eval('input:not([type=hidden]):not(.sr-only), textarea, select', els => els.filter(e => parseFloat(getComputedStyle(e).fontSize) < 16).map(e => e.id || e.dataset.field || e.className));
+        const locked = await p.$eval('#editor', e => getComputedStyle(e).overflowX === 'hidden' && e.scrollWidth <= e.clientWidth);
+        check(`${name} album panel cannot slide sideways`, locked);
         await p.click('#editor .ed-close'); await p.waitForTimeout(400);
         const wide = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         check(`${name} no zoom-in text boxes and no sideways scroll`, !small.length && wide <= 0, `small:${small.join(',')} wide:${wide}`);

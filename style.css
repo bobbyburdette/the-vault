@@ -376,3 +376,11 @@ body.locked{overflow:hidden}
    loose and sliding sideways. 16px boxes stop the zoom; the root guard stops any sideways overflow. */
 html{overflow-x:hidden}
 @media (max-width:650px){input,textarea,select{font-size:16px !important}}
+/* The album panel never slides sideways. Safari's date picker ignores width:100% and pokes past the
+   edge unless its native look is turned off; long words in the facts list wrap instead of pushing out. */
+.editor,.imp{overflow-x:hidden}
+.ed-field input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:38px;text-align:left}
+.ed-field input[type=date]::-webkit-date-and-time-value{text-align:left}
+.ed-facts dl{grid-template-columns:92px minmax(0,1fr)}
+.ed-facts dd,.ed-sub,.ed-head h2{overflow-wrap:anywhere}
+.ed-head>div{min-width:0}
