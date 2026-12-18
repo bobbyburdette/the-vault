@@ -1,7 +1,29 @@
 {
  "_about": "Answers to source-check questions, so the weekly run asks once. Keyed by store product link. out = leave it out of the catalog; same = this store item is that catalog title (format already handled); hold = waiting on a deeper check.",
- "https://store.dead.net/products/american-beauty-atmos-blu-ray": {"verdict": "out", "why": "Audio-only Dolby Atmos Blu-ray. The DVD slot is for video.", "date": "2026-12-18"},
- "https://store.dead.net/products/workingmans-dead-atmosblu-ray": {"verdict": "out", "why": "Audio-only Dolby Atmos Blu-ray. The DVD slot is for video.", "date": "2026-12-18"},
- "https://store.dead.net/products/the-best-of-the-grateful-dead-live-vol-1-2lp": {"verdict": "same", "slug": "the-best-of-the-grateful-dead-live", "why": "The album's LP edition, sold as Vol. 1. LP slot added.", "date": "2026-12-18"},
- "https://drygoods.phish.com/products/the-clifford-ball-flatbed-jam-vinyl-lp": {"verdict": "hold", "why": "Standalone LP or part of the Clifford Ball vinyl? Waiting on the monthly deaddisc and Wikipedia check.", "date": "2026-12-18"}
+ "https://store.dead.net/products/american-beauty-atmos-blu-ray": {
+  "verdict": "out",
+  "why": "Audio-only Dolby Atmos Blu-ray. The DVD slot is for video.",
+  "date": "2026-12-18"
+ },
+ "https://store.dead.net/products/workingmans-dead-atmosblu-ray": {
+  "verdict": "out",
+  "why": "Audio-only Dolby Atmos Blu-ray. The DVD slot is for video.",
+  "date": "2026-12-18"
+ },
+ "https://store.dead.net/products/the-best-of-the-grateful-dead-live-vol-1-2lp": {
+  "verdict": "same",
+  "slug": "the-best-of-the-grateful-dead-live",
+  "why": "The album's LP edition, sold as Vol. 1. LP slot added.",
+  "date": "2026-12-18"
+ },
+ "https://drygoods.phish.com/products/the-clifford-ball-flatbed-jam-vinyl-lp": {
+  "verdict": "hold",
+  "why": "Standalone LP or part of the Clifford Ball vinyl? Waiting on the monthly deaddisc and Wikipedia check.",
+  "date": "2026-12-18"
+ },
+ "https://store.dead.net/products/fare-thee-well-july-5th-2015-3-cd-2-dvd": {
+  "verdict": "out",
+  "why": "Subset of the Fare Thee Well Complete Box (same final show), per the catalog's note on that box.",
+  "date": "2026-12-18"
+ }
 }
