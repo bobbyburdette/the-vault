@@ -199,11 +199,43 @@ function cardHtml(t, cover) {
 const coverOf = slug => { const c = COVERS[slug]; return c && c.review === 'approved' && c.file; };
 const homeOf = t => t.isCustom ? 'finds' : t.grp === 'circulating' ? 'circulating' : UNOFFICIAL_STRIP.has(t.grp) ? 'unofficial' : 'official';
 
+// Volume number for numbered series, read from the title: "Dave's Picks, Volume 12", "Road Trips Vol. 2 No. 3",
+// "LP on LP 04", "View from the Vault IV", "Dead in Cornell Volume I". The family is the title before the number.
+const ROMAN = { i: 1, v: 5, x: 10, l: 50 };
+const roman = s => [...s.toLowerCase()].reduce((n, ch, i, a) => n + (ROMAN[ch] < (ROMAN[a[i + 1]] || 0) ? -ROMAN[ch] : ROMAN[ch]), 0);
+const num = s => /^\d+$/.test(s) ? Number(s) : roman(s);
+function volumeOf(title) {
+  let m = /^(.*?)[,:]?\s+(?:Volume|Vol\.)\s+(\d+|[IVXL]+)\b(?:\s+No\.\s+(\d+))?/i.exec(title);
+  if (m) return { family: norm(m[1]).trim(), n: num(m[2]) * 1000 + (m[3] ? Number(m[3]) : 0) };
+  m = /^(LP on LP|View from the Vault)\s+(\d+|[IVXL]+)\b/i.exec(title);
+  if (m) return { family: norm(m[1]).trim(), n: num(m[2]) * 1000 };
+  return null;
+}
+
+// Release year order. Inside one year, a numbered series runs in volume order as a block, placed by the show date
+// of its lowest volume that year; titles without a volume sit by show date.
+let yearAnchor = new Map();
+function prepYearSort(list) {
+  yearAnchor = new Map();
+  const low = new Map();
+  for (const c of list) if (c.vol) {
+    const k = `${c.t.releaseYear}|${c.vol.family}`, cur = low.get(k);
+    if (!cur || c.vol.n < cur.vol.n) low.set(k, c);
+  }
+  for (const [k, c] of low) yearAnchor.set(k, c.played);
+}
+const yearKey = c => c.vol ? [yearAnchor.get(`${c.t.releaseYear}|${c.vol.family}`) || c.played, c.vol.family, c.vol.n] : [c.played, '', 0];
+function sortCards(list) {
+  if (state.sort === 'year') prepYearSort(cards);
+  return list.sort(SORTERS[state.sort]);
+}
+
 function cardModel(t) {
   return {
     t, home: homeOf(t),
     text: norm([t.title, t.venue, t.concertLabel, t.series, t.catalogNo, t.releaseLabel, t.label, t.highlights, t.releaseYear, t.userNotes, t.cdEdition, t.vinylEdition, t.editionOwned].join(' ')),
     played: playedKey(t),
+    vol: volumeOf(t.title),
     priority: PRIORITY[t.priorityUser || t.prioritySuggested] ?? 3,
   };
 }
@@ -237,7 +269,12 @@ function matches(c) {
 
 const SORTERS = {
   played: (a, b) => a.played.localeCompare(b.played),
-  year: (a, b) => (a.t.releaseYear || 9999) - (b.t.releaseYear || 9999) || a.played.localeCompare(b.played),
+  year: (a, b) => {
+    const d = (a.t.releaseYear || 9999) - (b.t.releaseYear || 9999);
+    if (d) return d;
+    const [ka, kb] = [yearKey(a), yearKey(b)];
+    return ka[0].localeCompare(kb[0]) || ka[1].localeCompare(kb[1]) || ka[2] - kb[2] || a.played.localeCompare(b.played);
+  },
   priority: (a, b) => a.priority - b.priority || a.played.localeCompare(b.played),
   acquired: (a, b) => (b.t.dateAcquired || '').localeCompare(a.t.dateAcquired || '') || a.played.localeCompare(b.played),
   title: (a, b) => a.t.title.localeCompare(b.t.title),
@@ -260,7 +297,7 @@ function listFormats(t, want) {
 }
 
 function listGroups(view) {
-  const rows = cards.filter(c => c.home !== 'circulating' && matches(c)).sort(SORTERS[state.sort]);
+  const rows = sortCards(cards.filter(c => c.home !== 'circulating' && matches(c)));
   const groups = [];
   const add = (key, label, items, note) => { if (items.length) groups.push({ key, label, items, note }); };
   if (view === 'need') {
@@ -342,7 +379,7 @@ function apply({ push = true } = {}) {
     return;
   }
   const shown = { official: 0, finds: 0, unofficial: 0, circulating: 0 };
-  const order = [...cards].sort(SORTERS[state.sort]);
+  const order = sortCards([...cards]);
   for (const c of order) {
     const ok = matches(c);
     c.el.hidden = !ok;

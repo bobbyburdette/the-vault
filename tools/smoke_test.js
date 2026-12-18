@@ -55,6 +55,10 @@ server.listen(0, async () => {
       check(`${name} filters open by default on desktop only`, (await p.isVisible('#fpanel')) === (name === 'desktop'));
       check(`${name} default sort is release year`, await p.isVisible('.opt.on[data-sort="year"]') || (name === 'mobile' && (await p.$eval('.opt.on[data-sort]', e => e.dataset.sort)) === 'year'));
       const years = await p.$$eval('#grid-official .card .meta span:last-child', els => els.slice(0, 40).map(e => Number(e.textContent) || 9999));
+      const vols = await p.$$eval('#grid-official .card .title', els => els.map(e => e.textContent));
+      const series = [/^Dave's Picks, Volume (\d+)$/, /^Dick's Picks, Volume (\d+)$/, /^Live Phish, Volume (\d+)$/, /^LP on LP (\d+)$/, /^Road Trips Vol\. (\d+) No\. (\d+)/];
+      const outOfOrder = series.flatMap(re => { const n = vols.map(t => re.exec(t)).filter(Boolean).map(m => Number(m[1]) * 100 + Number(m[2] || 0)); return n.filter((v, i) => i && n[i - 1] > v).map(v => `${re.source.slice(1, 12)} ${v}`); });
+      check(`${name} numbered series in volume order`, !outOfOrder.length, outOfOrder.join(', '));
       check(`${name} cards in release year order`, years.every((y, i) => !i || years[i - 1] <= y), years.slice(0, 6).join(','));
       await p.click('[data-band="phish"]'); await p.waitForTimeout(200);
       const phish = await visible('.card');
