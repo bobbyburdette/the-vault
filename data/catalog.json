@@ -8472,8 +8472,8 @@
    "id": 185,
    "isCustom": false,
    "label": "",
-   "mediums": "cd",
-   "notes": "Official CD release. No official vinyl edition verified as of Dec 16, 2026.",
+   "mediums": "cd,vinyl",
+   "notes": "Official CD release. dead.net sells the LP edition as \"Vol. 1\" (2LP) (store check, Dec 18, 2026).",
    "pricePaid": "",
    "prioritySuggested": "nice",
    "priorityUser": "",
@@ -8485,7 +8485,8 @@
    "slugKey": "the-best-of-the-grateful-dead-live",
    "sources": [
     "https://en.wikipedia.org/wiki/Grateful_Dead_discography",
-    "https://www.deaddisc.com/GDFD_Grateful_Dead.htm"
+    "https://www.deaddisc.com/GDFD_Grateful_Dead.htm",
+    "https://store.dead.net/products/the-best-of-the-grateful-dead-live-vol-1-2lp"
    ],
    "status": "need",
    "tech": "",
@@ -8495,7 +8496,7 @@
    "userNotes": "",
    "venue": "",
    "vinylEdition": "",
-   "vinylStatus": "na",
+   "vinylStatus": "need",
    "warning": "",
    "why": ""
   },
@@ -11738,8 +11739,8 @@
    "id": 256,
    "isCustom": false,
    "label": "",
-   "mediums": "cd",
-   "notes": "Official CD release. No official vinyl edition verified as of Dec 16, 2026.",
+   "mediums": "cd,vinyl",
+   "notes": "Official CD release. Official 7LP vinyl edition sold by dead.net (store check, Dec 18, 2026).",
    "pricePaid": "",
    "prioritySuggested": "nice",
    "priorityUser": "",
@@ -11751,7 +11752,8 @@
    "slugKey": "daves-picks-volume-2",
    "sources": [
     "https://en.wikipedia.org/wiki/Grateful_Dead_discography",
-    "https://www.deaddisc.com/GDFD_Grateful_Dead.htm"
+    "https://www.deaddisc.com/GDFD_Grateful_Dead.htm",
+    "https://store.dead.net/products/daves-picks-vol-2-dillon-stadium-hartford-ct-7-31-74-7lp"
    ],
    "status": "need",
    "tech": "",
@@ -11761,9 +11763,9 @@
    "userNotes": "",
    "venue": "",
    "vinylEdition": "",
-   "vinylStatus": "na",
+   "vinylStatus": "need",
    "warning": "",
-   "why": "CD only series volume, limited and numbered."
+   "why": "Limited and numbered series volume."
   },
   {
    "band": "dead",
@@ -11876,8 +11878,8 @@
    "id": 259,
    "isCustom": false,
    "label": "",
-   "mediums": "cd",
-   "notes": "Official CD release. No official vinyl edition verified as of Dec 16, 2026.",
+   "mediums": "cd,vinyl",
+   "notes": "Official CD release. Official 5LP vinyl edition sold by dead.net (store check, Dec 18, 2026).",
    "pricePaid": "",
    "prioritySuggested": "nice",
    "priorityUser": "",
@@ -11889,7 +11891,8 @@
    "slugKey": "daves-picks-volume-5",
    "sources": [
     "https://en.wikipedia.org/wiki/Grateful_Dead_discography",
-    "https://www.deaddisc.com/GDFD_Grateful_Dead.htm"
+    "https://www.deaddisc.com/GDFD_Grateful_Dead.htm",
+    "https://store.dead.net/products/daves-picks-vol-5-pauley-pavilion-ucla-los-angeles-ca-11-17-73-vinyl"
    ],
    "status": "need",
    "tech": "",
@@ -11899,9 +11902,9 @@
    "userNotes": "",
    "venue": "",
    "vinylEdition": "",
-   "vinylStatus": "na",
+   "vinylStatus": "need",
    "warning": "",
-   "why": "CD only series volume, limited and numbered."
+   "why": "Limited and numbered series volume."
   },
   {
    "band": "dead",
@@ -12152,8 +12155,8 @@
    "id": 265,
    "isCustom": false,
    "label": "",
-   "mediums": "cd",
-   "notes": "Official CD release. No official vinyl edition verified as of Dec 16, 2026.",
+   "mediums": "cd,vinyl",
+   "notes": "Official CD release. Official 6LP vinyl edition sold by dead.net (store check, Dec 18, 2026).",
    "pricePaid": "",
    "prioritySuggested": "nice",
    "priorityUser": "",
@@ -12165,7 +12168,8 @@
    "slugKey": "daves-picks-volume-11",
    "sources": [
     "https://en.wikipedia.org/wiki/Grateful_Dead_discography",
-    "https://www.deaddisc.com/GDFD_Grateful_Dead.htm"
+    "https://www.deaddisc.com/GDFD_Grateful_Dead.htm",
+    "https://store.dead.net/products/daves-picks-vol-11-century-ii-convention-hall-wichita-ks-11-17-72-6lp-w-signed-print"
    ],
    "status": "need",
    "tech": "",
@@ -12175,9 +12179,9 @@
    "userNotes": "",
    "venue": "",
    "vinylEdition": "",
-   "vinylStatus": "na",
+   "vinylStatus": "need",
    "warning": "",
-   "why": "CD only series volume, limited and numbered."
+   "why": "Limited and numbered series volume."
   },
   {
    "band": "dead",

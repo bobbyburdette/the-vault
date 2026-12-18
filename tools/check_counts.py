@@ -8,7 +8,9 @@ move on purpose and are not pinned here. What must never drift without a reason:
 - the number of titles (399, approved Dec 17, 2026);
 - the official slot rule: grp unofficial, bootleg and circulating, and the owner's finds, never count.
   The Muse export claimed 472 official slots because it counted 10 grp "unofficial" Dead DVDs;
-  the rule gives 462, and only a Skip edit or a new title changes that;
+  the rule gave 462; on Dec 18, 2026 the first source check added LP slots the official store sells
+  (Dave's Picks 2, 5 and 11, The Best of the Grateful Dead Live), making 466. Only a Skip edit,
+  a new title or an approved format change moves it;
 - every status is a known value and every released format has one;
 - nothing personal (price paid, date acquired, condition, owner notes) is in the public file.
 
@@ -21,7 +23,7 @@ import sys
 from vault import NON_OFFICIAL, PERSONAL, counts, formats, load, status
 
 TITLES = 399
-OFFICIAL_SLOTS = 462  # before any Skip
+OFFICIAL_SLOTS = 466  # before any Skip
 STATUS_VALUES = {'have', 'need', 'ordered', 'skip', 'na'}
 
 data = load()
