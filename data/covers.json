@@ -2726,12 +2726,14 @@
   "review": "approved"
  },
  "long-strange-trip": {
+  "source": "caa",
+  "sourceUrl": "https://musicbrainz.org/release/e840166c-6a1e-4257-91ab-f4902c2f91ee",
+  "matched": "Long Strange Trip: The Untold Story of the Grateful Dead (2018 Blu-ray, Rhino RB2 566955), spine cropped off",
+  "score": 1,
   "file": "/covers/long-strange-trip.webp",
-  "source": "muse",
-  "museSource": "not recorded per cover",
-  "museSourceUrl": null,
-  "museApproved": true,
-  "review": "approved"
+  "review": "approved",
+  "owned": false,
+  "replaced": "Muse handoff cover was the 1977 What a Long Strange Trip It's Been compilation, not the documentary"
  },
  "long-strange-trip-soundtrack": {
   "file": "/covers/long-strange-trip-soundtrack.webp",
