@@ -647,7 +647,7 @@ async function extrasTests(p, py, n) {
   check('extras strip counts', (await n('extras-have')) === String(py.extras_have) && (await n('extras-hunting')) === String(py.extras_hunting),
     `${await n('extras-have')} / ${await n('extras-hunting')}`);
   const singles = await p.$$eval('#grid-singles .card', els => els.length), bonus = await p.$$eval('#grid-bonus .card', els => els.length);
-  check('extras split singles/bonus', singles === 54 && bonus === 39, `${singles}/${bonus}`);
+  check('extras split singles/bonus', singles === 55 && bonus === 40, `${singles}/${bonus}`);
   check('official grid has no extras', (await p.$$('#grid-official .card.extra')).length === 0);
   const tog = '.card[data-slug="single-touch-of-grey-my-brother-esau"]';
   const chips = await p.$$eval(`${tog} .chip`, els => els.map(e => e.textContent.trim()));

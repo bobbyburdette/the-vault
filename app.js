@@ -215,7 +215,8 @@ const coverOf = slug => { const c = COVERS[slug]; return c && c.review === 'appr
 // The card line for an Extra: which release a bonus disc came with, or the single's note.
 function extraLine(t) {
   const parent = t.coverFrom && BASE[t.coverFrom];
-  if (parent) return `Came with ${parent.title}`;
+  // Sold on its own next to the album (Dry Goods exclusives) reads "Sold with", not "Came with".
+  if (parent) return `${/sold/i.test(t.came || '') ? 'Sold with' : 'Came with'} ${parent.title}`;
   const sub = /distributed to (.+?) subscribers/i.exec(t.came || '');
   if (sub) return `Came with ${sub[1]} subscriptions`;
   return t.came || t.notes || '';

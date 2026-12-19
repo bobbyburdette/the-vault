@@ -17,9 +17,10 @@
   "date": "2026-12-18"
  },
  "https://drygoods.phish.com/products/the-clifford-ball-flatbed-jam-vinyl-lp": {
-  "verdict": "hold",
-  "why": "Standalone LP or part of the Clifford Ball vinyl? Waiting on the monthly deaddisc and Wikipedia check.",
-  "date": "2026-12-18"
+  "verdict": "same",
+  "slug": "bonus-the-clifford-ball-flatbed-jam-lp",
+  "why": "A separate Dry Goods LP sold with the 12-LP box. Added to Extras as a bonus disc.",
+  "date": "2026-12-19"
  },
  "https://store.dead.net/products/fare-thee-well-july-5th-2015-3-cd-2-dvd": {
   "verdict": "out",
@@ -192,6 +193,26 @@
   "verdict": "same",
   "slug": "bonus-rockin-the-rhein-bonus-cd-academy-of-music",
   "why": "The Rockin' The Rhein bonus CD.",
+  "date": "2026-12-19"
+ },
+ "https://musicbrainz.org/release-group/ed802b94-d1ec-313f-a354-facda26705dd": {
+  "verdict": "out",
+  "why": "John Oswald's remix collage of Dark Star. The band approved it, but it is his album.",
+  "date": "2026-12-19"
+ },
+ "https://musicbrainz.org/release-group/73fe17c0-1878-37d7-84f7-e200f099baad": {
+  "verdict": "out",
+  "why": "The Dude of Life album with Phish as his backing band.",
+  "date": "2026-12-19"
+ },
+ "https://musicbrainz.org/release-group/b949c0ac-9873-4300-9ec6-f2942ef9e771": {
+  "verdict": "out",
+  "why": "1985 cassette Trey handed out. Not a release.",
+  "date": "2026-12-19"
+ },
+ "https://musicbrainz.org/release-group/d344a5bd-9813-4f3c-a158-4d85ffde0e90": {
+  "verdict": "out",
+  "why": "2012 JEMP CD with no documentation found. Leave out unless it turns up.",
   "date": "2026-12-19"
  }
 }
