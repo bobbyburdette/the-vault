@@ -204,7 +204,7 @@ function cardHtml(t, cover) {
     return `<span class="chip ${s}" title="${l}: ${s}">${s === 'have' ? '&#10003; ' : ''}${l}</span>`;
   }).join('');
   const art = cover
-    ? `<div class="art"><img class="cover" src="${cover}?v=1" alt="" loading="lazy" decoding="async" width="500" height="500">${isExtra(t) ? '<span class="xbadge">Bonus disc</span>' : ''}</div>`
+    ? `<div class="art"><img class="cover" src="${cover}?v=1" alt="" loading="lazy" decoding="async" width="500" height="500">${isExtra(t) ? `<span class="xbadge">${t.series === 'Singles' ? 'Single' : 'Bonus disc'}</span>` : ''}</div>`
     : `<div class="tile"><span class="ts"><b>${bandName}</b><br>${esc(t.series && !/^Unofficial/.test(t.series) ? t.series : t.type)}</span><span class="tt">${esc(t.title)}</span></div>`;
   return `<article class="card ${t.band}${unoff ? ' unofficial' : ''}${t.isCustom ? ' find' : ''}${isExtra(t) ? ' extra' : ''}" data-slug="${esc(t.slugKey)}" tabindex="0" role="button" aria-label="${esc(t.title)}, open to edit">${art}<div class="body">
     <div class="meta"><span class="b">${label}</span><span>${t.releaseYear || ''}</span></div>
@@ -1803,7 +1803,7 @@ async function init() {
   drawEq();
   [CATALOG, COVERS] = await Promise.all([
     fetch('/data/catalog.json?v=2', { cache: 'no-cache' }).then(r => r.json()),
-    fetch('/data/covers.json?v=3').then(r => r.json()),
+    fetch('/data/covers.json?v=4').then(r => r.json()),
   ]);
   BASE = Object.fromEntries(CATALOG.titles.map(t => [t.slugKey, t]));
   STORE = loadStore();

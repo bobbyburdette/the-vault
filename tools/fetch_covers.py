@@ -10,7 +10,8 @@ hotlinked or signed URL: every image is downloaded, resized and saved as covers/
 
 Each hit is recorded in data/covers.json with where it came from and how close the match was.
 New hits are "auto" until reviewed; the board only shows "approved" covers. Circulating DVDs are
-skipped: there is no commercial cover to find.
+skipped: there is no commercial cover to find. Extras singles only take single art from the cover
+archive; bonus discs that name their album (coverFrom) show that album's cover instead.
 """
 import io
 import json
@@ -111,8 +112,9 @@ def from_caa(t):
     best = None
     for rg in data.get('release-groups', []):
         credit = ' '.join(c.get('name', '') for c in rg.get('artist-credit', []) if isinstance(c, dict))
-        if not artist_ok(t, credit) or rg.get('primary-type') == 'Single':
-            continue  # singles share titles with albums and grab the wrong art
+        single = rg.get('primary-type') in ('Single', 'EP')
+        if not artist_ok(t, credit) or single != (t.get('series') == 'Singles'):
+            continue  # singles share titles with albums and grab the wrong art; Extras singles want only singles
         s = score(t['title'], rg['title'])
         if s >= ACCEPT and (not best or s > best[0]):
             best = (s, rg)
@@ -199,7 +201,8 @@ def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     redo = '--redo' in sys.argv
     index = json.loads(INDEX.read_text()) if INDEX.exists() else {}
-    titles = [t for t in load()['titles'] if t['grp'] != 'circulating']
+    # Circulating DVDs have no commercial cover; a bonus disc with coverFrom shows its album's cover.
+    titles = [t for t in load()['titles'] if t['grp'] != 'circulating' and not t.get('coverFrom')]
     if args:
         titles = [t for t in titles if t['slugKey'] in args]
     titles.sort(key=lambda t: (not owned(t), t['band'], t['concertSort'] or str(t['releaseYear'])))
@@ -208,14 +211,17 @@ def main():
         prev = index.get(t['slugKey'], {})
         if prev.get('review') == 'approved':
             continue
-        if not redo and not args and (prev.get('file') or prev.get('review') == 'none'):
+        if not redo and not args and (prev.get('file') or prev.get('review') in ('none', 'rejected')):
             continue
         todo.append(t)
     done = {'hit': 0, 'miss': 0}
 
     def work(t):
         slug = t['slugKey']
-        found = from_caa(t) or from_apple(t) or (t['band'] == 'phish' and from_drygoods(t))
+        if t['grp'] == 'extra':  # sleeves only from the cover archive: store art for a single is a modern digital tile
+            found = from_caa(t) or (t['band'] == 'phish' and from_drygoods(t))
+        else:
+            found = from_caa(t) or from_apple(t) or (t['band'] == 'phish' and from_drygoods(t))
         with _write:
             if found:
                 meta, img = found

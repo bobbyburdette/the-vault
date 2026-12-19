@@ -200,6 +200,74 @@
   "museApproved": true,
   "review": "approved"
  },
+ "bonus-daves-picks-bonus-cd-2012": {
+  "review": "none",
+  "owned": false
+ },
+ "bonus-daves-picks-bonus-cd-2013": {
+  "review": "none",
+  "owned": false
+ },
+ "bonus-daves-picks-bonus-cd-2014": {
+  "review": "none",
+  "owned": false
+ },
+ "bonus-daves-picks-bonus-cd-2015": {
+  "review": "none",
+  "owned": false
+ },
+ "bonus-daves-picks-bonus-cd-2016": {
+  "review": "none",
+  "owned": false
+ },
+ "bonus-daves-picks-bonus-cd-2017": {
+  "review": "none",
+  "owned": false
+ },
+ "bonus-daves-picks-bonus-cd-2018": {
+  "review": "none",
+  "owned": false
+ },
+ "bonus-daves-picks-bonus-cd-2019": {
+  "review": "none",
+  "owned": false
+ },
+ "bonus-daves-picks-bonus-cd-2020": {
+  "review": "none",
+  "owned": false
+ },
+ "bonus-daves-picks-bonus-cd-2021": {
+  "review": "none",
+  "owned": false
+ },
+ "bonus-daves-picks-bonus-cd-2022": {
+  "review": "none",
+  "owned": false
+ },
+ "bonus-daves-picks-bonus-cd-2023": {
+  "review": "none",
+  "owned": false
+ },
+ "bonus-daves-picks-bonus-cd-2024": {
+  "review": "none",
+  "owned": false
+ },
+ "bonus-daves-picks-bonus-cd-2025": {
+  "review": "none",
+  "owned": false
+ },
+ "bonus-daves-picks-bonus-cd-2026": {
+  "review": "none",
+  "owned": false
+ },
+ "bonus-road-trips-2011-bonus-disc": {
+  "review": "none",
+  "owned": false
+ },
+ "bonus-searching-for-the-sound-bonus-cd": {
+  "review": "none",
+  "owned": false
+ },
  "boston-garden-may-7-1977": {
   "file": "/covers/boston-garden-may-7-1977.webp",
   "source": "muse",
@@ -3237,6 +3305,341 @@
    "distance": 0.016
   },
   "review": "approved"
+ },
+ "single-46-days": {
+  "review": "none",
+  "owned": false
+ },
+ "single-alabama-getaway-far-from-me": {
+  "review": "rejected",
+  "why": "Shows a Shakedown Street reissue label.",
+  "triedSource": "https://musicbrainz.org/release/2d624029-c73b-447d-8a4a-02cd577c9b8f",
+  "owned": false
+ },
+ "single-alabama-getaway-shakedown-street": {
+  "source": "caa",
+  "sourceUrl": "https://musicbrainz.org/release/2d624029-c73b-447d-8a4a-02cd577c9b8f",
+  "matched": "Alabama Getaway (US 1980)",
+  "score": 1.0,
+  "file": "/covers/single-alabama-getaway-shakedown-street.webp",
+  "review": "approved",
+  "owned": false
+ },
+ "single-alabama-getaway-shakedown-street-throwing-stones": {
+  "source": "caa",
+  "sourceUrl": "https://musicbrainz.org/release/b3c1bef9-16c2-420a-bd5f-0cc7b86d45bb",
+  "matched": "Alabama Getaway (US 1988)",
+  "score": 1.0,
+  "file": "/covers/single-alabama-getaway-shakedown-street-throwing-stones.webp",
+  "review": "approved",
+  "owned": false
+ },
+ "single-american-beauty-5-track-ep": {
+  "review": "none",
+  "owned": false
+ },
+ "single-back-on-the-train": {
+  "review": "none",
+  "owned": false
+ },
+ "single-birds-of-a-feather": {
+  "review": "none",
+  "owned": false
+ },
+ "single-bouncing-around-the-room-live": {
+  "review": "none",
+  "owned": false
+ },
+ "single-cavern": {
+  "review": "none",
+  "owned": false
+ },
+ "single-chalk-dust-torture": {
+  "review": "none",
+  "owned": false
+ },
+ "single-character-zero": {
+  "review": "none",
+  "owned": false
+ },
+ "single-dancing-in-the-streets-terrapin-station": {
+  "source": "caa",
+  "sourceUrl": "https://musicbrainz.org/release/c68eeae8-1ee6-4cb1-a752-e805c9226c61",
+  "matched": "Dancin’ in the Streets (US 1977)",
+  "score": 1.0,
+  "file": "/covers/single-dancing-in-the-streets-terrapin-station.webp",
+  "review": "approved",
+  "owned": false
+ },
+ "single-dark-star-born-cross-eyed": {
+  "source": "caa",
+  "sourceUrl": "https://musicbrainz.org/release/5a15e032-02cb-4132-a01b-3fa0f6d7f774",
+  "matched": "Dark Star (US 1968-04)",
+  "score": 1.0,
+  "file": "/covers/single-dark-star-born-cross-eyed.webp",
+  "review": "approved",
+  "owned": false
+ },
+ "single-dont-ease-me-in-far-from-me": {
+  "source": "caa",
+  "sourceUrl": "https://musicbrainz.org/release/4f5b573f-721d-4909-89fa-63df302bbafa",
+  "matched": "Don’t Ease Me In (US 1980)",
+  "score": 1.0,
+  "file": "/covers/single-dont-ease-me-in-far-from-me.webp",
+  "review": "approved",
+  "owned": false
+ },
+ "single-down-with-disease": {
+  "review": "none",
+  "owned": false
+ },
+ "single-duprees-diamond-blues-cosmic-charlie": {
+  "source": "caa",
+  "sourceUrl": "https://musicbrainz.org/release/06507cc2-22a7-4a48-b221-347bd3787580",
+  "matched": "Dupree’s Diamond Blues (US 1969-07-30)",
+  "score": 1.0,
+  "file": "/covers/single-duprees-diamond-blues-cosmic-charlie.webp",
+  "review": "approved",
+  "owned": false
+ },
+ "single-eyes-of-the-world-weather-report-suite-part-1": {
+  "source": "caa",
+  "sourceUrl": "https://musicbrainz.org/release/07f0adbe-1cb6-445d-9f7d-0d44fb7b1445",
+  "matched": "Eyes of the World (US 1973-10)",
+  "score": 1.0,
+  "file": "/covers/single-eyes-of-the-world-weather-report-suite-part-1.webp",
+  "review": "approved",
+  "owned": false
+ },
+ "single-fast-enough-for-you": {
+  "review": "none",
+  "owned": false
+ },
+ "single-foolish-heart-we-can-run": {
+  "source": "caa",
+  "sourceUrl": "https://musicbrainz.org/release/78dd0802-140f-479a-86f1-31798a54d36d",
+  "matched": "Foolish Heart (US 1989)",
+  "score": 1.0,
+  "file": "/covers/single-foolish-heart-we-can-run.webp",
+  "review": "approved",
+  "owned": false
+ },
+ "single-franklins-tower-help-on-the-way": {
+  "source": "caa",
+  "sourceUrl": "https://musicbrainz.org/release/97c9bcbb-0d68-4281-9ec5-ee12804d725f",
+  "matched": "Franklin’s Tower (US 1975)",
+  "score": 1.0,
+  "file": "/covers/single-franklins-tower-help-on-the-way.webp",
+  "review": "approved",
+  "owned": false
+ },
+ "single-free": {
+  "source": "caa",
+  "sourceUrl": "https://musicbrainz.org/release-group/70037921-1fdb-3061-8672-0736f593b0a5",
+  "matched": "Free",
+  "score": 1.0,
+  "file": "/covers/single-free.webp",
+  "review": "approved",
+  "owned": false
+ },
+ "single-good-lovin-stagger-lee": {
+  "source": "caa",
+  "sourceUrl": "https://musicbrainz.org/release/7bfdce0c-e271-4d91-8b4c-14b12b33b1dd",
+  "matched": "Good Lovin’ (US 1978)",
+  "score": 1.0,
+  "file": "/covers/single-good-lovin-stagger-lee.webp",
+  "review": "approved",
+  "owned": false
+ },
+ "single-gumbo-live": {
+  "review": "none",
+  "owned": false
+ },
+ "single-heavy-things": {
+  "review": "none",
+  "owned": false
+ },
+ "single-hell-in-a-bucket-west-l-a-fadeaway": {
+  "review": "none",
+  "owned": false
+ },
+ "single-johnny-b-goode-so-fine": {
+  "review": "rejected",
+  "why": "Shows a Truckin' reissue label.",
+  "triedSource": "https://musicbrainz.org/release/4ff83069-6cb2-41ea-a41d-81b1c2f9f397",
+  "owned": false
+ },
+ "single-johnny-b-goode-truckin": {
+  "review": "rejected",
+  "why": "Shows a Truckin' reissue label.",
+  "triedSource": "https://musicbrainz.org/release/4ff83069-6cb2-41ea-a41d-81b1c2f9f397",
+  "owned": false
+ },
+ "single-julius": {
+  "review": "none",
+  "owned": false
+ },
+ "single-let-me-sing-your-blues-away-here-comes-sunshine": {
+  "review": "rejected",
+  "why": "UK Atlantic sleeve, not the US Grateful Dead Records pressing.",
+  "triedSource": "https://musicbrainz.org/release/961478f9-601e-4eff-b3c1-a867f6dd9ebd",
+  "owned": false
+ },
+ "single-man-smart-woman-smarter-weir-here": {
+  "review": "none",
+  "owned": false
+ },
+ "single-passenger-terrapin-station": {
+  "source": "caa",
+  "sourceUrl": "https://musicbrainz.org/release/2c489038-e121-4387-8da4-ace5816f9d15",
+  "matched": "Passenger (US 1977)",
+  "score": 1.0,
+  "file": "/covers/single-passenger-terrapin-station.webp",
+  "review": "approved",
+  "owned": false
+ },
+ "single-radio-spots-for-grateful-dead-american-beauty": {
+  "review": "none",
+  "owned": false
+ },
+ "single-radio-spots-for-grateful-dead-workingmans-dead": {
+  "review": "none",
+  "owned": false
+ },
+ "single-radio-spots-for-warner-brothers-album-live-dead": {
+  "review": "none",
+  "owned": false
+ },
+ "single-ramble-on-rose-jack-straw-mr-charlie": {
+  "review": "none",
+  "owned": false
+ },
+ "single-sample-in-a-jar": {
+  "review": "none",
+  "owned": false
+ },
+ "single-shakedown-street-france": {
+  "source": "caa",
+  "sourceUrl": "https://musicbrainz.org/release/f3ba4cbc-def0-4ffb-861c-c5fc74267580",
+  "matched": "Shakedown Street (US 1978)",
+  "score": 1.0,
+  "file": "/covers/single-shakedown-street-france.webp",
+  "review": "approved",
+  "owned": false
+ },
+ "single-side-by-side-record-store-day-single": {
+  "review": "none",
+  "owned": false
+ },
+ "single-slow-train": {
+  "review": "none",
+  "owned": false
+ },
+ "single-stealin-dont-ease-me-in": {
+  "source": "caa",
+  "sourceUrl": "https://musicbrainz.org/release/5276a348-1a03-4f26-ac2f-45f182217838",
+  "matched": "Stealin’ (US 1966-06)",
+  "score": 1.0,
+  "file": "/covers/single-stealin-dont-ease-me-in.webp",
+  "review": "approved",
+  "owned": false
+ },
+ "single-strange-design-live": {
+  "review": "none",
+  "owned": false
+ },
+ "single-sugar-magnolia-mr-charlie": {
+  "source": "caa",
+  "sourceUrl": "https://musicbrainz.org/release/1c3e4dde-49c3-4b3f-babb-7a3053b410dc",
+  "matched": "Sugar Magnolia (US 1972-12)",
+  "score": 1.0,
+  "file": "/covers/single-sugar-magnolia-mr-charlie.webp",
+  "review": "approved",
+  "owned": false
+ },
+ "single-the-connection": {
+  "review": "none",
+  "owned": false
+ },
+ "single-the-golden-road-to-unlimited-devotion-cream-puff-war": {
+  "review": "none",
+  "owned": false
+ },
+ "single-the-music-never-stopped-help-on-the-way": {
+  "source": "caa",
+  "sourceUrl": "https://musicbrainz.org/release/ac75016b-b415-4729-b22d-2c2d907a6138",
+  "matched": "The Music Never Stopped (US 1975)",
+  "score": 1.0,
+  "file": "/covers/single-the-music-never-stopped-help-on-the-way.webp",
+  "review": "approved",
+  "owned": false
+ },
+ "single-the-wedge": {
+  "review": "none",
+  "owned": false
+ },
+ "single-throwing-stones-when-push-comes-to-shove": {
+  "review": "none",
+  "owned": false
+ },
+ "single-touch-of-grey-my-brother-esau": {
+  "source": "caa",
+  "sourceUrl": "https://musicbrainz.org/release/c1620f35-f4b9-400f-bf9e-65207770a52c",
+  "matched": "Touch of Grey (US 1987)",
+  "score": 1.0,
+  "file": "/covers/single-touch-of-grey-my-brother-esau.webp",
+  "review": "approved",
+  "owned": false
+ },
+ "single-touch-of-grey-throwing-stones": {
+  "source": "caa",
+  "sourceUrl": "https://musicbrainz.org/release-group/7a3e3c8b-0879-4830-b091-ef11400423ac",
+  "matched": "Touch of Grey / Throwing Stones",
+  "score": 1.0,
+  "file": "/covers/single-touch-of-grey-throwing-stones.webp",
+  "review": "approved",
+  "owned": false
+ },
+ "single-truckin-ripple": {
+  "source": "caa",
+  "sourceUrl": "https://musicbrainz.org/release/ed1c66fb-61ee-448b-aa5d-0ce6622eedbf",
+  "matched": "Truckin’ (US 1971-01)",
+  "score": 1.0,
+  "file": "/covers/single-truckin-ripple.webp",
+  "review": "approved",
+  "owned": false
+ },
+ "single-truckin-sugar-magnolia": {
+  "review": "rejected",
+  "why": "Shows the 1971 Truckin' / Ripple sleeve.",
+  "triedSource": "https://musicbrainz.org/release/ed1c66fb-61ee-448b-aa5d-0ce6622eedbf",
+  "owned": false
+ },
+ "single-two-soundchecks": {
+  "review": "none",
+  "owned": false
+ },
+ "single-u-s-blues-loose-lucy": {
+  "source": "caa",
+  "sourceUrl": "https://musicbrainz.org/release/94a5ac5a-9314-404a-8203-1902750d8d05",
+  "matched": "U.S. Blues (US 1974-06)",
+  "score": 1.0,
+  "file": "/covers/single-u-s-blues-loose-lucy.webp",
+  "review": "approved",
+  "owned": false
+ },
+ "single-uncle-johns-band-new-speedway-boogie": {
+  "source": "caa",
+  "sourceUrl": "https://musicbrainz.org/release/e09adc48-1da0-4718-99d5-817215b94e1b",
+  "matched": "Uncle John’s Band (US 1970-07)",
+  "score": 1.0,
+  "file": "/covers/single-uncle-johns-band-new-speedway-boogie.webp",
+  "review": "approved",
+  "owned": false
+ },
+ "single-wading-in-the-velvet-sea": {
+  "review": "none",
+  "owned": false
  },
  "skeletons-from-the-closet-the-best-of-grateful-dead": {
   "file": "/covers/skeletons-from-the-closet-the-best-of-grateful-dead.webp",
