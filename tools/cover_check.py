@@ -7,11 +7,12 @@ Checked: titles showing a drawn cover (tools/generate_covers.js), titles with no
 showing their album's cover (coverFrom) instead of their own sleeve. Circulating shows are skipped: there
 is no commercial cover. It uses the same search as tools/fetch_covers.py (MusicBrainz and the Cover Art
 Archive, then Phish Dry Goods for Phish) but saves nothing. Each find is listed with the MusicBrainz page
-and a link to the art, for Bobby to look at and answer yes or no.
+and a link to the art.
 
-On a yes: python3 tools/fetch_covers.py SLUG ... saves the art as "auto"; look at it, then set its review
-to "approved" in data/covers.json and bump covers.json?v in app.js and app.js?v in index.html.
-On a no: --decline records it in data/covers.json, and the same art is never offered again.
+Bobby's standing rule: a real find goes in without asking, once someone has looked at it and it is clearly
+the right release. python3 tools/fetch_covers.py SLUG ... saves the art as "auto"; look at it, then set its
+review to "approved" in data/covers.json and bump covers.json?v in app.js and app.js?v in index.html.
+Art that is not the right release: --decline records it in data/covers.json, and it is never offered again.
 """
 import json
 import sys
@@ -83,7 +84,7 @@ def main():
         lines += [f'Could not reach: {", ".join(f"{k} ({n} lookups)" for k, n in sorted(fc.FAILED.items()))}. '
                   'Those titles count as not found this month.', '']
     if finds:
-        lines += ['## Real covers found', 'Look at each, then yes or no.', '']
+        lines += ['## Real covers found', 'Look at each; use the ones that are clearly the right release.', '']
         for t, why, meta in finds:
             art = meta.get('art') or meta['sourceUrl'].replace('https://musicbrainz.org/', 'https://coverartarchive.org/') + '/front-500'
             score = f' (score {meta["score"]})' if meta.get('score') is not None else ''
