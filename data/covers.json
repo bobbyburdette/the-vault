@@ -2094,12 +2094,14 @@
   "review": "approved"
  },
  "grateful-dead-skull-and-roses": {
+  "source": "caa",
+  "sourceUrl": "https://musicbrainz.org/release/e6b4beac-4f1f-40d4-9580-e4bacb313fdc",
+  "matched": "Grateful Dead (1971 live album, release group 77ccd52e)",
+  "score": 1,
   "file": "/covers/grateful-dead-skull-and-roses.webp",
-  "source": "muse",
-  "museSource": "not recorded per cover",
-  "museSourceUrl": null,
-  "museApproved": true,
-  "review": "approved"
+  "review": "approved",
+  "owned": false,
+  "replaced": "Muse handoff cover was a different sleeve, not the Kelley and Mouse skull and roses"
  },
  "gratest-hits": {
   "file": "/covers/gratest-hits.webp",
