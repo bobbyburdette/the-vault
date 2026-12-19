@@ -14,6 +14,7 @@ skipped: there is no commercial cover to find. Extras singles only take single a
 archive; a bonus disc looks for its own sleeve and shows its album's cover (coverFrom) until then. Titles with
 no real art get a drawn cover from tools/generate_covers.js; this tool keeps looking and replaces it.
 """
+import html as htmllib
 import io
 import json
 import threading
@@ -39,6 +40,7 @@ ACCEPT = 0.86
 EDITION_WORDS = r'remaster\w*|deluxe|anniversary|expanded|edition|bonus|reissue|live|mono|stereo|\d+(st|nd|rd|th)'
 ARTISTS = {'dead': ('grateful dead',), 'phish': ('phish',)}
 _last = {}
+FAILED = {}  # source -> lookups that gave up (rate limits, timeouts), so a report can say what it missed
 _pace = threading.Lock()
 _write = threading.Lock()
 
@@ -65,6 +67,7 @@ def get(url, kind, gap, raw=False):
             return None
         except (urllib.error.URLError, TimeoutError, json.JSONDecodeError):
             time.sleep(3)
+    FAILED[kind] = FAILED.get(kind, 0) + 1
     return None
 
 
@@ -184,14 +187,14 @@ def from_drygoods(t):
         if not m:
             continue
         url = m.group(1).decode()
-        url = 'https:' + url if url.startswith('//') else url
+        url = 'https:' + url if url.startswith('//') else url.replace('http://', 'https://', 1)
         img = get(url, 'drygoods-img', 0.5, raw=True)
         title = re.search(rb'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', html)
         if title and b'Official Phish Music' in title.group(1):
             continue  # the product page is gone and redirects to the store front banner
         if img:
-            return {'source': 'drygoods', 'sourceUrl': page,
-                    'matched': title.group(1).decode() if title else '', 'score': None}, img
+            return {'source': 'drygoods', 'sourceUrl': page, 'art': url,
+                    'matched': htmllib.unescape(title.group(1).decode()) if title else '', 'score': None}, img
     return None
 
 
@@ -236,13 +239,17 @@ def main():
             found = from_caa(t) or (t['band'] == 'phish' and from_drygoods(t))
         else:
             found = from_caa(t) or from_apple(t) or (t['band'] == 'phish' and from_drygoods(t))
+        prev = index.get(slug, {})
+        no = set(prev.get('declined', [])) | {prev.get('rejectedReal', {}).get('triedSource')}
+        if found and found[0]['sourceUrl'] in no:
+            found = None  # Bobby already said no to this art
         with _write:
             if found:
                 meta, img = found
                 index[slug] = {**meta, 'file': save(slug, img), 'review': 'auto', 'owned': owned(t)}
                 done['hit'] += 1
             elif index.get(slug, {}).get('source') != 'generated':  # no real art: a generated cover stays
-                index[slug] = {'review': 'none', 'owned': owned(t)}
+                index[slug] = {'review': 'none', 'owned': owned(t), **({'declined': prev['declined']} if prev.get('declined') else {})}
                 done['miss'] += 1
             INDEX.write_text(json.dumps(dict(sorted(index.items())), indent=1, ensure_ascii=False) + '\n')
             n = done['hit'] + done['miss']

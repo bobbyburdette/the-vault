@@ -61,3 +61,11 @@ Wikipedia is not read: it rate-limits cloud machines. dead.net, rhino.com, phish
 Left out without asking (counted in the report): other artists, digital-only, samplers, promo copies of albums, single shows from a box the catalog tracks as one title (Europe '72, Spring 1990), pressings released only outside the US, and Phish show CDs or tapes.
 
 Answers go in `tools/source_decisions.json` like the weekly ones. A list page with several releases on it (the deaddisc videos page) keys each one as `link#title`.
+
+## Monthly cover pass
+
+`python3 tools/cover_check.py --out covers.md` runs right after the deep check. It reads only and saves nothing. It looks for real art for every card that has none of its own yet: cards showing a drawn cover, cards with no cover, and bonus discs showing their album's cover. It uses the same MusicBrainz and Cover Art Archive search as `tools/fetch_covers.py`, plus Phish Dry Goods for Phish. Circulating shows are skipped. It takes a few minutes, but up to 30 when MusicBrainz is throttling, so run it in the background with a long timeout and let it finish; the report says if lookups failed. Each find lists the MusicBrainz page and a link to the art, so Bobby can look before he answers.
+
+On a yes: `python3 tools/fetch_covers.py SLUG ...` saves it as "auto". Look at the saved image yourself before approving: a cover that does not match the title is a no, whatever the score. Then set its `review` to `approved` in `data/covers.json`, bump `covers.json?v=` in `app.js` and `app.js?v=` in `index.html`, run the checks, and push.
+
+On a no: `python3 tools/cover_check.py --decline SLUG SOURCE_URL` records it in `data/covers.json`, and that art is never offered again.
