@@ -106,7 +106,42 @@ function draw() {
     ctx.restore();
   }
 
+  // Dave's Picks bonus discs share a title, so each year gets its own pattern family and palette,
+  // and the year itself is the hero. Families cycle so neighbouring years never match.
+  const hsl = (h, s, l) => { s /= 100; l /= 100; const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l); return [0, 8, 4].map(n => Math.round(255 * (l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1))))); };
+  const FAMILY = [
+    (x, y, d, a, p) => Math.sin(d * p.f + a * p.k),
+    (x, y, d, a, p) => Math.sin(y * p.f * 1.4 + Math.sin(x * 0.018 + p.ph) * p.w),
+    (x, y, d, a, p) => Math.sign(Math.sin((x + Math.sin(y * 0.03) * 14) * p.f) * Math.sin((y + Math.sin(x * 0.03) * 14) * p.f)) * 0.7 + Math.sin(d * 0.02) * 0.3,
+    (x, y, d, a, p) => Math.sin(Math.max(Math.abs(x - p.cx), Math.abs(y - p.cy)) * p.f * 1.3),
+    (x, y, d, a, p) => Math.sin(a * p.rays + p.ph + d * 0.004),
+    (x, y, d, a, p) => Math.sin(d * p.f + Math.sin(a * p.k + p.ph) * p.w * 0.4 + Math.sin(d * 0.01) * 4),
+    (x, y, d, a, p) => Math.sin((x + y) * p.f + Math.sin((x - y) * 0.015 + p.ph) * p.w),
+  ];
+  function heroPoster(ctx, t, r) {
+    const yr = +t.heroYear, hue = (yr * 47) % 360;
+    const cols = [hsl(hue, 80, 48), hsl((hue + 150) % 360, 70, 55), hsl((hue + 210) % 360, 75, 35), hsl((hue + 40) % 360, 85, 62), [243, 227, 181]];
+    const p = { f: 0.035 + r() * 0.02, k: 3 + Math.floor(r() * 4), w: 4 + r() * 5, ph: r() * 6, rays: 10 + Math.floor(r() * 10), cx: C, cy: S * 0.48 };
+    const fam = FAMILY[(yr - 2012) % FAMILY.length], img = ctx.createImageData(S, S);
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      const d = Math.hypot(x - p.cx, y - p.cy), a = Math.atan2(y - p.cy, x - p.cx), v = fam(x, y, d, a, p);
+      const c = cols[Math.floor(((Math.max(-1, Math.min(1, v)) + 1) / 2) * (cols.length - 0.001))], k = (y * S + x) * 4;
+      img.data[k] = c[0]; img.data[k + 1] = c[1]; img.data[k + 2] = c[2]; img.data[k + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    ctx.fillStyle = 'rgba(12,12,12,.82)'; ctx.fillRect(0, S * 0.3, S, S * 0.4);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round';
+    ctx.font = '900 190px Fraunces'; ctx.lineWidth = 6; ctx.strokeStyle = '#111'; ctx.fillStyle = `rgb(${cols[3].join(',')})`;
+    ctx.fillText(t.heroYear, C, S * 0.665); ctx.strokeText(t.heroYear, C, S * 0.665);
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = '#111';
+    const name = t.heroName.replace(/\s*bonus\s+cd\s*$/i, '').toUpperCase();
+    ctx.font = '900 46px Fraunces'; ctx.lineWidth = 7; ctx.strokeText(name, C, S * 0.245); ctx.fillText(name, C, S * 0.245);
+    ctx.font = '700 26px "IBM Plex Mono"'; ctx.lineWidth = 6; ctx.strokeText('BONUS CD', C, S * 0.79); ctx.fillText('BONUS CD', C, S * 0.79);
+    ctx.font = '700 18px "IBM Plex Mono"'; ctx.lineWidth = 5; ctx.strokeText(BAND[t.band], C, 44); ctx.fillText(BAND[t.band], C, 44);
+  }
+
   function poster(ctx, t, r) {
+    if (t.heroYear) return heroPoster(ctx, t, r);
     const cols = shuffle(r, PAL[t.band]).map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
     const img = ctx.createImageData(S, S), cx = S * (0.3 + r() * 0.4), cy = S * (0.25 + r() * 0.3), f = 0.03 + r() * 0.02, w = 4 + r() * 6, ph = r() * 6, petals = 3 + Math.floor(r() * 5);
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
@@ -156,6 +191,8 @@ const KIND = { bootleg: 'Bootleg', unofficial: 'Unofficial', extra: 'Bonus disc'
   for (const t of todo) {
     const spec = { slug: t.slugKey, title: t.title, band: t.band, year: t.releaseYear || '', venue: t.venue || '', date: t.concertLabel || '',
       labels: [1, 2, 3, 4, 5, 6, 7, 8].map(i => t[`x${i}Label`]).filter(Boolean), art: artOf(t), kind: KIND[t.grp] || '' };
+    const hero = artOf(t) === 'poster' && t.title.match(/^(.+?)\s+(\d{4})$/);
+    if (hero) Object.assign(spec, { heroName: hero[1], heroYear: hero[2] });
     const url = await page.evaluate(s => window.drawCover(s), spec);
     fs.writeFileSync(path.join(ROOT, 'covers', `${t.slugKey}.webp`), Buffer.from(url.split(',')[1], 'base64'));
     const prev = index[t.slugKey] || {};
