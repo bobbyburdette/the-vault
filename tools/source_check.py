@@ -12,7 +12,8 @@ What it reports:
   format    a store sells a title in a format the catalog does not track for it (official source wins:
             proposed as a fix, but it adds a slot, so the count change is shown)
   question  something a person has to rule on (an audio Blu-ray, for example)
-  skipped   side projects, singles, digital, bundles and merch, listed once so nothing hides
+  extra     a 7-inch single or bonus disc in a store that matches nothing in Extras (singles and bonus discs)
+  skipped   side projects, digital, bundles and merch, listed once so nothing hides
 A title missing from a store is never reported: stores drop sold-out items, and that proves nothing.
 """
 import json
@@ -213,12 +214,30 @@ def match(title, band, fmts, index):
     return choose(top, cands[0][0] >= 3 and cands[0][1])
 
 
+REPLICA = re.compile(r'7["\u201d]? singles(?: collection)? vol\.? ?(\d+)', re.I)
+
+
+def extra_match(title, band, extras):
+    """Is this store single or bonus 7-inch already in Extras? The Replica 7" series matches by volume number."""
+    m = REPLICA.search(title)
+    if m:
+        want = f'Replica 7" Vol. {int(m[1])}'
+        return any(t[f'{f}Label'] == want for t in extras for f in vault.formats(t))
+    # Otherwise every real word of an Extras title must be in the store title ("Farmhouse Japanese Bonus 7"
+    # is the store's "Farmhouse Japanese 7 Bonus Vinyl"). Format words and band names don't count.
+    plain = lambda s: {w for w in re.findall(r"[a-z0-9']+", s.lower().replace('\u2019', "'"))  # noqa: E731
+                       if w not in FILLER and w not in ('bonus', '7', 'inch', 'vinyl', 'single', 'singles', 'cd', 'lp', 'grateful', 'dead', 'phish')}
+    have = plain(title)
+    return any(len(plain(t['title'])) >= 2 and plain(t['title']) <= have for t in extras)
+
+
 def check(catalog, products, decided=None):
     decided = decided or {}
-    titles = [t for t in catalog['titles'] if not t.get('isCustom')]
+    titles = [t for t in catalog['titles'] if not t.get('isCustom') and t['grp'] != 'extra']
+    extras = [t for t in catalog['titles'] if t['grp'] == 'extra']
     index = [{'t': t, 'forms': forms(t['title']), 'dates': dates(f"{t['title']} {t.get('concertLabel') or ''}")} for t in titles]
     by = {t['slugKey']: t for t in titles}
-    rep = {'new': [], 'format': [], 'question': [], 'unsure': [], 'skipped': [], 'decided': [], 'matched': 0}
+    rep = {'new': [], 'format': [], 'question': [], 'unsure': [], 'extra': [], 'skipped': [], 'decided': [], 'matched': 0, 'extras_matched': 0}
     seen_fmt = set()
     for band, items in products.items():
         for p in items:
@@ -229,6 +248,12 @@ def check(catalog, products, decided=None):
             why = ('side project' if vendor not in BAND_VENDOR[band] or SIDE.search(title) else 'bundle' if BUNDLE.search(title) else 'single' if SINGLE.search(title)
                    else 'digital' if DIGITAL.search(title + ' ' + kind) else 'bundle' if kind == 'Bundle'
                    else 'merch' if NOT_MUSIC.search(title) or not fmts else '')
+            if why == 'single' and link not in decided:  # singles live in Extras now: flag only the ones it lacks
+                if extra_match(title, band, [t for t in extras if t['band'] == band]):
+                    rep['extras_matched'] += 1
+                else:
+                    rep['extra'].append({'band': band, 'store': title, 'link': link, 'listed': (p.get('published_at') or '')[:10]})
+                continue
             if why:
                 if fmts or kind in ('Bundle', 'Digital Album'):
                     rep['skipped'].append({'title': title, 'why': why, 'link': link})
@@ -269,8 +294,9 @@ def markdown(rep, catalog):
     c = vault.counts(catalog['titles'])
     add_slots = sum(1 for r in rep['format'] if r['counts'])
     lines = ['# Vault source check', '',
-             f"Official stores read: {', '.join(STORES.values())}. {rep['matched']} store items matched catalog titles.", '']
-    if not (rep['new'] or rep['format'] or rep['question'] or rep['unsure']):  # the scheduled run stays quiet then
+             f"Official stores read: {', '.join(STORES.values())}. {rep['matched']} store items matched catalog titles, "
+             f"{rep['extras_matched']} singles matched Extras.", '']
+    if not (rep['new'] or rep['format'] or rep['question'] or rep['unsure'] or rep['extra']):  # the scheduled run stays quiet then
         lines += ['Nothing new. The catalog matches both stores.', '']
     if rep['new']:
         lines += ['## Not in the catalog', 'Official store items that match no catalog title. Propose adding each one.', '']
@@ -287,6 +313,10 @@ def markdown(rep, catalog):
         lines += ['## Needs your call', '']
         lines += [f"- **{r['title']}**: {r['ask']} Store: [{r['store']}]({r['link']})" for r in rep['question']]
         lines.append('')
+    if rep['extra']:
+        lines += ['## New single or bonus disc for Extras', 'Never counts toward official math. Add it to Extras?', '']
+        lines += [f"- **{r['store']}** ({r['band'].title()}). Store: [{r['store']}]({r['link']})" for r in rep['extra']]
+        lines.append('')
     if rep['unsure']:
         lines += ['## Could not tell which album', '']
         lines += [f"- [{r['store']}]({r['link']}) could be: {', '.join(r['candidates'])}" for r in rep['unsure']]
@@ -296,7 +326,7 @@ def markdown(rep, catalog):
         lines += [f"- {r['title']}: {r['verdict']}. {r['why']}" for r in rep['decided']]
         lines.append('')
     if rep['skipped']:
-        lines += ['## Left out on purpose', 'Side projects, singles, digital and bundles. Listed so nothing hides.', '']
+        lines += ['## Left out on purpose', 'Side projects, digital and bundles. Listed so nothing hides.', '']
         lines += [f"- {r['title']} ({r['why']})" for r in rep['skipped']]
         lines.append('')
     return '\n'.join(lines)
