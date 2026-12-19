@@ -11,7 +11,8 @@ hotlinked or signed URL: every image is downloaded, resized and saved as covers/
 Each hit is recorded in data/covers.json with where it came from and how close the match was.
 New hits are "auto" until reviewed; the board only shows "approved" covers. Circulating DVDs are
 skipped: there is no commercial cover to find. Extras singles only take single art from the cover
-archive; bonus discs that name their album (coverFrom) show that album's cover instead.
+archive; bonus discs that name their album (coverFrom) show that album's cover instead. Titles with
+no real art get a drawn cover from tools/generate_covers.js; this tool keeps looking and replaces it.
 """
 import io
 import json
@@ -209,9 +210,10 @@ def main():
     todo = []
     for t in titles:
         prev = index.get(t['slugKey'], {})
-        if prev.get('review') == 'approved':
+        generated = prev.get('source') == 'generated'  # drawn by tools/generate_covers.js: real art replaces it
+        if prev.get('review') == 'approved' and not generated:
             continue
-        if not redo and not args and (prev.get('file') or prev.get('review') in ('none', 'rejected')):
+        if not redo and not args and not generated and (prev.get('file') or prev.get('review') in ('none', 'rejected')):
             continue
         todo.append(t)
     done = {'hit': 0, 'miss': 0}
@@ -227,7 +229,7 @@ def main():
                 meta, img = found
                 index[slug] = {**meta, 'file': save(slug, img), 'review': 'auto', 'owned': owned(t)}
                 done['hit'] += 1
-            else:
+            elif index.get(slug, {}).get('source') != 'generated':  # no real art: a generated cover stays
                 index[slug] = {'review': 'none', 'owned': owned(t)}
                 done['miss'] += 1
             INDEX.write_text(json.dumps(dict(sorted(index.items())), indent=1, ensure_ascii=False) + '\n')
