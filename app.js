@@ -1803,7 +1803,7 @@ async function init() {
   drawEq();
   [CATALOG, COVERS] = await Promise.all([
     fetch('/data/catalog.json?v=2', { cache: 'no-cache' }).then(r => r.json()),
-    fetch('/data/covers.json?v=6').then(r => r.json()),
+    fetch('/data/covers.json?v=7').then(r => r.json()),
   ]);
   BASE = Object.fromEntries(CATALOG.titles.map(t => [t.slugKey, t]));
   STORE = loadStore();

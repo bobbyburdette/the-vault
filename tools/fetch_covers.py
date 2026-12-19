@@ -11,7 +11,7 @@ hotlinked or signed URL: every image is downloaded, resized and saved as covers/
 Each hit is recorded in data/covers.json with where it came from and how close the match was.
 New hits are "auto" until reviewed; the board only shows "approved" covers. Circulating DVDs are
 skipped: there is no commercial cover to find. Extras singles only take single art from the cover
-archive; bonus discs that name their album (coverFrom) show that album's cover instead. Titles with
+archive; a bonus disc looks for its own sleeve and shows its album's cover (coverFrom) until then. Titles with
 no real art get a drawn cover from tools/generate_covers.js; this tool keeps looking and replaces it.
 """
 import io
@@ -73,7 +73,8 @@ def norm(s):
     s = s.replace('&', ' and ')
     s = re.sub(r'[\(\[][^\)\]]*(' + EDITION_WORDS + r')[^\)\]]*[\)\]]', ' ', s)
     s = re.sub(r'\bvolume\b|\bvol\b\.?', ' vol ', s)
-    s = re.sub(r'\bno\.', ' no ', s)
+    s = re.sub(r'\bno\.|\bnumber\b', ' no ', s)
+    s = re.sub(r'\bcd\b', 'disc', s)  # "Bonus CD" here is "Bonus Disc" on MusicBrainz
     s = re.sub(r"[^a-z0-9 ]+", ' ', s.replace("'", ''))
     return ' '.join(s.split())
 
@@ -88,7 +89,10 @@ def score(want, got):
     if not numbers(want) <= numbers(got):
         return 0.0
     a, b = norm(want), norm(got)
+    if ('bonus' in a.split()) != ('bonus' in b.split()):
+        return 0.0  # a bonus disc never takes its album's cover, and an album never takes a bonus disc's
     r = SequenceMatcher(None, a, b).ratio()
+    r = max(r, SequenceMatcher(None, ' '.join(sorted(a.split())), ' '.join(sorted(b.split()))).ratio())  # same words, other order
     if b.startswith(a) and len(a) >= 6:
         r = max(r, 0.9)
     return r
@@ -106,12 +110,19 @@ def from_caa(t):
     if t['slugKey'] == 'dylan-and-the-dead':
         band = 'Bob Dylan'
     title = re.sub(r'["\\]', ' ', t['title'])
-    q = urllib.parse.quote(f'releasegroup:"{title}" AND artist:"{band}"')
-    data = get(f'https://musicbrainz.org/ws/2/release-group/?query={q}&fmt=json&limit=10', 'mb', 1.2)
-    if not data:
-        return None
+    # The exact phrase first; then the title's words in any order, because MusicBrainz punctuates and
+    # names things its own way ("Dave’s Picks, Bonus Disc 2012" for "Dave's Picks Bonus CD 2012").
+    # Words with an apostrophe are left out: the search index splits them its own way.
+    plain = ' '.join(w for w in title.split() if not re.search(r"['\u2019]", w))
+    words = ' AND '.join(w for w in norm(plain).split() if w not in ('disc', 'vol', 'no', 'the', 'and', 'of'))
+    rgs = []
+    for q in (f'releasegroup:"{title}" AND artist:"{band}"', f'releasegroup:({words}) AND artist:"{band}"'):
+        data = get(f'https://musicbrainz.org/ws/2/release-group/?query={urllib.parse.quote(q)}&fmt=json&limit=15', 'mb', 1.2)
+        rgs += (data or {}).get('release-groups', [])
+        if any(score(t['title'], rg['title']) >= ACCEPT for rg in rgs):
+            break
     best = None
-    for rg in data.get('release-groups', []):
+    for rg in rgs:
         credit = ' '.join(c.get('name', '') for c in rg.get('artist-credit', []) if isinstance(c, dict))
         single = rg.get('primary-type') in ('Single', 'EP')
         if not artist_ok(t, credit) or single != (t.get('series') == 'Singles'):
@@ -202,8 +213,9 @@ def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     redo = '--redo' in sys.argv
     index = json.loads(INDEX.read_text()) if INDEX.exists() else {}
-    # Circulating DVDs have no commercial cover; a bonus disc with coverFrom shows its album's cover.
-    titles = [t for t in load()['titles'] if t['grp'] != 'circulating' and not t.get('coverFrom')]
+    # Circulating DVDs have no commercial cover. A bonus disc with coverFrom is still searched for its own
+    # sleeve, and shows its album's cover until one is found and approved.
+    titles = [t for t in load()['titles'] if t['grp'] != 'circulating']
     if args:
         titles = [t for t in titles if t['slugKey'] in args]
     titles.sort(key=lambda t: (not owned(t), t['band'], t['concertSort'] or str(t['releaseYear'])))

@@ -335,6 +335,46 @@
   "file": "/covers/bonus-road-trips-2011-bonus-disc.webp",
   "review": "approved"
  },
+ "bonus-road-trips-vol-1-number-1-fall-1979-bonus-cd": {
+  "source": "caa",
+  "sourceUrl": "https://musicbrainz.org/release/c4f9546f-09e0-43de-a303-722ed053e699",
+  "image": "https://coverartarchive.org/release/c4f9546f-09e0-43de-a303-722ed053e699/33066162309",
+  "matched": "Bonus disc sleeve, photographed with the 3-disc first pressing",
+  "score": 1,
+  "file": "/covers/bonus-road-trips-vol-1-number-1-fall-1979-bonus-cd.webp",
+  "review": "approved",
+  "owned": false
+ },
+ "bonus-road-trips-vol-1-number-2-october-1977-bonus-cd": {
+  "source": "caa",
+  "sourceUrl": "https://musicbrainz.org/release/9a738d5e-9a8a-47f0-b487-629f06d5b99e",
+  "image": "https://coverartarchive.org/release/9a738d5e-9a8a-47f0-b487-629f06d5b99e/33066448852",
+  "matched": "Bonus disc sleeve, photographed with the 3-disc first pressing",
+  "score": 1,
+  "file": "/covers/bonus-road-trips-vol-1-number-2-october-1977-bonus-cd.webp",
+  "review": "approved",
+  "owned": false
+ },
+ "bonus-road-trips-vol-1-number-3-summer-1971-bonus-cd": {
+  "source": "caa",
+  "sourceUrl": "https://musicbrainz.org/release/cbf76692-03ff-4be9-ab36-8334e5daff86",
+  "image": "https://coverartarchive.org/release/cbf76692-03ff-4be9-ab36-8334e5daff86/33066566266",
+  "matched": "Bonus disc sleeve, photographed with the 3-disc first pressing",
+  "score": 1,
+  "file": "/covers/bonus-road-trips-vol-1-number-3-summer-1971-bonus-cd.webp",
+  "review": "approved",
+  "owned": false
+ },
+ "bonus-road-trips-vol-1-number-4-winterland-1978-bonus-cd": {
+  "source": "caa",
+  "sourceUrl": "https://musicbrainz.org/release/c8e021e1-acae-4cb0-912a-a5f9d80b39e0",
+  "image": "https://coverartarchive.org/release/c8e021e1-acae-4cb0-912a-a5f9d80b39e0/33066581324",
+  "matched": "Bonus disc sleeve, photographed with the 3-disc first pressing",
+  "score": 1,
+  "file": "/covers/bonus-road-trips-vol-1-number-4-winterland-1978-bonus-cd.webp",
+  "review": "approved",
+  "owned": false
+ },
  "bonus-searching-for-the-sound-bonus-cd": {
   "source": "generated",
   "style": "poster",
@@ -3536,7 +3576,7 @@
  "single-dancing-in-the-streets-terrapin-station": {
   "source": "caa",
   "sourceUrl": "https://musicbrainz.org/release/c68eeae8-1ee6-4cb1-a752-e805c9226c61",
-  "matched": "Dancin\u2019 in the Streets (US 1977)",
+  "matched": "Dancin’ in the Streets (US 1977)",
   "score": 1,
   "file": "/covers/single-dancing-in-the-streets-terrapin-station.webp",
   "review": "approved",
@@ -3554,7 +3594,7 @@
  "single-dont-ease-me-in-far-from-me": {
   "source": "caa",
   "sourceUrl": "https://musicbrainz.org/release/4f5b573f-721d-4909-89fa-63df302bbafa",
-  "matched": "Don\u2019t Ease Me In (US 1980)",
+  "matched": "Don’t Ease Me In (US 1980)",
   "score": 1,
   "file": "/covers/single-dont-ease-me-in-far-from-me.webp",
   "review": "approved",
@@ -3569,7 +3609,7 @@
  "single-duprees-diamond-blues-cosmic-charlie": {
   "source": "caa",
   "sourceUrl": "https://musicbrainz.org/release/06507cc2-22a7-4a48-b221-347bd3787580",
-  "matched": "Dupree\u2019s Diamond Blues (US 1969-07-30)",
+  "matched": "Dupree’s Diamond Blues (US 1969-07-30)",
   "score": 1,
   "file": "/covers/single-duprees-diamond-blues-cosmic-charlie.webp",
   "review": "approved",
@@ -3602,7 +3642,7 @@
  "single-franklins-tower-help-on-the-way": {
   "source": "caa",
   "sourceUrl": "https://musicbrainz.org/release/97c9bcbb-0d68-4281-9ec5-ee12804d725f",
-  "matched": "Franklin\u2019s Tower (US 1975)",
+  "matched": "Franklin’s Tower (US 1975)",
   "score": 1,
   "file": "/covers/single-franklins-tower-help-on-the-way.webp",
   "review": "approved",
@@ -3620,7 +3660,7 @@
  "single-good-lovin-stagger-lee": {
   "source": "caa",
   "sourceUrl": "https://musicbrainz.org/release/7bfdce0c-e271-4d91-8b4c-14b12b33b1dd",
-  "matched": "Good Lovin\u2019 (US 1978)",
+  "matched": "Good Lovin’ (US 1978)",
   "score": 1,
   "file": "/covers/single-good-lovin-stagger-lee.webp",
   "review": "approved",
@@ -3749,7 +3789,7 @@
  "single-stealin-dont-ease-me-in": {
   "source": "caa",
   "sourceUrl": "https://musicbrainz.org/release/5276a348-1a03-4f26-ac2f-45f182217838",
-  "matched": "Stealin\u2019 (US 1966-06)",
+  "matched": "Stealin’ (US 1966-06)",
   "score": 1,
   "file": "/covers/single-stealin-dont-ease-me-in.webp",
   "review": "approved",
@@ -3824,7 +3864,7 @@
  "single-truckin-ripple": {
   "source": "caa",
   "sourceUrl": "https://musicbrainz.org/release/ed1c66fb-61ee-448b-aa5d-0ce6622eedbf",
-  "matched": "Truckin\u2019 (US 1971-01)",
+  "matched": "Truckin’ (US 1971-01)",
   "score": 1,
   "file": "/covers/single-truckin-ripple.webp",
   "review": "approved",
@@ -3858,7 +3898,7 @@
  "single-uncle-johns-band-new-speedway-boogie": {
   "source": "caa",
   "sourceUrl": "https://musicbrainz.org/release/e09adc48-1da0-4718-99d5-817215b94e1b",
-  "matched": "Uncle John\u2019s Band (US 1970-07)",
+  "matched": "Uncle John’s Band (US 1970-07)",
   "score": 1,
   "file": "/covers/single-uncle-johns-band-new-speedway-boogie.webp",
   "review": "approved",
