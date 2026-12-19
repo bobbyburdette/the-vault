@@ -57,15 +57,21 @@ h1{font:600 clamp(52px,8vw,104px)/1 var(--display);letter-spacing:-1.5px;margin:
 .unofficial-strip:hover{background:rgba(215,204,184,.08)}
 
 /* Divider: pulsing EQ bars, Dead red white blue on the left, Phish rainbow on the right, record in the middle. */
-.divider{display:flex;align-items:center;gap:10px;height:36px;margin:4px 0 26px}
+/* The divider keeps its height: the record is bigger than the strip and shows through it, top and bottom cropped. */
+.divider{display:flex;align-items:center;gap:14px;height:36px;margin:4px 0 26px;overflow:hidden}
 .eq{flex:1;height:100%;display:flex;align-items:center;gap:3px;overflow:hidden}
 .eq-dead{justify-content:flex-end}
 .eq i{flex:0 0 3px;height:100%;border-radius:2px;background:var(--c);transform:scaleY(var(--lo));
   animation:eq var(--d) ease-in-out var(--delay) infinite alternate}
 @keyframes eq{from{transform:scaleY(var(--lo))}to{transform:scaleY(var(--hi))}}
-.record{flex:0 0 36px;height:36px;animation:spin 3.6s linear infinite}
+/* The record turns at 33 1/3 rpm; the light on it stays put, like a real one under a lamp. */
+.record{position:relative;flex:0 0 76px;height:76px;filter:drop-shadow(0 3px 8px rgba(0,0,0,.7))}
+.record .disc{display:block;width:100%;height:100%;animation:spin 1.8s linear infinite}
+.record .sheen{position:absolute;inset:0;border-radius:50%;pointer-events:none;mix-blend-mode:screen;
+  background:conic-gradient(from 0deg,transparent 0 5%,rgba(255,255,255,.24) 10%,transparent 16%,transparent 52%,rgba(255,255,255,.17) 59%,transparent 65%);
+  -webkit-mask:radial-gradient(circle,transparent 0 41%,#000 43% 96%,transparent 98%);mask:radial-gradient(circle,transparent 0 41%,#000 43% 96%,transparent 98%)}
 @keyframes spin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.eq i{animation:none;transform:scaleY(var(--hi))}.record{animation:none}}
+@media (prefers-reduced-motion:reduce){.eq i{animation:none;transform:scaleY(var(--hi))}.record .disc{animation:none}}
 
 /* Board: one sticky control bar, covers-first card grid. */
 .board{min-height:200px}
@@ -280,8 +286,8 @@ body.locked{overflow:hidden}
   .count-label{font-size:10px;letter-spacing:1px}
   .count-of{font-size:11px;padding:0}
   .unofficial-strip{gap:4px 14px;font-size:11px;padding:8px 10px}
-  .divider{height:28px;gap:7px;margin:2px 0 20px}
-  .record{flex-basis:28px;height:28px}
+  .divider{height:28px;gap:9px;margin:2px 0 20px}
+  .record{flex-basis:60px;height:60px}
   .eq{gap:2px}
   .eq i{flex-basis:2px}
   .fmt-grid{grid-template-columns:repeat(2,1fr)}

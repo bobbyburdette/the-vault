@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,600,100,1;0,9..144,700,100,1;1,9..144,700,100,1&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/style.css?v=19">
+<link rel="stylesheet" href="/style.css?v=20">
 </head>
 <body>
 <div class="topline" aria-hidden="true"><span class="tl-dead"><i></i><i></i><i></i></span><span class="tl-phish"></span></div>
@@ -57,18 +57,23 @@
 
   <div class="divider" aria-hidden="true">
     <div class="eq eq-dead"></div>
-    <svg class="record" viewBox="0 0 48 48">
-      <circle cx="24" cy="24" r="23.5" fill="#0b0b0b" stroke="#3b3c3e"/>
-      <g fill="none" stroke="#262626" stroke-width=".8">
-        <circle cx="24" cy="24" r="21"/><circle cx="24" cy="24" r="19"/><circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="15"/>
-      </g>
-      <path d="M33 14 A13 13 0 0 1 36 18" fill="none" stroke="#f7f1e1" stroke-opacity=".35" stroke-width="1.2" stroke-linecap="round"/>
-      <path d="M24 12 A12 12 0 0 0 24 36 Z" fill="#f5222d"/>
-      <path d="M24 12 A12 12 0 0 1 24 36 Z" fill="#7b2ff7"/>
-      <circle cx="24" cy="24" r="12" fill="none" stroke="#f7f1e1" stroke-width="1"/>
-      <path d="M26.6 13.6 L19.6 24.6 L24.4 24.6 L21.2 34.4 L28.8 22.4 L23.8 22.4 Z" fill="#f7f1e1"/>
-      <circle cx="24" cy="24" r="1.4" fill="#050505"/>
-    </svg>
+    <div class="record">
+      <svg class="disc" viewBox="-50 -50 100 100">
+        <defs><radialGradient id="vinyl"><stop offset="0" stop-color="#1a1a1a"/><stop offset=".7" stop-color="#0e0e0e"/><stop offset="1" stop-color="#060606"/></radialGradient></defs>
+        <circle r="49.5" fill="url(#vinyl)" stroke="#3a3a3a" stroke-width=".7"/>
+        <g fill="none" stroke="#fff" stroke-opacity=".075" stroke-width=".35"><circle r="21"/><circle r="21.9"/><circle r="22.8"/><circle r="23.7"/><circle r="24.6"/><circle r="25.5"/><circle r="26.4"/><circle r="27.3"/><circle r="28.2"/><circle r="29.1"/><circle r="30"/><circle r="30.9"/><circle r="31.8"/><circle r="32.7"/><circle r="33.6"/><circle r="34.5"/><circle r="35.4"/><circle r="36.3"/><circle r="37.2"/><circle r="38.1"/><circle r="39"/><circle r="39.9"/><circle r="40.8"/><circle r="41.7"/><circle r="42.6"/><circle r="43.5"/><circle r="44.4"/><circle r="45.3"/><circle r="46.2"/></g>
+        <g fill="none" stroke="#000" stroke-width=".8"><circle r="29.6"/><circle r="37.4"/></g>
+        <circle r="20" fill="none" stroke="#000" stroke-width="1.6"/>
+        <g transform="scale(1.42) translate(-24 -24)">
+          <path d="M24 12 A12 12 0 0 0 24 36 Z" fill="#f5222d"/>
+          <path d="M24 12 A12 12 0 0 1 24 36 Z" fill="#7b2ff7"/>
+          <circle cx="24" cy="24" r="11.2" fill="none" stroke="#f7f1e1" stroke-width=".7"/>
+          <path d="M26.6 13.6 L19.6 24.6 L24.4 24.6 L21.2 34.4 L28.8 22.4 L23.8 22.4 Z" fill="#f7f1e1"/>
+        </g>
+        <circle r="1.9" fill="#050505"/>
+      </svg>
+      <span class="sheen"></span>
+    </div>
     <div class="eq eq-phish"></div>
   </div>
 
