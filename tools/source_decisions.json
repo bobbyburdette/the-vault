@@ -25,5 +25,173 @@
   "verdict": "out",
   "why": "Subset of the Fare Thee Well Complete Box (same final show), per the catalog's note on that box.",
   "date": "2026-12-18"
+ },
+ "https://www.deaddisc.com/disc/Twilight_Zone.htm": {
+  "verdict": "out",
+  "why": "Soundtrack with a few Dead cues. Not a band release, or no album to collect.",
+  "date": "2026-12-19"
+ },
+ "https://musicbrainz.org/release-group/5d35851d-affd-3afc-b7b1-0c957f9a5e6c": {
+  "verdict": "out",
+  "why": "Soundtrack with a few Dead cues. Not a band release, or no album to collect.",
+  "date": "2026-12-19"
+ },
+ "https://www.deaddisc.com/disc/Garcia_Plays_Dylan.htm": {
+  "verdict": "out",
+  "why": "Jerry Garcia compilation. Not a band release, or no album to collect.",
+  "date": "2026-12-19"
+ },
+ "https://www.deaddisc.com/disc/Jerry_Garcia_Collected_Artwork_CD.htm": {
+  "verdict": "out",
+  "why": "CD packed with an art book. Not a band release, or no album to collect.",
+  "date": "2026-12-19"
+ },
+ "https://www.deaddisc.com/disc/Vintage_Dead.htm": {
+  "verdict": "out",
+  "why": "Sunflower label release of 1966 tapes. Not a band release, or no album to collect.",
+  "date": "2026-12-19"
+ },
+ "https://www.deaddisc.com/disc/Vault_Box.htm": {
+  "verdict": "out",
+  "why": "Repackage or minor compilation of music the catalog already tracks.",
+  "date": "2026-12-19"
+ },
+ "https://www.deaddisc.com/disc/Grateful_Dead_Anthem.htm": {
+  "verdict": "out",
+  "why": "Repackage or minor compilation of music the catalog already tracks.",
+  "date": "2026-12-19"
+ },
+ "https://www.deaddisc.com/disc/Trilogy_LD_WD_AB.htm": {
+  "verdict": "out",
+  "why": "Repackage or minor compilation of music the catalog already tracks.",
+  "date": "2026-12-19"
+ },
+ "https://www.deaddisc.com/disc/Eternally_Grateful.htm": {
+  "verdict": "out",
+  "why": "Repackage or minor compilation of music the catalog already tracks.",
+  "date": "2026-12-19"
+ },
+ "https://www.deaddisc.com/disc/RORUncut.htm": {
+  "verdict": "out",
+  "why": "Repackage or minor compilation of music the catalog already tracks.",
+  "date": "2026-12-19"
+ },
+ "https://www.deaddisc.com/disc/Smiling_On_A_Cloudy_Day.htm": {
+  "verdict": "out",
+  "why": "Repackage or minor compilation of music the catalog already tracks.",
+  "date": "2026-12-19"
+ },
+ "https://www.deaddisc.com/disc/FOTM_Soundtrack.htm": {
+  "verdict": "out",
+  "why": "Repackage or minor compilation of music the catalog already tracks.",
+  "date": "2026-12-19"
+ },
+ "https://www.deaddisc.com/disc/From_Bay_To_Pool.htm": {
+  "verdict": "out",
+  "why": "Repackage or minor compilation of music the catalog already tracks.",
+  "date": "2026-12-19"
+ },
+ "https://www.deaddisc.com/disc/American_Beauty_Workingman.htm": {
+  "verdict": "out",
+  "why": "Repackage or minor compilation of music the catalog already tracks.",
+  "date": "2026-12-19"
+ },
+ "https://www.deaddisc.com/GDFD_Videos.htm#The Concerts": {
+  "verdict": "out",
+  "why": "Repackage or minor compilation of music the catalog already tracks.",
+  "date": "2026-12-19"
+ },
+ "https://www.deaddisc.com/GDFD_Videos.htm#Grateful Dead Collection": {
+  "verdict": "out",
+  "why": "Repackage or minor compilation of music the catalog already tracks.",
+  "date": "2026-12-19"
+ },
+ "https://www.deaddisc.com/GDFD_Videos.htm#Making of Touch of Grey": {
+  "verdict": "out",
+  "why": "Not a band release, or no album to collect.",
+  "date": "2026-12-19"
+ },
+ "https://www.deaddisc.com/GDFD_Videos.htm#Infrared Sightings": {
+  "verdict": "out",
+  "why": "Not a band release, or no album to collect.",
+  "date": "2026-12-19"
+ },
+ "https://www.deaddisc.com/disc/Olympia_Theatre_050372.htm": {
+  "verdict": "out",
+  "why": "Single-show set from Europe '72; the Complete Recordings box covers the show.",
+  "date": "2026-12-19"
+ },
+ "https://www.deaddisc.com/disc/Wembley_Empire_Pool_040872.htm": {
+  "verdict": "out",
+  "why": "Single-show set from Europe '72; the Complete Recordings box covers the show.",
+  "date": "2026-12-19"
+ },
+ "https://www.deaddisc.com/disc/Wembley_Empire_Pool_040772.htm": {
+  "verdict": "out",
+  "why": "Single-show set from Europe '72; the Complete Recordings box covers the show.",
+  "date": "2026-12-19"
+ },
+ "https://musicbrainz.org/release-group/d5b5c041-d842-47f2-b2fd-585b1258e790": {
+  "verdict": "out",
+  "why": "Single-show set from Europe '72; the Complete Recordings box covers the show.",
+  "date": "2026-12-19"
+ },
+ "https://www.deaddisc.com/disc/Birth_Of_The_Dead.htm": {
+  "verdict": "same",
+  "slug": "birth-of-the-dead-volume-one-the-studio-sides",
+  "why": "The 2-CD set; the catalog tracks its two volumes.",
+  "date": "2026-12-19"
+ },
+ "https://www.deaddisc.com/disc/Grateful_Dead_1st.htm": {
+  "verdict": "same",
+  "slug": "the-grateful-dead",
+  "why": "LP reissue of the first album.",
+  "date": "2026-12-19"
+ },
+ "https://www.deaddisc.com/GDFD_Videos.htm#Dead Ahead Expanded DVD": {
+  "verdict": "same",
+  "slug": "dead-ahead",
+  "why": "Expanded DVD of Dead Ahead.",
+  "date": "2026-12-19"
+ },
+ "https://phish.net/album/get-more-down-by-sci-fi-soldier": {
+  "verdict": "out",
+  "why": "Halloween 2022 album, released digital only. No official pressing found.",
+  "date": "2026-12-19"
+ },
+ "https://phish.net/album/kasvot-vxt-rokk": {
+  "verdict": "out",
+  "why": "Halloween 2018 album, released digital only. The vinyl that exists is unofficial fan pressings.",
+  "date": "2026-12-19"
+ },
+ "https://musicbrainz.org/release-group/5b813c60-3f21-4df6-83be-2ba8760100c9": {
+  "verdict": "same",
+  "slug": "bonus-the-closing-of-winterland-bonus-cd",
+  "why": "The Closing of Winterland bonus disc.",
+  "date": "2026-12-19"
+ },
+ "https://musicbrainz.org/release-group/bd7939de-d758-4230-bd85-f726147fd191": {
+  "verdict": "same",
+  "slug": "phish-alpine-valley-2010",
+  "why": "Alpine Valley 2010 CD/DVD set.",
+  "date": "2026-12-19"
+ },
+ "https://musicbrainz.org/release-group/13ab79af-23d2-454a-b017-cc6bee62f1b3": {
+  "verdict": "same",
+  "slug": "new-years-eve-1993-live-at-worcester-centrum",
+  "why": "New Year's Eve 1993: Live at Worcester Centrum.",
+  "date": "2026-12-19"
+ },
+ "https://musicbrainz.org/release-group/e7748a1d-7150-40b0-96eb-52d3e516935d": {
+  "verdict": "same",
+  "slug": "phish-walnut-creek",
+  "why": "The Walnut Creek DVD (1997-07-22).",
+  "date": "2026-12-19"
+ },
+ "https://musicbrainz.org/release-group/02ac0515-016a-3130-8436-2bd260ea8d48": {
+  "verdict": "same",
+  "slug": "bonus-rockin-the-rhein-bonus-cd-academy-of-music",
+  "why": "The Rockin' The Rhein bonus CD.",
+  "date": "2026-12-19"
  }
 }

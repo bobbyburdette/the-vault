@@ -47,4 +47,17 @@ Rules:
 - Never read or use the private repo `the-vault-data`.
 - No em dashes.
 
-The monthly deep recheck against deaddisc.com and Wikipedia is not built yet. Clifford Ball "Flatbed Jam" is on hold for it.
+## Monthly deep check
+
+`python3 tools/deep_check.py --out report.md` runs on the first Sunday of each month, after the weekly check. It reads only and never changes the catalog. It takes about 4 minutes, most of it waiting on MusicBrainz.
+
+Sources, all reference lists that only flag:
+- deaddisc.com: Grateful Dead albums, compilations, Record Store Day, videos, singles, and promo and bonus discs.
+- phish.net: Phish studio, live, LivePhish and DVD releases.
+- MusicBrainz: both bands' official releases, physical formats only. It throttles cloud machines, so it is read slowly; if it still fails, the report says it was skipped and next month tries again.
+
+Wikipedia is not read: it rate-limits cloud machines. dead.net, rhino.com, phish.com and the Discogs website block bots.
+
+Left out without asking (counted in the report): other artists, digital-only, samplers, promo copies of albums, single shows from a box the catalog tracks as one title (Europe '72, Spring 1990), pressings released only outside the US, and Phish show CDs or tapes.
+
+Answers go in `tools/source_decisions.json` like the weekly ones. A list page with several releases on it (the deaddisc videos page) keys each one as `link#title`.
