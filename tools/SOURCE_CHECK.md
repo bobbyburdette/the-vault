@@ -66,6 +66,8 @@ Answers go in `tools/source_decisions.json` like the weekly ones. A list page wi
 
 `python3 tools/cover_check.py --out covers.md` runs right after the deep check. It reads only and saves nothing. It looks for real art for every card that has none of its own yet: cards showing a drawn cover, cards with no cover, and bonus discs showing their album's cover. It uses the same MusicBrainz and Cover Art Archive search as `tools/fetch_covers.py`, plus Phish Dry Goods for Phish. Circulating shows are skipped. It takes a few minutes, but up to 30 when MusicBrainz is throttling, so run it in the background with a long timeout and let it finish; the report says if lookups failed. Each find lists the MusicBrainz page and a link to the art, so Bobby can look before he answers.
 
+Standing rule from Bobby (Dec 19, 2026): always use a real photo over a generated one. A find that replaces a drawn cover needs no yes: save it with the fetch tool, look at the saved image, and if it is the right release, approve it, push, and list it in the summary as done. If it does not look right, do not use it; ask him instead. Finds for other cards (a bonus disc showing its album's cover, a card with no cover) still wait for his yes.
+
 On a yes: `python3 tools/fetch_covers.py SLUG ...` saves it as "auto". Look at the saved image yourself before approving: a cover that does not match the title is a no, whatever the score. Then set its `review` to `approved` in `data/covers.json`, bump `covers.json?v=` in `app.js` and `app.js?v=` in `index.html`, run the checks, and push.
 
 On a no: `python3 tools/cover_check.py --decline SLUG SOURCE_URL` records it in `data/covers.json`, and that art is never offered again.

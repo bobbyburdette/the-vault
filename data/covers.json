@@ -329,6 +329,16 @@
   "file": "/covers/bonus-daves-picks-bonus-cd-2026.webp",
   "review": "approved"
  },
+ "bonus-farmhouse-japanese-bonus-7": {
+  "source": "drygoods",
+  "sourceUrl": "https://drygoods.phish.com/products/farmhouse-japanese-7-bonus-vinyl",
+  "art": "https://drygoods.phish.com/cdn/shop/files/PHJPFH23.jpg?v=1763487606",
+  "matched": "Phish Farmhouse Japanese 7\" Bonus Vinyl | Phish Dry Goods",
+  "score": null,
+  "file": "/covers/bonus-farmhouse-japanese-bonus-7.webp",
+  "review": "approved",
+  "owned": false
+ },
  "bonus-road-trips-2011-bonus-disc": {
   "source": "generated",
   "style": "poster",
@@ -380,6 +390,16 @@
   "style": "poster",
   "file": "/covers/bonus-searching-for-the-sound-bonus-cd.webp",
   "review": "approved"
+ },
+ "bonus-the-clifford-ball-flatbed-jam-lp": {
+  "source": "drygoods",
+  "sourceUrl": "https://drygoods.phish.com/products/the-clifford-ball-flatbed-jam-vinyl-lp",
+  "art": "https://drygoods.phish.com/cdn/shop/files/FlatbedJam_SQ_62cac134-a019-4d22-976f-f31e841eb195.jpg?v=1763568188",
+  "matched": "Phish The Clifford Ball Flatbed Jam Vinyl LP | Phish Dry Goods",
+  "score": null,
+  "file": "/covers/bonus-the-clifford-ball-flatbed-jam-lp.webp",
+  "review": "approved",
+  "owned": false
  },
  "boston-garden-may-7-1977": {
   "file": "/covers/boston-garden-may-7-1977.webp",
