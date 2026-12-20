@@ -628,7 +628,7 @@ async function discogsTests(browser, B) {
   // One record at a time. Card 1: close name, one likely album, two covers side by side.
   let c = await A.p.card();
   check('discogs: first card asks about the close name', c.kind === 'dq-same' && c.step === '1 of 7' && c.q === 'Same record?' && /Your copy/.test(c.text) && /In the Vault/.test(c.text)
-    && /Why it's asking: The names start the same/.test(c.text) && /Yes fills in Jan 1, 2021, the day you added it to Discogs\. No sends it to Not in the Vault\./.test(c.text), JSON.stringify(c));
+    && /Why it's asking: the names start the same/.test(c.text) && /Yes fills in Jan 1, 2021, the day you added it to Discogs\. No sends it to Not in the Vault\./.test(c.text), JSON.stringify(c));
   check('discogs: your copy shows its Discogs picture', (await A.p.$$eval('#dg-body .dq-pair img.dq-cover', els => els.map(e => e.complete && e.naturalWidth > 0))).join() === 'true,true');
   check('discogs: nothing to go back to on the first card', await A.p.isHidden('#dg-body [data-dq="back"]'));
   await A.p.screenshot({ path: path.join(SHOTS, 'discogs-card-same-desktop.png') });

@@ -1630,7 +1630,7 @@ function dqCard(x, done, total) {
   const btns = (yes, no) => `<div class="dq-btns"><button type="button" class="dq-go" data-dq="yes">${yes}</button><button type="button" data-dq="no">${no}</button></div>`;
   const kicker = k => `<p class="dq-kicker">${k}</p>`;
   const yours = `<a href="${dgRelease(x.rid)}" target="_blank" rel="noopener">${esc(x.title)}</a>`;
-  const why = (label, text) => (text ? `<p class="dq-why"><b>${label}</b> ${esc(text)}</p>` : '');
+  const why = (label, text) => (text ? `<p class="dq-why"><b>${label}</b> ${esc(text.charAt(0).toLowerCase() + text.slice(1))}</p>` : '');
   let body;
   if (x.kind === 'same') {
     const e = dgEffect(x, x.slug);
@@ -1670,7 +1670,7 @@ function dqCard(x, done, total) {
   } else {
     body = `${kicker('On your Discogs')}${dqPic(x.img, x.title)}
       <p class="dq-title">${yours}</p><p class="dq-meta">${dgFmt(x.fmts)} ${x.band === 'dead' ? 'Grateful Dead' : 'Phish'}${esc(dgYear(x))}</p>
-      ${why('Closest match:', x.why)}
+      ${why("Why it's here:", x.why)}
       <h2 class="dq-q" id="dg-title">The Vault doesn't have this one. Keep it on your own list?</h2>
       ${btns('Add to my finds', 'Leave it off')}
       <p class="dq-fine">Finds are yours. They show in their own section and never count toward the official numbers.</p>`;
