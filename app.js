@@ -675,7 +675,6 @@ function renderEditor(slug) {
   if (!isOwner()) return renderDetails(slug);
   const t = cardFor(slug).t, base = BASE[slug] || {};
   const cover = artOf(t);
-  const changed = !t.isCustom && STORE.tracking[slug] ? Object.keys(STORE.tracking[slug]).length : 0;
   const facts = [
     ['Released', [t.releaseLabel || t.releaseYear, t.label].filter(Boolean).join(' · ')],
     ['Recorded', [t.concertLabel, t.venue].filter(Boolean).join(' · ')],
@@ -739,8 +738,7 @@ function renderEditor(slug) {
       ${facts.length ? `<section class="ed-group ed-facts"><h3>About this release</h3><dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
         ${(t.sources || []).length ? `<p class="ed-sources">${t.sources.map(u => { try { return `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(new URL(u).hostname.replace(/^www\./, ''))}</a>`; } catch { return ''; } }).join('')}</p>` : ''}</section>` : ''}
       <footer class="ed-foot">
-        <span>${changed ? `${changed} change${changed > 1 ? 's' : ''} from the catalog · ` : ''}${syncKey() ? 'Saves here and syncs' : 'Saved in this browser'}</span>
-        ${changed ? '<button type="button" class="ed-reset" data-reset>Reset to catalog</button>' : ''}
+        <span>${syncKey() ? 'Saves here and syncs' : 'Saved in this browser'}</span>
         ${t.isCustom ? '<button type="button" class="ed-reset ed-delete" data-delete>Delete this find</button>' : ''}
       </footer>
     </div>`;
@@ -821,14 +819,6 @@ function wireEditor() {
   const wrap = $('#editor-wrap');
   wrap.addEventListener('click', e => {
     if (e.target === wrap || e.target.closest('[data-close]')) return closeEditor();
-    if (e.target.closest('[data-reset]')) {
-      markDirty(editing, Object.keys(STORE.tracking[editing] || {}));
-      delete STORE.tracking[editing];
-      saveStore();
-      queueSync();
-      refreshTitle(editing);
-      return toast('Back to the catalog version.');
-    }
     const fb = e.target.closest('[data-fmt]');
     if (fb) return toggleFindFormat(editing, fb.dataset.fmt);
     const del = e.target.closest('[data-delete]');

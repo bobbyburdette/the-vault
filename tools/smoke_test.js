@@ -159,8 +159,12 @@ server.listen(0, async () => {
       const dp8 = ex.titles.find(t => t.slugKey === 'dicks-picks-volume-8');
       check(`${name} export round-trips`, ex.titles.length === 399 && dp8.cdStatus === 'have' && dp8.pricePaid === '24' && Array.isArray(ex.excluded));
       await p.click('.card[data-slug="dicks-picks-volume-8"]'); await p.waitForTimeout(300);
-      await p.click('#editor [data-reset]'); await p.waitForTimeout(200);
-      check(`${name} reset to catalog`, (await num('official-have')) === '52');
+      const foot = await p.textContent('#editor .ed-foot');
+      check(`${name} no Reset button or change count`, !(await p.$('#editor [data-reset]')) && !/from the catalog/.test(foot) && /Saves here and syncs|Saved in this browser/.test(foot), foot);
+      // Take the edit back out of storage so the import below has something to bring back.
+      await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('vault-v1')); delete s.tracking['dicks-picks-volume-8']; localStorage.setItem('vault-v1', JSON.stringify(s)); });
+      await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(800);
+      check(`${name} back to the catalog numbers`, (await num('official-have')) === '52');
       await p.keyboard.press('Escape'); await p.waitForTimeout(300);
       await p.setInputFiles('#import-file', exported); await p.waitForTimeout(400);
       const preview = await p.textContent('#import-body');
