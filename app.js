@@ -1568,7 +1568,13 @@ function renderDgNotice() {
   const n = dg.plan ? dg.plan.todo : 0;
   b.hidden = !syncKey() || !(n || dg.note);
   b.classList.toggle('warn', !!dg.note);
-  b.innerHTML = dg.note ? `Discogs: ${esc(dg.note)}` : `<b>Discogs</b> ${n} thing${n === 1 ? '' : 's'} to review <span aria-hidden="true">&rarr;</span>`;
+  // Say what is waiting, because Apply only covers the checked rows. Albums to confirm and records it could not place
+  // each need their own answer.
+  const p = dg.plan || { haves: [], dates: [], check: [], unmatched: [] }, apply = p.haves.length + p.dates.length;
+  const plural = (k, one, many) => `${k} ${k === 1 ? one : many}`;
+  const parts = [apply && plural(apply, 'update to apply', 'updates to apply'), p.check.length && plural(p.check.length, 'album to confirm', 'albums to confirm'),
+    p.unmatched.length && plural(p.unmatched.length, "record it couldn't place", "records it couldn't place")].filter(Boolean);
+  b.innerHTML = dg.note ? `Discogs: ${esc(dg.note)}` : `<b>Discogs</b> ${parts.join(' · ')} <span aria-hidden="true">&rarr;</span>`;
 }
 
 const dgCover = slug => { const c = coverOf(slug); return c ? `<img src="${c}?v=1" alt="" width="44" height="44" loading="lazy">` : '<span class="dg-tile"></span>'; };
@@ -1603,7 +1609,18 @@ function renderDgReview() {
     <div class="ed-x"><button type="button" class="ed-close" data-dg="close" aria-label="Close"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
     <h2 id="dg-title">Discogs</h2>
     <p>${p.total} item${p.total === 1 ? '' : 's'} in your Discogs collection${p.other ? `, ${p.total - p.other} of them Dead or Phish on CD, vinyl or DVD` : ''}. Check what you want and press Apply. Nothing changes in the Vault until you do, and nothing is ever changed on Discogs.</p>
-    ${actionable ? '' : '<p class="dg-allset">The Vault already matches Discogs for everything it can line up.</p>'}
+    ${actionable || p.check.length || p.unmatched.length ? '' : '<p class="dg-allset">The Vault already matches Discogs for everything it can line up.</p>'}
+    ${section('Same album?', p.check, x => x.alts.length > 1 ? `
+      <div class="dg-row dg-pick"><span class="dg-tile ${x.band}"></span>
+        <div class="dg-main"><span class="dg-sub">On Discogs you own: <a href="${dgRelease(x.rid)}" target="_blank" rel="noopener">${esc(x.title)}</a> ${dgFmt(x.fmts)}${esc(dgYear(x))}</span><b>Which Vault album is it?</b>
+          <div class="dg-btns dg-alts">${x.alts.map(s => `<button type="button" data-dg-same="${esc(x.rid)}" data-slug="${esc(s)}">${esc(titleOf(s))}</button>`).join('')}<button type="button" data-dg-not="${esc(x.rid)}">None of these</button></div></div></div>` : `
+      <div class="dg-row">${dgCover(x.slug)}
+        <div class="dg-main"><span class="dg-sub">On Discogs you own: <a href="${dgRelease(x.rid)}" target="_blank" rel="noopener">${esc(x.title)}</a> ${dgFmt(x.fmts)}${esc(dgYear(x))}</span><span class="dg-sub">In the Vault:</span><b>${esc(titleOf(x.slug))}</b></div>
+        <div class="dg-btns"><button type="button" data-dg-same="${esc(x.rid)}" data-slug="${esc(x.slug)}">Yes, same record</button><button type="button" data-dg-not="${esc(x.rid)}">No, different</button></div></div>`, { hint: 'Apply does not cover these: answer each one. The names are close but not close enough to be sure. Yes links your Discogs copy to that Vault album (anything to mark Have still waits for Apply). No moves it to Could not match these. Answers are remembered on every device.' })}
+    ${section('Could not match these', p.unmatched, x => `
+      <div class="dg-row"><span class="dg-tile ${x.band}"></span>
+        <div class="dg-main"><b><a href="${dgRelease(x.rid)}" target="_blank" rel="noopener">${esc(x.title)}</a></b><span class="dg-sub">${x.band === 'dead' ? 'Grateful Dead' : 'Phish'} ${dgFmt(x.fmts)}${esc(dgYear(x))}${x.why ? ` · ${esc(x.why)}` : ''}</span></div>
+        <div class="dg-btns"><button type="button" data-dg-find="${esc(x.rid)}">Add as a find</button><button type="button" data-dg-ignore="${esc(x.rid)}">Ignore</button></div></div>`, { hint: 'Apply does not cover these: pick Add as a find or Ignore for each one and the notice clears. They are Dead and Phish records the Vault could not place, usually because it has them under a very different name. Your answer is remembered on every device.' })}
     ${section('Mark as Have', p.haves.map(x => ({ ...x, kind: 'have' })), x => row(x, `<b>${esc(x.title)}</b><span class="dg-sub"><span class="dg-chip">${FMT[x.f]}</span> ${esc(STATUS_LABEL[x.from] || 'Not tracked')} <i>&rarr;</i> Have · <a href="${dgRelease(x.rid)}" target="_blank" rel="noopener">your copy</a> · <button type="button" class="dg-link" data-dg-wrong="${esc(x.rid)}">wrong album</button></span>`),
       { hint: p.haves.length > 1 ? all('have') : '' })}
     ${section('Fill in date acquired', p.dates.map(x => ({ ...x, kind: 'date' })), x => row(x, `<b>${esc(x.title)}</b><span class="dg-sub">Added to Discogs ${esc(dgDay(x.date))}</span>`),
@@ -1618,17 +1635,6 @@ function renderDgReview() {
     </ul>
     <p class="dg-hint">Anything left unchecked when you press Apply is remembered as a no and will not be suggested again.</p>
     <div class="imp-actions dg-apply"><button type="button" class="imp-go" data-dg="apply">${picked.length ? `Apply ${picked.length} change${picked.length === 1 ? '' : 's'}` : "Don't suggest these again"}</button></div>` : ''}
-    ${section('Same album?', p.check, x => x.alts.length > 1 ? `
-      <div class="dg-row dg-pick"><span class="dg-tile ${x.band}"></span>
-        <div class="dg-main"><span class="dg-sub">On Discogs you own: <a href="${dgRelease(x.rid)}" target="_blank" rel="noopener">${esc(x.title)}</a> ${dgFmt(x.fmts)}${esc(dgYear(x))}</span><b>Which Vault album is it?</b>
-          <div class="dg-btns dg-alts">${x.alts.map(s => `<button type="button" data-dg-same="${esc(x.rid)}" data-slug="${esc(s)}">${esc(titleOf(s))}</button>`).join('')}<button type="button" data-dg-not="${esc(x.rid)}">None of these</button></div></div></div>` : `
-      <div class="dg-row">${dgCover(x.slug)}
-        <div class="dg-main"><span class="dg-sub">On Discogs you own: <a href="${dgRelease(x.rid)}" target="_blank" rel="noopener">${esc(x.title)}</a> ${dgFmt(x.fmts)}${esc(dgYear(x))}</span><span class="dg-sub">In the Vault:</span><b>${esc(titleOf(x.slug))}</b></div>
-        <div class="dg-btns"><button type="button" data-dg-same="${esc(x.rid)}" data-slug="${esc(x.slug)}">Yes, same record</button><button type="button" data-dg-not="${esc(x.rid)}">No, different</button></div></div>`, { hint: 'The names are close but not close enough to be sure. Yes links your Discogs copy to that Vault album (anything to mark Have still waits for Apply). No moves it to Could not match these. Answers are remembered on every device.' })}
-    ${section('Could not match these', p.unmatched, x => `
-      <div class="dg-row"><span class="dg-tile ${x.band}"></span>
-        <div class="dg-main"><b><a href="${dgRelease(x.rid)}" target="_blank" rel="noopener">${esc(x.title)}</a></b><span class="dg-sub">${x.band === 'dead' ? 'Grateful Dead' : 'Phish'} ${dgFmt(x.fmts)}${esc(dgYear(x))}${x.why ? ` · ${esc(x.why)}` : ''}</span></div>
-        <div class="dg-btns"><button type="button" data-dg-find="${esc(x.rid)}">Add as a find</button><button type="button" data-dg-ignore="${esc(x.rid)}">Ignore</button></div></div>`, { hint: 'Dead and Phish records the Vault could not place, usually because it has them under a very different name. Ignored items stay ignored on every device.' })}
     ${section('Have in the Vault, not on Discogs', p.missing, x => `
       <div class="dg-row">${dgCover(x.slug)}<div class="dg-main"><b>${esc(x.title)}</b><span class="dg-sub"><span class="dg-chip">${FMT[x.f]}</span> marked Have here</span></div></div>`,
       { open: !p.haves.length && !p.dates.length && !p.check.length && !p.unmatched.length, hint: 'Just a heads up. Nothing here gets removed. Add them on Discogs, or fix the status in the Vault.' })}

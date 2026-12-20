@@ -601,7 +601,9 @@ async function discogsTests(browser, B) {
   await A.p.fill('#dg-token', DG_TOKEN); await A.p.click('#dg-go');
   await A.p.waitForSelector('#dg-wrap:not([hidden])', { timeout: 8000 }); await A.p.waitForTimeout(300);
   const secs = await A.p.secs();
-  check('discogs: review sorts the collection', secs.join('|') === 'Mark as Have 3|Fill in date acquired 3|Dates from your Discogs entry days 2|Same album? 2|Could not match these 2|Have in the Vault, not on Discogs 58', secs.join('|'));
+  check('discogs: review sorts the collection', secs.join('|') === 'Same album? 2|Could not match these 2|Mark as Have 3|Fill in date acquired 3|Dates from your Discogs entry days 2|Have in the Vault, not on Discogs 58', secs.join('|'));
+  const notice = (await A.p.textContent('#dg-notice')).replace(/\s+/g, ' ').trim();
+  check('discogs: notice says what is waiting', notice === "Discogs 6 updates to apply · 2 albums to confirm · 2 records it couldn't place →", notice);
   check('discogs: review shows the count change', /52 of 462\s*→\s*55 of 462/.test(await A.p.textContent('#dg-body .imp-counts')), await A.p.textContent('#dg-body .imp-counts'));
   check('discogs: every page of the collection read', /12 items/.test(await A.p.textContent('#dg-body > p')), await A.p.textContent('#dg-body > p'));
   const byDate = await A.p.evaluate(() => { dgBuildIndex(currentTitles()); return [
@@ -670,7 +672,7 @@ async function discogsTests(browser, B) {
   await M.p.goto(B + '/#k=good-key', { waitUntil: 'networkidle' }); await M.p.settle();
   await M.p.waitForSelector('#dg-notice:not([hidden])', { timeout: 8000 });
   check('discogs: phone gets the token from sync', (await M.p.textContent('#dg-open')).trim() === 'Discogs');
-  check('discogs: phone notice counts what is left', /2 things to review/.test(await M.p.textContent('#dg-notice')), await M.p.textContent('#dg-notice'));
+  check('discogs: phone notice counts what is left', (await M.p.textContent('#dg-notice')).replace(/\s+/g, ' ').trim() === 'Discogs 2 updates to apply →', await M.p.textContent('#dg-notice'));
   await M.p.screenshot({ path: path.join(SHOTS, 'discogs-notice-mobile.png') });
   await M.p.click('#dg-notice'); await M.p.waitForSelector('#dg-wrap:not([hidden])'); await M.p.waitForTimeout(300);
   const fits = await M.p.$eval('#dg-body', e => e.scrollWidth <= e.clientWidth && e.getBoundingClientRect().right <= innerWidth);
