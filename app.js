@@ -1332,10 +1332,10 @@ function wireSync() {
 }
 
 // Discogs. Reads your Discogs collection and lines it up with the Vault. It only ever reads from Discogs,
-// and nothing in the Vault changes until you approve it on the review screen. Your Discogs token is kept
+// and nothing in the Vault changes until you answer for it, one record at a time. Your Discogs token is kept
 // with your private data, so you enter it once and every logged-in device has it.
 const DG = { api: 'https://api.discogs.com', web: 'https://www.discogs.com', tokens: 'https://www.discogs.com/settings/developers' };
-const dg = { busy: false, checked: false, plan: null, items: null, sel: {}, note: '' };
+const dg = { busy: false, checked: false, plan: null, items: null, sess: null, note: '' };
 const dgToken = () => (STORE.discogs && STORE.discogs.token) || '';
 const dgData = () => { const d = (STORE.discogs ||= { token: '', user: '', links: {}, picks: {} }); d.picks ||= {}; d.links ||= {}; d.no ||= {}; return d; };
 
@@ -1440,7 +1440,8 @@ function dgMatch(bi, band, fmts) {
   const mine = dgIndex.words.filter(x => x.t.band === band);
   const dForms = dgForms(bi.title);
   const fits = x => fmts.some(f => formats(x.t).includes(f));
-  const choose = (list, sure) => { const fit = list.filter(fits), use = fit.length ? fit : list; return { slug: use[0].t.slugKey, sure: sure && use.length === 1, alts: use.slice(0, 6).map(x => x.t.slugKey) }; };
+  const choose = (list, sure, why = '') => { const fit = list.filter(fits), use = fit.length ? fit : list;
+    return { slug: use[0].t.slugKey, sure: sure && use.length === 1, alts: use.slice(0, 6).map(x => x.t.slugKey), why: use.length > 1 ? 'The Discogs title fits more than one Vault album.' : why }; };
   // 0. A title that is only the band name could be the debut or a self-titled later album
   // (Discogs calls Skull and Roses just "Grateful Dead"), so it always asks unless there is one candidate.
   if (dgOnlyBand(dForms[0])) {
@@ -1464,7 +1465,7 @@ function dgMatch(bi, band, fmts) {
       // "Live at the Fillmore East 2-11-69"). Several from that day need the first two words to agree.
       const shared = x => { const d = new Set(dForms.flat().filter(w => !/^\d+$/.test(w) && !BAND_WORDS.flat().includes(w) && !FILLER.includes(w))); return x.forms.flat().some(w => d.has(w)); };
       const named = sameDay.length === 1 ? sameDay.filter(shared) : sameDay.filter(x => lead(x) >= 2);
-      return named.length ? choose(named, true) : choose(sameDay, false);
+      return named.length ? choose(named, true) : choose(sameDay, false, 'Same show date, but the names are different.');
     }
   }
   // 4. Titles that start the same way: "Dave's Picks, Volume 1" and "Dave's Picks Volume 1: Mosque, Richmond, VA".
@@ -1486,8 +1487,7 @@ function dgMatch(bi, band, fmts) {
   if (!cands.length) return null;
   cands.sort((a, b) => b.k - a.k);
   const top = cands.filter(c => c.k === cands[0].k).map(c => c.x);
-  const m = choose(top, cands[0].k >= 3 && cands[0].digit);
-  return m;
+  return choose(top, cands[0].k >= 3 && cands[0].digit, 'The names start the same, but they do not fully match.');
 }
 
 const BULK_DAY = 5; // this many albums added to Discogs on one day looks like the day you entered your collection
@@ -1502,19 +1502,20 @@ function dgPlan(items) {
     const bi = it.basic_information || {}, rid = String(it.id || bi.id || '');
     const band = dgBand(bi), fmts = dgFormats(bi);
     if (!band || !fmts.length) { plan.other++; continue; }
-    const row = { rid, title: bi.title || '', year: bi.year || '', band, fmts, date: String(it.date_added || '').slice(0, 10) };
+    const img = /^https:\/\//.test(bi.cover_image || '') ? bi.cover_image : /^https:\/\//.test(bi.thumb || '') ? bi.thumb : '';
+    const row = { rid, title: bi.title || '', year: bi.year || '', band, fmts, img, date: String(it.date_added || '').slice(0, 10) };
     const pick = d.picks[rid];
     if (pick === 'ignore') { plan.ignored++; continue; }
     const m = pick === 'none' ? null : pick && by[pick] ? { slug: pick, sure: true, alts: [pick] } : dgMatch(bi, band, fmts);
     if (!m) { plan.unmatched.push(row); continue; }
     const t = by[m.slug], usable = fmts.filter(f => formats(t).includes(f));
     if (!usable.length) { plan.unmatched.push({ ...row, near: t.title, why: `Closest is ${t.title}, which the Vault tracks on ${formats(t).map(f => FMT[f]).join(' and ')} only.` }); continue; }
-    if (!m.sure) { plan.check.push({ ...row, slug: m.slug, alts: m.alts }); continue; }
+    if (!m.sure) { plan.check.push({ ...row, slug: m.slug, alts: m.alts, why: m.why }); continue; }
     for (const f of usable) {
       covered.add(`${m.slug}:${f}`);
       (plan.links[m.slug] ||= {})[f] ||= rid;
       const k = `have:${m.slug}:${f}`;
-      if (statusOf(t, f) !== 'have' && !seen.has(k) && !d.no[k]) { seen.add(k); plan.haves.push({ slug: m.slug, f, from: statusOf(t, f), rid, title: t.title }); }
+      if (statusOf(t, f) !== 'have' && !seen.has(k) && !d.no[k]) { seen.add(k); plan.haves.push({ slug: m.slug, f, from: statusOf(t, f), rid, title: t.title, added: row.date }); }
     }
     const pool = perDay[row.date] >= BULK_DAY ? bulk : real;
     if (row.date && (!pool[m.slug] || row.date < pool[m.slug])) pool[m.slug] = row.date;
@@ -1526,8 +1527,9 @@ function dgPlan(items) {
     else plan.entry.push({ slug, date: bulk[slug], title: by[slug].title, n: perDay[bulk[slug]] });
   }
   for (const t of titles) for (const f of isExtra(t) ? [] : formats(t)) if (statusOf(t, f) === 'have' && !covered.has(`${t.slugKey}:${f}`)) plan.missing.push({ slug: t.slugKey, f, title: t.title });
-  // Entry-day dates sit quietly in the review; they never raise the notice.
-  plan.todo = plan.haves.length + plan.dates.length + plan.check.length + plan.unmatched.length;
+  // Entry-day dates are not asked about: they are when you typed the collection in, not when you got it.
+  plan.perDay = perDay;
+  plan.todo = dgQueue(plan).length;
   return plan;
 }
 
@@ -1568,116 +1570,225 @@ function renderDgNotice() {
   const n = dg.plan ? dg.plan.todo : 0;
   b.hidden = !syncKey() || !(n || dg.note);
   b.classList.toggle('warn', !!dg.note);
-  // Say what is waiting, because Apply only covers the checked rows. Albums to confirm and records it could not place
-  // each need their own answer.
-  const p = dg.plan || { haves: [], dates: [], check: [], unmatched: [] }, apply = p.haves.length + p.dates.length;
-  const plural = (k, one, many) => `${k} ${k === 1 ? one : many}`;
-  const parts = [apply && plural(apply, 'update to apply', 'updates to apply'), p.check.length && plural(p.check.length, 'album to confirm', 'albums to confirm'),
-    p.unmatched.length && plural(p.unmatched.length, "record it couldn't place", "records it couldn't place")].filter(Boolean);
-  b.innerHTML = dg.note ? `Discogs: ${esc(dg.note)}` : `<b>Discogs</b> ${parts.join(' · ')} <span aria-hidden="true">&rarr;</span>`;
+  b.innerHTML = dg.note ? `Discogs: ${esc(dg.note)}` : `<b>Discogs</b> ${n} record${n === 1 ? '' : 's'} to go through <span aria-hidden="true">&rarr;</span>`;
 }
 
 const dgCover = slug => { const c = coverOf(slug); return c ? `<img src="${c}?v=1" alt="" width="44" height="44" loading="lazy">` : '<span class="dg-tile"></span>'; };
 const dgFmt = fmts => fmts.map(f => `<span class="dg-chip">${FMT[f]}</span>`).join('');
 const dgRelease = rid => `${DG.web}/release/${rid}`;
 const dgYear = r => (r.year && r.year !== 0 ? ` · ${r.year}` : '');
-
-// Rows you can include or leave out. Entry-day dates start unchecked; everything else starts checked.
-const dgKey = x => `${x.kind}:${x.slug}:${x.f || ''}`;
-const dgOn = x => (dgKey(x) in dg.sel ? dg.sel[dgKey(x)] : x.kind !== 'entry');
-const dgRows = p => [...p.haves.map(x => ({ ...x, kind: 'have' })), ...p.dates.map(x => ({ ...x, kind: 'date' })), ...p.entry.map(x => ({ ...x, kind: 'entry' }))];
 const dgDay = date => new Date(date + 'T12:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+const dgShortDay = date => new Date(date + 'T12:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+const dgTitleOf = slug => (cardFor(slug) ? cardFor(slug).t.title : slug);
+const dgAnd = list => (list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}` : list.join(''));
+
+// One question at a time. Each record that needs you becomes one card, in this order: names that are close but not
+// sure, albums to mark owned (the date rides along), dates for albums you already own, then records the Vault does
+// not have. Every answer saves right away and Back undoes the last one.
+function dgQueue(p, skip = new Set()) {
+  const dateOf = Object.fromEntries(p.dates.map(x => [x.slug, x.date])), haves = {}, q = [];
+  for (const x of p.check) q.push({ ...x, key: `check:${x.rid}`, kind: x.alts.length > 1 ? 'which' : 'same' });
+  for (const x of p.haves) {
+    const h = haves[x.slug] ||= { key: `have:${x.slug}`, kind: 'have', slug: x.slug, title: x.title, rid: x.rid, added: x.added, from: x.from, fs: [], date: dateOf[x.slug] || '' };
+    h.fs.push(x.f);
+  }
+  q.push(...Object.values(haves));
+  for (const x of p.dates) if (!haves[x.slug]) q.push({ ...x, key: `date:${x.slug}`, kind: 'date' });
+  for (const x of p.unmatched) q.push({ ...x, key: `find:${x.rid}`, kind: 'find' });
+  return q.filter(x => !skip.has(x.key));
+}
+
+// One sitting with the cards: what was answered (so Back can undo it) and what was skipped. Closing ends it,
+// so anything skipped comes back next time.
+const dgSession = () => (dg.sess ||= { skip: new Set(), hist: [], start: counts(currentTitles()) });
+const dgTally = () => (dg.sess ? dg.sess.hist : []).reduce((t, h) => { for (const k in h.did || {}) t[k] = (t[k] || 0) + h.did[k]; return t; }, {});
+
+// What Yes would change, worked out the same way the plan does, so the card can say it before you tap.
+function dgEffect(x, slug) {
+  const t = cardFor(slug).t, d = dgData();
+  const fs = x.fmts.filter(f => formats(t).includes(f) && statusOf(t, f) !== 'have' && !d.no[`have:${slug}:${f}`]);
+  const date = !t.dateAcquired && x.date && !(dg.plan.perDay[x.date] >= BULK_DAY) && !d.no[`date:${slug}`] ? x.date : '';
+  return { t, fs, date };
+}
+
+// Your copy as Discogs pictures it. When there is no picture, or it will not load, the title stands in.
+const dqBlank = title => `<div class="dq-blank"><span>${esc(title)}</span></div>`;
+const dqPic = (src, title) => (src ? `<img class="dq-cover" src="${esc(src)}" alt="" referrerpolicy="no-referrer" data-title="${esc(title)}">` : dqBlank(title));
+const dqVault = slug => dqPic(coverOf(slug) ? `${coverOf(slug)}?v=1` : '', dgTitleOf(slug));
+const dqFormats = (fs, year) => esc([fs.map(f => FMT[f]).join(' + '), year].filter(Boolean).join(' · '));
+const DQ_CLOSE = '<div class="ed-x"><button type="button" class="ed-close" data-dg="close" aria-label="Close"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>';
 
 function renderDgReview() {
-  const p = dg.plan;
-  const picked = dgRows(p).filter(dgOn);
-  const next = { ...STORE, tracking: JSON.parse(JSON.stringify(STORE.tracking)), custom: STORE.custom.map(t => ({ ...t })) };
-  for (const x of picked) if (x.kind === 'have') {
-    const c = next.custom.find(t => t.slugKey === x.slug);
-    if (c) c[STATUS_FIELD[x.f]] = 'have'; else (next.tracking[x.slug] ||= {})[STATUS_FIELD[x.f]] = 'have';
+  const s = dgSession(), q = dgQueue(dg.plan, s.skip), x = q[0], body = $('#dg-body');
+  body.innerHTML = DQ_CLOSE + (x ? dqCard(x, s.hist.length, s.hist.length + q.length) : dqDone());
+  const shown = x ? x.key : 'done';
+  if (dg.shown !== shown) { dg.shown = shown; body.scrollTop = 0; ($('#dg-body .dq-go') || $('#dg-body .ed-close')).focus({ preventScroll: true }); }
+}
+
+function dqCard(x, done, total) {
+  const pct = Math.round(((done + 1) / total) * 100);
+  const btns = (yes, no) => `<div class="dq-btns"><button type="button" class="dq-go" data-dq="yes">${yes}</button><button type="button" data-dq="no">${no}</button></div>`;
+  const kicker = k => `<p class="dq-kicker">${k}</p>`;
+  const yours = `<a href="${dgRelease(x.rid)}" target="_blank" rel="noopener">${esc(x.title)}</a>`;
+  const why = (label, text) => (text ? `<p class="dq-why"><b>${label}</b> ${esc(text)}</p>` : '');
+  let body;
+  if (x.kind === 'same') {
+    const e = dgEffect(x, x.slug);
+    const said = [e.fs.length && `marks your ${dgAnd(e.fs.map(f => FMT[f]))} owned (the Vault has it as ${STATUS_LABEL[statusOf(e.t, e.fs[0])] || 'not tracked'})`,
+      e.date && `fills in ${dgDay(e.date)}, the day you added it to Discogs`].filter(Boolean);
+    body = `${kicker('On your Discogs')}
+      <div class="dq-pair">
+        <div><p>Your copy</p>${dqPic(x.img, x.title)}<span class="dq-cap">${yours}</span><span class="dq-sub">${dqFormats(x.fmts, x.year)}</span></div>
+        <div><p>In the Vault</p>${dqVault(x.slug)}<span class="dq-cap">${esc(e.t.title)}</span><span class="dq-sub">${dqFormats(formats(e.t), e.t.releaseYear)}</span></div>
+      </div>
+      ${why("Why it's asking:", x.why)}
+      <h2 class="dq-q" id="dg-title">Same record?</h2>
+      ${btns('Yes, same', 'No, different')}
+      <p class="dq-fine">${said.length ? `Yes ${dgAnd(said)}.` : 'Yes links your Discogs copy to it.'} No sends it to Not in the Vault.</p>`;
+  } else if (x.kind === 'which') {
+    body = `${kicker('On your Discogs')}
+      <div class="dq-head">${dqPic(x.img, x.title)}<div><p class="dq-title">${yours}</p><p class="dq-meta">${dgFmt(x.fmts)}${x.year ? ` ${esc(String(x.year))}` : ""}</p></div></div>
+      ${why("Why it's asking:", x.why)}
+      <h2 class="dq-q" id="dg-title">Which one do you have?</h2>
+      <div class="dq-pick">${x.alts.map(s => `<button type="button" data-dq="pick" data-slug="${esc(s)}">${dqVault(s)}<span>${esc(dgTitleOf(s))}</span></button>`).join('')}
+        <button type="button" class="none" data-dq="no">None of these</button></div>
+      <p class="dq-fine">Picking one marks it owned and fills in the date if it is blank. None of these sends it to Not in the Vault.</p>`;
+  } else if (x.kind === 'have') {
+    const t = cardFor(x.slug).t, lab = STATUS_LABEL[x.from] || 'Not tracked';
+    body = `${kicker('On your Discogs')}${dqVault(x.slug)}
+      <p class="dq-title"><a href="${dgRelease(x.rid)}" target="_blank" rel="noopener">${esc(t.title)}</a></p>
+      <p class="dq-meta">${dgFmt(x.fs)}${x.added ? ` Added to Discogs ${esc(dgDay(x.added))}` : ''}</p>
+      <h2 class="dq-q" id="dg-title">The Vault has ${x.fs.length > 1 ? `your ${dgAnd(x.fs.map(f => FMT[f]))}` : 'this'} as <b>${lab}</b>. Mark it owned?</h2>
+      ${btns('Yes, I own it', 'No')}
+      ${x.date ? `<p class="dq-fine">Date acquired fills in as ${esc(dgDay(x.date))}. Private, never on the public site.</p>` : ''}`;
+  } else if (x.kind === 'date') {
+    body = `${kicker('You own this')}${dqVault(x.slug)}
+      <p class="dq-title">${esc(dgTitleOf(x.slug))}</p><p class="dq-meta">No date acquired yet</p>
+      <h2 class="dq-q" id="dg-title">You added it to Discogs on <b>${esc(dgDay(x.date))}</b>. Use that as the day you got it?</h2>
+      ${btns(`Use ${esc(dgShortDay(x.date))}`, 'Leave blank')}
+      <p class="dq-fine">Private, never on the public site.</p>`;
+  } else {
+    body = `${kicker('On your Discogs')}${dqPic(x.img, x.title)}
+      <p class="dq-title">${yours}</p><p class="dq-meta">${dgFmt(x.fmts)} ${x.band === 'dead' ? 'Grateful Dead' : 'Phish'}${esc(dgYear(x))}</p>
+      ${why('Closest match:', x.why)}
+      <h2 class="dq-q" id="dg-title">The Vault doesn't have this one. Keep it on your own list?</h2>
+      ${btns('Add to my finds', 'Leave it off')}
+      <p class="dq-fine">Finds are yours. They show in their own section and never count toward the official numbers.</p>`;
   }
-  const before = counts(currentTitles()), after = counts(merged(CATALOG, next));
-  const line = (label, a, b) => `<li><span>${label}</span><b>${a}</b>${a !== b ? ` <i>&rarr;</i> <b class="new">${b}</b>` : ''}</li>`;
-  const box = x => `<button type="button" class="dg-check" role="checkbox" aria-checked="${dgOn(x)}" data-dg-toggle="${esc(dgKey(x))}" aria-label="Include ${esc(x.title)}"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
-  const all = kind => `<span class="dg-all"><button type="button" class="dg-link" data-dg-all="${kind}">Check all</button> · <button type="button" class="dg-link" data-dg-none="${kind}">Uncheck all</button></span>`;
-  const section = (title, list, body, { open = true, hint = '' } = {}) => list.length
-    ? `<details class="dg-sec" ${open ? 'open' : ''}><summary>${title} <span>${list.length}</span></summary>${hint ? `<p class="dg-hint">${hint}</p>` : ''}<div class="dg-list">${list.map(body).join('')}</div></details>` : '';
-  const row = (x, inner) => `<div class="dg-row${dgOn(x) ? '' : ' off'}">${dgCover(x.slug)}<div class="dg-main">${inner}</div>${box(x)}</div>`;
-  const actionable = p.haves.length + p.dates.length + p.entry.length;
-  const titleOf = slug => (cardFor(slug) ? cardFor(slug).t.title : slug);
-  $('#dg-body').innerHTML = `
-    <div class="ed-x"><button type="button" class="ed-close" data-dg="close" aria-label="Close"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
-    <h2 id="dg-title">Discogs</h2>
-    <p>${p.total} item${p.total === 1 ? '' : 's'} in your Discogs collection${p.other ? `, ${p.total - p.other} of them Dead or Phish on CD, vinyl or DVD` : ''}. Check what you want and press Apply. Nothing changes in the Vault until you do, and nothing is ever changed on Discogs.</p>
-    ${actionable || p.check.length || p.unmatched.length ? '' : '<p class="dg-allset">The Vault already matches Discogs for everything it can line up.</p>'}
-    ${section('Same album?', p.check, x => x.alts.length > 1 ? `
-      <div class="dg-row dg-pick"><span class="dg-tile ${x.band}"></span>
-        <div class="dg-main"><span class="dg-sub">On Discogs you own: <a href="${dgRelease(x.rid)}" target="_blank" rel="noopener">${esc(x.title)}</a> ${dgFmt(x.fmts)}${esc(dgYear(x))}</span><b>Which Vault album is it?</b>
-          <div class="dg-btns dg-alts">${x.alts.map(s => `<button type="button" data-dg-same="${esc(x.rid)}" data-slug="${esc(s)}">${esc(titleOf(s))}</button>`).join('')}<button type="button" data-dg-not="${esc(x.rid)}">None of these</button></div></div></div>` : `
-      <div class="dg-row">${dgCover(x.slug)}
-        <div class="dg-main"><span class="dg-sub">On Discogs you own: <a href="${dgRelease(x.rid)}" target="_blank" rel="noopener">${esc(x.title)}</a> ${dgFmt(x.fmts)}${esc(dgYear(x))}</span><span class="dg-sub">In the Vault:</span><b>${esc(titleOf(x.slug))}</b></div>
-        <div class="dg-btns"><button type="button" data-dg-same="${esc(x.rid)}" data-slug="${esc(x.slug)}">Yes, same record</button><button type="button" data-dg-not="${esc(x.rid)}">No, different</button></div></div>`, { hint: 'Apply does not cover these: answer each one. The names are close but not close enough to be sure. Yes links your Discogs copy to that Vault album (anything to mark Have still waits for Apply). No moves it to Could not match these. Answers are remembered on every device.' })}
-    ${section('Could not match these', p.unmatched, x => `
-      <div class="dg-row"><span class="dg-tile ${x.band}"></span>
-        <div class="dg-main"><b><a href="${dgRelease(x.rid)}" target="_blank" rel="noopener">${esc(x.title)}</a></b><span class="dg-sub">${x.band === 'dead' ? 'Grateful Dead' : 'Phish'} ${dgFmt(x.fmts)}${esc(dgYear(x))}${x.why ? ` · ${esc(x.why)}` : ''}</span></div>
-        <div class="dg-btns"><button type="button" data-dg-find="${esc(x.rid)}">Add as a find</button><button type="button" data-dg-ignore="${esc(x.rid)}">Ignore</button></div></div>`, { hint: 'Apply does not cover these: pick Add as a find or Ignore for each one and the notice clears. They are Dead and Phish records the Vault could not place, usually because it has them under a very different name. Your answer is remembered on every device.' })}
-    ${section('Mark as Have', p.haves.map(x => ({ ...x, kind: 'have' })), x => row(x, `<b>${esc(x.title)}</b><span class="dg-sub"><span class="dg-chip">${FMT[x.f]}</span> ${esc(STATUS_LABEL[x.from] || 'Not tracked')} <i>&rarr;</i> Have · <a href="${dgRelease(x.rid)}" target="_blank" rel="noopener">your copy</a> · <button type="button" class="dg-link" data-dg-wrong="${esc(x.rid)}">wrong album</button></span>`),
-      { hint: p.haves.length > 1 ? all('have') : '' })}
-    ${section('Fill in date acquired', p.dates.map(x => ({ ...x, kind: 'date' })), x => row(x, `<b>${esc(x.title)}</b><span class="dg-sub">Added to Discogs ${esc(dgDay(x.date))}</span>`),
-      { hint: `Only albums with no date yet. Dates you already entered are never touched. ${p.dates.length > 1 ? all('date') : ''}` })}
-    ${section('Dates from your Discogs entry days', p.entry.map(x => ({ ...x, kind: 'entry' })), x => row(x, `<b>${esc(x.title)}</b><span class="dg-sub">Added ${esc(dgDay(x.date))}, with ${x.n - 1} other${x.n === 2 ? '' : 's'} that day</span>`),
-      { open: false, hint: `You added ${BULK_DAY} or more albums to Discogs on these days, so the date is probably when you entered them, not when you bought them. Left unchecked. ${p.entry.length > 1 ? all('entry') : ''}` })}
-    ${actionable ? `<ul class="imp-counts">
-      ${line('Official have', `${before.have} of ${before.slots}`, `${after.have} of ${after.slots}`)}
-      ${line('Dead have', before.band.dead?.have ?? 0, after.band.dead?.have ?? 0)}
-      ${line('Phish have', before.band.phish?.have ?? 0, after.band.phish?.have ?? 0)}
-      ${line('Unofficial', `${before.unofficialHave} owned`, `${after.unofficialHave} owned`)}
-    </ul>
-    <p class="dg-hint">Anything left unchecked when you press Apply is remembered as a no and will not be suggested again.</p>
-    <div class="imp-actions dg-apply"><button type="button" class="imp-go" data-dg="apply">${picked.length ? `Apply ${picked.length} change${picked.length === 1 ? '' : 's'}` : "Don't suggest these again"}</button></div>` : ''}
-    ${section('Have in the Vault, not on Discogs', p.missing, x => `
-      <div class="dg-row">${dgCover(x.slug)}<div class="dg-main"><b>${esc(x.title)}</b><span class="dg-sub"><span class="dg-chip">${FMT[x.f]}</span> marked Have here</span></div></div>`,
-      { open: !p.haves.length && !p.dates.length && !p.check.length && !p.unmatched.length, hint: 'Just a heads up. Nothing here gets removed. Add them on Discogs, or fix the status in the Vault.' })}
-    <div class="imp-actions dg-foot"><button type="button" data-dg="close">Close</button></div>`;
+  return `<div class="dq-card dq-${x.kind}">
+    <div class="dq-top"><span class="dq-step">${done + 1} of ${total}</span><span class="dq-bar"><i style="width:${pct}%"></i></span></div>
+    ${body}
+    <div class="dq-nav"><button type="button" data-dq="back" ${done ? '' : 'disabled'}>Back</button><button type="button" data-dq="skip">Skip for now</button></div></div>`;
+}
+
+function dqDone() {
+  const p = dg.plan, s = dgSession(), did = dgTally(), now = counts(currentTitles());
+  const answered = s.hist.some(h => !h.skip), skipped = s.skip.size;
+  const line = (label, v) => (v ? `<li><span>${label}</span><b>${v}</b></li>` : '');
+  const music = p.total - p.other;
+  return `<div class="dq-card dq-done">
+    <h2 id="dg-title">${skipped ? 'Done for now' : 'All caught up'}</h2>
+    ${answered ? `<ul class="dq-sum">${line('Matched to the Vault', did.linked)}${line('Marked owned', did.owned)}${line('Dates filled in', did.dates)}${line('Added to finds', did.finds)}
+      <li><span>Official have</span><b>${s.start.have}${now.have !== s.start.have ? ` <i>&rarr;</i> <span class="new">${now.have}</span>` : ''}</b></li></ul>`
+      : skipped ? '' : '<p class="dq-ok">The Vault already matches Discogs for everything it can line up.</p>'}
+    ${skipped ? `<p>${skipped} skipped. ${skipped === 1 ? 'It comes' : 'They come'} back next time you open Discogs.</p>` : ''}
+    ${p.missing.length ? `<details class="dq-heads"><summary>${p.missing.length} marked Have here but not on your Discogs. <u>See them</u></summary>
+      <p class="dg-hint">Just a heads up. Nothing gets removed. Add them on Discogs, or fix the status in the Vault.</p>
+      <div class="dg-list">${p.missing.map(x => `<div class="dg-row">${dgCover(x.slug)}<div class="dg-main"><b>${esc(x.title)}</b><span class="dg-sub"><span class="dg-chip">${FMT[x.f]}</span> marked Have here</span></div></div>`).join('')}</div></details>` : ''}
+    <p class="dq-fine">${p.total} item${p.total === 1 ? '' : 's'} in your Discogs collection${p.other ? `, ${music} of them Dead or Phish on CD, vinyl or DVD` : ''}. Nothing is ever changed on Discogs.</p>
+    <div class="dq-btns one"><button type="button" class="dq-go" data-dg="close">Done</button></div></div>`;
 }
 
 let dgFocus = null;
 function openDgReview() {
   if (!dg.plan) return;
-  dgFocus = document.activeElement;
-  renderDgReview();
-  $('#dg-wrap').hidden = false;
+  const wrap = $('#dg-wrap');
+  if (wrap.hidden) { dgFocus = document.activeElement; dg.sess = null; dg.shown = null; }
+  wrap.hidden = false;
   document.body.classList.add('locked');
-  $('#dg-body').scrollTop = 0;
-  $('#dg-body .ed-close').focus({ preventScroll: true });
+  renderDgReview();
 }
 function closeDgReview() {
   if ($('#dg-wrap').hidden) return;
   $('#dg-wrap').hidden = true;
+  dg.sess = null; dg.shown = null;
   document.body.classList.remove('locked');
   if (dgFocus && document.contains(dgFocus)) dgFocus.focus({ preventScroll: true });
 }
 
-function dgApply() {
-  const p = dg.plan, d = dgData();
-  let n = 0;
-  for (const x of dgRows(p)) {
-    if (!dgOn(x)) { d.no[x.kind === 'have' ? `have:${x.slug}:${x.f}` : `date:${x.slug}`] = 1; continue; }
-    if (x.kind === 'have') writeField(x.slug, STATUS_FIELD[x.f], 'have'); else writeField(x.slug, 'dateAcquired', x.date);
-    n++;
-  }
-  dg.sel = {};
+// Every answer saves at once. Back puts things back the way they were, on every device: an undone answer is
+// written as blank rather than deleted, so the copy already synced cannot bring it back.
+function dqAnswer(x, act) {
+  const s = dgSession(), d = dgData();
+  const snap = JSON.stringify({ tracking: STORE.tracking, custom: STORE.custom, picks: d.picks, no: d.no, links: d.links });
+  const did = act();
+  s.hist.push({ key: x.key, snap, did });
   STORE.discogsDirty = true;
   saveStore();
   rebuildAll();
   queueSync();
   dgReplan();
-  const c = counts(currentTitles());
-  toast(n ? `Applied ${n} change${n === 1 ? '' : 's'} from Discogs. Official have is ${c.have} of ${c.slots}.` : 'Done. Those will not be suggested again.');
 }
 
-// Remember an answer about one Discogs item, on every device.
-function dgPick(rid, value) { dgData().picks[rid] = value; dgSave(); dgReplan(); }
+function dqBack() {
+  const s = dgSession(), h = s.hist.pop();
+  if (!h) return;
+  if (h.skip) { s.skip.delete(h.key); return renderDgReview(); }
+  const was = JSON.parse(h.snap), d = dgData();
+  for (const slug of new Set([...Object.keys(STORE.tracking), ...Object.keys(was.tracking)])) {
+    const now = STORE.tracking[slug] || {}, then = was.tracking[slug] || {};
+    if (JSON.stringify(now) !== JSON.stringify(then)) markDirty(slug, [...new Set([...Object.keys(now), ...Object.keys(then)])]);
+  }
+  if (JSON.stringify(STORE.custom) !== JSON.stringify(was.custom)) STORE.findsDirty = true;
+  STORE.tracking = was.tracking;
+  STORE.custom = was.custom;
+  for (const k of Object.keys(d.picks)) d.picks[k] = k in was.picks ? was.picks[k] : '';
+  for (const k of Object.keys(d.no)) d.no[k] = k in was.no ? was.no[k] : 0;
+  for (const [slug, l] of Object.entries(d.links)) for (const f of Object.keys(l)) l[f] = (was.links[slug] || {})[f] || '';
+  STORE.discogsDirty = true;
+  saveStore();
+  rebuildAll();
+  queueSync();
+  dgReplan();
+}
+
+// Link a Discogs record to a Vault album, then take what that turns up for it: owned and the date, if blank.
+function dqLink(x, slug) {
+  dgData().picks[x.rid] = slug;
+  dg.plan = dgPlan(dg.items);
+  let owned = 0, dates = 0;
+  for (const h of dg.plan.haves) if (h.slug === slug && h.rid === x.rid) { writeField(slug, STATUS_FIELD[h.f], 'have'); owned++; }
+  const dt = dg.plan.dates.find(h => h.slug === slug);
+  if (dt) { writeField(slug, 'dateAcquired', dt.date); dates++; }
+  return { linked: 1, owned, dates };
+}
+
+function dqDo(x, act, slug) {
+  const d = dgData(), yes = act === 'yes';
+  if (x.kind === 'same' || x.kind === 'which') {
+    if (act === 'pick' || (yes && x.kind === 'same')) return dqLink(x, slug || x.slug);
+    d.picks[x.rid] = 'none';
+    return {};
+  }
+  if (x.kind === 'have') {
+    if (!yes) { for (const f of x.fs) d.no[`have:${x.slug}:${f}`] = 1; if (x.date) d.no[`date:${x.slug}`] = 1; return {}; }
+    for (const f of x.fs) writeField(x.slug, STATUS_FIELD[f], 'have');
+    if (x.date) writeField(x.slug, 'dateAcquired', x.date);
+    return { owned: x.fs.length, dates: x.date ? 1 : 0 };
+  }
+  if (x.kind === 'date') {
+    if (!yes) { d.no[`date:${x.slug}`] = 1; return {}; }
+    writeField(x.slug, 'dateAcquired', x.date);
+    return { dates: 1 };
+  }
+  if (!yes) { d.picks[x.rid] = 'ignore'; return {}; }
+  const t = makeFind({ title: x.title, band: x.band, fmts: x.fmts, year: String(x.year || ''), recorded: '', status: 'have' });
+  if (x.date) t.dateAcquired = x.date;
+  STORE.custom.push(t);
+  STORE.findsDirty = true;
+  d.picks[x.rid] = t.slugKey;
+  return { finds: 1 };
+}
 
 function wireDiscogs() {
   const form = $('#dg-form'), note = $('#dg-note');
@@ -1708,27 +1819,14 @@ function wireDiscogs() {
   wrap.addEventListener('click', e => {
     if (e.target === wrap) return closeDgReview();
     const b = e.target.closest('button');
-    if (!b) return;
+    if (!b || b.disabled) return;
     const a = b.dataset;
-    if (a.dg === 'close') closeDgReview();
-    else if (a.dg === 'apply') dgApply();
-    else if (a.dgToggle) { const x = dgRows(dg.plan).find(r => dgKey(r) === a.dgToggle); if (x) { dg.sel[a.dgToggle] = !dgOn(x); renderDgReview(); } }
-    else if (a.dgAll || a.dgNone) { for (const x of dgRows(dg.plan)) if (x.kind === (a.dgAll || a.dgNone)) dg.sel[dgKey(x)] = !!a.dgAll; renderDgReview(); }
-    else if (a.dgSame) dgPick(a.dgSame, a.slug);
-    else if (a.dgNot || a.dgWrong) dgPick(a.dgNot || a.dgWrong, 'none');
-    else if (a.dgIgnore) dgPick(a.dgIgnore, 'ignore');
-    else if (a.dgFind) {
-      const r = dg.plan.unmatched.find(x => x.rid === a.dgFind);
-      if (!r) return;
-      const t = makeFind({ title: r.title, band: r.band, fmts: r.fmts, year: String(r.year || ''), recorded: '', status: 'have' });
-      if (r.date) t.dateAcquired = r.date;
-      STORE.custom.push(t);
-      STORE.findsDirty = true;
-      saveStore();
-      rebuildAll();
-      dgPick(r.rid, t.slugKey);
-      toast(`Added ${r.title} to your finds.`);
-    }
+    if (a.dg === 'close') return closeDgReview();
+    if (a.dq === 'back') return dqBack();
+    const x = a.dq && dg.plan && dgQueue(dg.plan, dgSession().skip)[0];
+    if (!x) return;
+    if (a.dq === 'skip') { const s = dgSession(); s.skip.add(x.key); s.hist.push({ key: x.key, skip: true }); renderDgReview(); }
+    else dqAnswer(x, () => dqDo(x, a.dq, a.slug));
   });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#dg-wrap').hidden) closeDgReview(); });
 }
@@ -1873,6 +1971,7 @@ function wireData() {
 document.addEventListener('error', e => {
   const img = e.target;
   if (!(img instanceof HTMLImageElement)) return;
+  if (img.classList.contains('dq-cover')) { img.outerHTML = dqBlank(img.dataset.title || ''); return; }
   const art = img.closest('.card .art');
   const c = art && cardFor(art.closest('.card').dataset.slug);
   if (c) { art.outerHTML = tileHtml(c.t); return; }
