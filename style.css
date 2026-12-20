@@ -473,3 +473,19 @@ html{overflow-x:hidden}
 .xsub{font:600 12px/1.3 var(--mono);letter-spacing:1.2px;text-transform:uppercase;color:var(--text);margin:26px 0 14px}
 .xsub em{font-style:normal;font-weight:400;color:var(--muted);letter-spacing:.4px;text-transform:none;margin-left:10px}
 .card.extra .chips{flex-wrap:wrap}
+
+/* Visitors browse read-only; a logged-in device is owner mode. GitHub is the real lock, this only shapes the page. */
+body:not(.owner) .owner-only{display:none !important}
+body.owner .visitor-only{display:none !important}
+.masthead{position:relative}
+.owner-pill{position:absolute;top:30px;right:0;display:inline-flex;align-items:center;gap:7px;font:500 11px/1 var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 10px}
+.owner-pill::before{content:'';width:7px;height:7px;border-radius:50%;background:#6ee7a0}
+.owner-pill.warn::before{background:#ffd166}
+.owner-pill:hover{color:var(--text);border-color:var(--text)}
+.site-foot{margin-top:40px;padding-top:14px;border-top:1px solid #1d1e1f;display:flex;flex-wrap:wrap;gap:12px}
+.site-foot #owner-login{all:unset;cursor:pointer;font:500 11px/1 var(--mono);letter-spacing:1.2px;text-transform:uppercase;color:#6b6d70;padding:8px 0}
+.site-foot #owner-login:hover,.site-foot #owner-login:focus-visible{color:var(--text)}
+.site-foot .login{border-top:0;padding-top:4px}
+.ro-chips{display:flex;flex-wrap:wrap;gap:8px}
+.ro-chips .chip{font-size:12px;padding:8px 11px}
+@media (max-width:650px){.owner-pill{top:64px}}

@@ -79,11 +79,12 @@ const setText = (key, value) => $$(`[data-count="${key}"]`).forEach(el => { el.t
 function renderHeader(c) {
   const dead = c.band.dead || { have: 0, slots: 0 }, phish = c.band.phish || { have: 0, slots: 0 };
   setText('dead-have', dead.have);
-  setText('dead-of', `of ${dead.slots}`);
+  const of = (have, slots) => `of ${slots} · ${Math.round(pct(have, slots))}%`;
+  setText('dead-of', of(dead.have, dead.slots));
   setText('phish-have', phish.have);
-  setText('phish-of', `of ${phish.slots}`);
+  setText('phish-of', of(phish.have, phish.slots));
   setText('official-have', c.have);
-  setText('official-of', `of ${c.slots}`);
+  setText('official-of', of(c.have, c.slots));
   setText('unofficial-have', c.unofficialHave);
   setText('unofficial-hunting', c.unofficialHunting);
   setText('extras-have', c.extrasHave);
@@ -197,7 +198,6 @@ function subLine(t) {
 
 function cardHtml(t, cover) {
   const unoff = UNOFFICIAL_STRIP.has(t.grp);
-  const bandName = t.band === 'dead' ? 'Grateful Dead' : 'Phish';
   const label = t.isCustom ? 'Your find' : isExtra(t) ? (t.series === 'Singles' ? 'Single' : 'Bonus disc') : unoff ? (t.grp === 'bootleg' ? 'Bootleg' : 'Unofficial') : t.grp === 'circulating' ? 'Circulating' : (t.band === 'dead' ? 'Dead' : 'Phish');
   const chips = formats(t).map(f => {
     const s = statusOf(t, f), l = esc(fmtLabel(t, f));
@@ -205,10 +205,16 @@ function cardHtml(t, cover) {
   }).join('');
   const art = cover
     ? `<div class="art"><img class="cover" src="${cover}?v=1" alt="" loading="lazy" decoding="async" width="500" height="500">${isExtra(t) ? `<span class="xbadge">${t.series === 'Singles' ? 'Single' : 'Bonus disc'}</span>` : ''}</div>`
-    : `<div class="tile"><span class="ts"><b>${bandName}</b><br>${esc(t.series && !/^Unofficial/.test(t.series) ? t.series : t.type)}</span><span class="tt">${esc(t.title)}</span></div>`;
-  return `<article class="card ${t.band}${unoff ? ' unofficial' : ''}${t.isCustom ? ' find' : ''}${isExtra(t) ? ' extra' : ''}" data-slug="${esc(t.slugKey)}" tabindex="0" role="button" aria-label="${esc(t.title)}, open to edit">${art}<div class="body">
+    : tileHtml(t);
+  return `<article class="card ${t.band}${unoff ? ' unofficial' : ''}${t.isCustom ? ' find' : ''}${isExtra(t) ? ' extra' : ''}" data-slug="${esc(t.slugKey)}" tabindex="0" role="button" aria-label="${esc(t.title)}, ${isOwner() ? 'open to edit' : 'open details'}">${art}<div class="body">
     <div class="meta"><span class="b">${label}</span><span>${t.releaseYear || ''}</span></div>
     <h3 class="title">${esc(t.title)}</h3><div class="sub">${esc(isExtra(t) ? extraLine(t) : subLine(t))}</div><div class="chips">${chips}</div></div></article>`;
+}
+
+// The drawn stand-in for a release with no cover, also used when a cover fails to load.
+function tileHtml(t) {
+  const bandName = t.band === 'dead' ? 'Grateful Dead' : 'Phish';
+  return `<div class="tile"><span class="ts"><b>${bandName}</b><br>${esc(t.series && !/^Unofficial/.test(t.series) ? t.series : t.type)}</span><span class="tt">${esc(t.title)}</span></div>`;
 }
 
 const coverOf = slug => { const c = COVERS[slug]; return c && c.review === 'approved' && c.file; };
@@ -313,7 +319,7 @@ function renderOpts() {
   const opt = (group, key, label) => `<button type="button" class="opt${state[group] === key ? ' on' : ''}" data-${group}="${key}">${esc(label)}</button>`;
   $('[data-group="fmt"]').innerHTML = FORMATS.map(([k, l]) => opt('fmt', k, l)).join('');
   $('[data-group="series"]').innerHTML = SERIES.filter(([k, , fn]) => k === 'any' || k === state.series || cards.some(c => bandOk(c.t) && fn(c.t))).map(([k, l]) => opt('series', k, l)).join('');
-  $('[data-group="sort"]').innerHTML = SORTS.map(([k, l]) => opt('sort', k, l)).join('');
+  $('[data-group="sort"]').innerHTML = SORTS.filter(([k]) => k !== 'acquired' || isOwner()).map(([k, l]) => opt('sort', k, l)).join('');
 }
 
 // Have and Need lists: compact rows, grouped, built from the same filters as the board.
@@ -354,7 +360,7 @@ function listRow(c, view) {
   const chips = fmts.map(f => `<span class="chip ${statusOf(t, f)}">${statusOf(t, f) === 'have' ? '&#10003; ' : ''}${esc(fmtLabel(t, f))}</span>`).join('');
   const editions = view === 'have' ? fmts.map(f => EDITION_FIELD[f] && t[EDITION_FIELD[f]] && `<span><b>${FMT[f]}</b> ${esc(t[EDITION_FIELD[f]])}</span>`).filter(Boolean).join('') : '';
   const extra = view === 'have' ? [t.condition, t.pricePaid && `$${String(t.pricePaid).replace(/^\$/, '')}`, t.dateAcquired].filter(Boolean).map(esc).join(' · ') : '';
-  return `<li class="lrow ${t.band}${c.home === 'unofficial' ? ' unofficial' : ''}${t.isCustom ? ' find' : ''}" data-slug="${esc(t.slugKey)}" tabindex="0" role="button" aria-label="${esc(t.title)}, open to edit">
+  return `<li class="lrow ${t.band}${c.home === 'unofficial' ? ' unofficial' : ''}${t.isCustom ? ' find' : ''}" data-slug="${esc(t.slugKey)}" tabindex="0" role="button" aria-label="${esc(t.title)}, ${isOwner() ? 'open to edit' : 'open details'}">
     ${cover ? `<img src="${cover}?v=1" alt="" loading="lazy" width="56" height="56">` : '<span class="lthumb"></span>'}
     <span class="lmain"><span class="ltitle">${esc(t.title)}</span><span class="lsub">${esc(subLine(t))}${t.releaseYear ? ` · ${t.releaseYear}` : ''}</span>
     ${editions ? `<span class="led">${editions}</span>` : ''}${extra ? `<span class="led">${extra}</span>` : ''}</span>
@@ -592,7 +598,7 @@ function toast(msg) {
 
 // Write one tracking field. A value equal to the catalog's is dropped from storage, so storage only holds your changes.
 function setField(slug, field, value) {
-  if (!cardFor(slug)) return;
+  if (!isOwner() || !cardFor(slug)) return;
   writeField(slug, field, value);
   saveStore();
   refreshTitle(slug);
@@ -601,6 +607,7 @@ function setField(slug, field, value) {
 
 // Change one field in the store without redrawing, so a batch (like Discogs) can redraw once.
 function writeField(slug, field, value) {
+  if (!isOwner()) return;
   if (STORE.custom.some(x => x.slugKey === slug)) {
     const i = STORE.custom.findIndex(x => x.slugKey === slug);
     STORE.custom[i] = { ...STORE.custom[i], [field]: value };
@@ -613,8 +620,10 @@ function writeField(slug, field, value) {
   }
 }
 
+// Visitors see the published collection only. Edits saved in this browser stay put, untouched, and show again
+// once you log in here.
 function currentTitles() {
-  return merged(CATALOG, STORE);
+  return merged(CATALOG, isOwner() ? STORE : PUBLIC_VIEW);
 }
 
 function refreshTitle(slug) {
@@ -663,6 +672,7 @@ function toggleFindFormat(slug, f) {
 }
 
 function renderEditor(slug) {
+  if (!isOwner()) return renderDetails(slug);
   const t = cardFor(slug).t, base = BASE[slug] || {};
   const cover = artOf(t);
   const changed = !t.isCustom && STORE.tracking[slug] ? Object.keys(STORE.tracking[slug]).length : 0;
@@ -733,6 +743,45 @@ function renderEditor(slug) {
         ${changed ? '<button type="button" class="ed-reset" data-reset>Reset to catalog</button>' : ''}
         ${t.isCustom ? '<button type="button" class="ed-reset ed-delete" data-delete>Delete this find</button>' : ''}
       </footer>
+    </div>`;
+}
+
+// What a visitor sees on tapping a card: the release, its status per format, and the catalog facts. Nothing to change.
+function renderDetails(slug) {
+  const t = cardFor(slug).t, cover = artOf(t);
+  const unoff = UNOFFICIAL_STRIP.has(t.grp), circ = t.grp === 'circulating';
+  const facts = [
+    ['Released', [t.releaseLabel || t.releaseYear, t.label].filter(Boolean).join(' · ')],
+    ['Recorded', [t.concertLabel, t.venue].filter(Boolean).join(' · ')],
+    ['Discs', [t.discs, t.runtime].filter(Boolean).join(' · ')],
+    ['Catalog no.', t.catalogNo],
+    ['Highlights', t.highlights],
+    ['Why', t.why],
+    ['Notes', t.notes],
+    ['Bonus', t.bonus],
+    ['Came with', t.came],
+    ['Heads up', t.warning],
+  ].filter(([, v]) => v);
+  const hunting = formats(t).some(f => statusOf(t, f) === 'need');
+  $('#editor').innerHTML = `
+    <div class="ed-x"><button type="button" class="ed-close" data-close aria-label="Close"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+    <header class="ed-head ${t.band}${unoff ? ' unofficial' : ''}">
+      ${cover ? `<img src="${cover}?v=1" alt="" width="120" height="120">` : `<div class="ed-tile"></div>`}
+      <div>
+        <p class="ed-eyebrow"><span class="b">${t.band === 'dead' ? 'Grateful Dead' : 'Phish'}</span>${unoff ? ' · Unofficial, not in official math' : circ ? ' · Circulating, not counted' : ''}${isExtra(t) ? ` · ${t.series === 'Singles' ? 'Single' : 'Bonus disc'}, Extras count only` : ''}</p>
+        <h2 id="ed-title">${esc(t.title)}</h2>
+        <p class="ed-sub">${esc(isExtra(t) ? extraLine(t) : subLine(t))}</p>
+      </div>
+    </header>
+    <div class="ed-body ed-ro">
+      <section class="ed-group">
+        <h3>On the shelf</h3>
+        <div class="ro-chips">${formats(t).map(f => { const s = statusOf(t, f); return `<span class="chip ${s}">${s === 'have' ? '&#10003; ' : ''}${esc(fmtLabel(t, f))} · ${STATUS_LABEL[s] || s}</span>`; }).join('')}</div>
+        ${dgLinks(t, {})}
+        ${hunting && t.priorityUser ? `<p class="ed-hint">Hunting priority: ${esc(PRIORITY_GROUP[t.priorityUser] || t.priorityUser)}</p>` : ''}
+      </section>
+      ${facts.length ? `<section class="ed-group ed-facts"><h3>About this release</h3><dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+        ${(t.sources || []).length ? `<p class="ed-sources">${t.sources.map(u => { try { return `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(new URL(u).hostname.replace(/^www\./, ''))}</a>`; } catch { return ''; } }).join('')}</p>` : ''}</section>` : ''}
     </div>`;
 }
 
@@ -858,6 +907,7 @@ function renderAdd() {
 }
 
 function openAdd() {
+  if (!isOwner()) return;
   addFocus = document.activeElement;
   renderAdd();
   $('#add-wrap').hidden = false;
@@ -947,6 +997,10 @@ const PRIVATE = TRACKING.filter(f => !PUBLISH.includes(f));
 const sync = { busy: false, again: false, timer: null, state: 'idle', note: '' };
 
 const syncKey = () => { try { return localStorage.getItem(KEY_STORE); } catch { return null; } };
+// Owner mode is a device logged in with your password. Everyone else browses read-only. The real lock is GitHub:
+// nothing reaches your collection without the key, so this only decides what the page offers.
+const isOwner = () => !!syncKey();
+const PUBLIC_VIEW = { tracking: {}, custom: [] };
 const syncDelay = () => Number(localStorage.getItem('vault-sync-delay')) || 20000;
 
 function markDirty(slug, fields) {
@@ -1171,6 +1225,7 @@ let loginMode = null;
 function openLogin(mode) {
   loginMode = mode;
   const f = $('#login'), setting = mode === 'set';
+  if (setting) $('.data-bar').insertBefore(f, $('#dg-form')); else $('.site-foot').appendChild(f);
   f.hidden = false;
   $('#pw').value = ''; $('#pw2').value = '';
   $('#pw').autocomplete = setting ? 'new-password' : 'current-password';
@@ -1186,6 +1241,7 @@ function closeLogin() { loginMode = null; $('#login').hidden = true; $('#pw').va
 
 function wireLogin() {
   $('#login-open').addEventListener('click', () => openLogin('login'));
+  $('#owner-login').addEventListener('click', () => (loginMode === 'login' ? closeLogin() : openLogin('login')));
   $('#pw-open').addEventListener('click', () => openLogin('set'));
   $('#login-cancel').addEventListener('click', closeLogin);
   $('#login').addEventListener('submit', async e => {
@@ -1208,6 +1264,7 @@ function wireLogin() {
         lockState = true;
         closeLogin();
         toast('Logged in. This device syncs now.');
+        rebuildAll();
         await syncNow({ first: true });
       }
     } catch (err) {
@@ -1234,6 +1291,9 @@ function renderSyncBar() {
   p.textContent = msg;
   p.classList.toggle('warn', sync.state === 'error' || sync.state === 'offline' || n > 0);
   p.classList.toggle('ok', sync.state === 'idle' && !n);
+  const pill = $('#owner-pill');
+  pill.classList.toggle('warn', p.classList.contains('warn'));
+  pill.title = msg;
   $('#disconnect').hidden = false;
   $('#login-open').hidden = true;
   $('#pw-open').hidden = lockState === null;
@@ -1254,17 +1314,20 @@ function wireSync() {
   setInterval(() => { if (syncKey() && document.visibilityState === 'visible' && sync.state === 'idle') renderDataBar(); }, 60000);
   const d = $('#disconnect');
   d.addEventListener('click', () => {
+    const n = pendingCount();
     if (!d.classList.contains('armed')) {
-      d.classList.add('armed'); d.textContent = 'Tap again to log out';
-      setTimeout(() => { d.classList.remove('armed'); d.textContent = 'Log out'; }, 4000);
+      d.classList.add('armed'); d.textContent = n ? `${n} not synced. Tap again to log out` : 'Tap again to log out';
+      if (n && !sync.busy) syncNow();
+      setTimeout(() => { d.classList.remove('armed'); d.textContent = 'Log out'; }, 5000);
       return;
     }
     try { localStorage.removeItem(KEY_STORE); } catch {}
     clearTimeout(sync.timer);
     d.classList.remove('armed'); d.textContent = 'Log out';
-    renderDataBar();
     lockState = null; closeLogin();
-    toast('Logged out. Your data stays in this browser; it just stops syncing.');
+    if (editing) closeEditor({ fromHistory: true });
+    rebuildAll();
+    toast(n ? `Logged out. ${n} unsynced change${n > 1 ? 's stay' : ' stays'} saved on this device and sync${n > 1 ? '' : 's'} when you log in here again.` : 'Logged out. This is the public Vault now.');
   });
 }
 
@@ -1670,8 +1733,7 @@ function openDgForm() {
 }
 
 // The album panel's Discogs link: your exact copy if you have one, otherwise a way to find it.
-function dgLinks(t) {
-  const links = ((STORE.discogs || {}).links || {})[t.slugKey] || {};
+function dgLinks(t, links = ((STORE.discogs || {}).links || {})[t.slugKey] || {}) {
   const yours = formats(t).filter(f => statusOf(t, f) === 'have' && links[f]);
   const out = yours.map(f => `<a href="${dgRelease(links[f])}" target="_blank" rel="noopener">Your ${FMT[f]} on Discogs <span aria-hidden="true">&nearr;</span></a>`);
   if (formats(t).some(f => !yours.includes(f))) {
@@ -1770,6 +1832,7 @@ function rebuildAll() {
 }
 
 function renderDataBar() {
+  document.body.classList.toggle('owner', isOwner());
   if (syncKey()) return renderSyncBar();
   $('#disconnect').hidden = true;
   $('#dg-open').hidden = true;
@@ -1788,7 +1851,7 @@ function renderDataBar() {
 function wireData() {
   $('#export').addEventListener('click', exportCatalog);
   const file = $('#import-file');
-  $('#import').addEventListener('click', () => file.click());
+  $('#import').addEventListener('click', () => { if (isOwner()) file.click(); });
   file.addEventListener('change', async () => {
     const f = file.files[0];
     file.value = '';
@@ -1797,6 +1860,16 @@ function wireData() {
     catch (err) { toast(err instanceof SyntaxError ? 'That file is not valid JSON.' : err.message); }
   });
 }
+
+// A cover that fails to load gives way to its drawn tile, so the board never shows a broken image.
+document.addEventListener('error', e => {
+  const img = e.target;
+  if (!(img instanceof HTMLImageElement)) return;
+  const art = img.closest('.card .art');
+  const c = art && cardFor(art.closest('.card').dataset.slug);
+  if (c) { art.outerHTML = tileHtml(c.t); return; }
+  img.replaceWith(Object.assign(document.createElement('span'), { className: img.closest('#editor') ? 'ed-tile' : img.closest('.dg') ? 'dg-tile' : 'lthumb' }));
+}, true);
 
 async function init() {
   eqWidth = innerWidth;

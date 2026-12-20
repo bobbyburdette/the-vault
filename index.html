@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,600,100,1;0,9..144,700,100,1;1,9..144,700,100,1&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/style.css?v=21">
+<link rel="stylesheet" href="/style.css?v=22">
 </head>
 <body>
 <div class="topline" aria-hidden="true"><span class="tl-dead"><i></i><i></i><i></i></span><span class="tl-phish"></span></div>
@@ -18,6 +18,7 @@
   <header class="masthead">
     <p class="eyebrow"><span class="eb-dead">GRATEFUL DEAD</span> / <span class="eb-phish">PHISH</span> · CD · VINYL · DVD</p>
     <h1><a href="/" class="home" aria-label="The Vault, home">The Vault</a></h1>
+    <a href="#data" class="owner-pill owner-only" id="owner-pill">Owner</a>
 
     <div class="counts">
       <button type="button" class="count-card dead" data-tile="dead" aria-label="Show your Dead haves">
@@ -52,7 +53,7 @@
       <span><b data-count="extras-hunting">0</b> hunting</span>
       <span class="us-link">Singles and bonus discs <span aria-hidden="true">→</span></span>
     </a>
-    <button type="button" id="dg-notice" class="dg-notice" hidden></button>
+    <button type="button" id="dg-notice" class="dg-notice owner-only" hidden></button>
   </header>
 
   <div class="divider" aria-hidden="true">
@@ -86,7 +87,7 @@
         <div class="scroller">
           <div class="seg" role="group" aria-label="Band"><button type="button" data-band="all" class="on">All</button><button type="button" data-band="dead">Dead</button><button type="button" data-band="phish">Phish</button></div>
           <div class="seg" role="group" aria-label="Owned"><button type="button" data-own="have">Have</button><button type="button" data-own="need">Need</button></div>
-          <nav class="quiet" aria-label="Lists"><a href="?view=have" data-view="have">Have list</a><a href="?view=need" data-view="need">Need list</a><a href="#add" data-add>+ Add a find</a></nav>
+          <nav class="quiet" aria-label="Lists"><a href="?view=have" data-view="have">Have list</a><a href="?view=need" data-view="need">Need list</a><a href="#add" data-add class="owner-only">+ Add a find</a></nav>
         </div>
       </div>
       <p class="result" id="result" aria-live="polite"></p>
@@ -112,7 +113,7 @@
     <div class="grid" id="grid-circulating"></div>
   </section>
 
-  <section class="data-bar" aria-label="Your data">
+  <section class="data-bar owner-only" id="data" aria-label="Your data">
     <p id="data-state"></p>
     <div class="data-actions"><button type="button" id="login-open" hidden>Log in</button><button type="button" id="pw-open" hidden>Set password</button><button type="button" id="export">Export catalog JSON</button><button type="button" id="import">Import</button><button type="button" id="dg-open" hidden>Connect Discogs</button><button type="button" id="disconnect" hidden>Log out</button></div>
     <form id="login" class="login" hidden>
@@ -175,6 +176,8 @@
       <p id="sources-line"></p>
     </div>
   </details>
+
+  <footer class="site-foot"><button type="button" id="owner-login" class="visitor-only">Owner login</button></footer>
 </main>
 
 <div id="editor-wrap" class="ed-wrap" hidden><div id="editor" class="editor" role="dialog" aria-modal="true" aria-labelledby="ed-title"></div></div>
@@ -184,6 +187,6 @@
 <div id="toast" class="toast" role="status" hidden></div>
 <datalist id="conditions"><option value="Sealed"><option value="M"><option value="NM"><option value="VG+"><option value="VG"><option value="G+"><option value="G"></datalist>
 <button type="button" id="totop" class="totop" aria-label="Back to top" tabindex="-1"><span aria-hidden="true">&uarr;</span> Top</button>
-<script src="/app.js?v=31"></script>
+<script src="/app.js?v=32"></script>
 </body>
 </html>

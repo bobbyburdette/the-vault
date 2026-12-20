@@ -19,8 +19,8 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 const FIXTURE = path.join(__dirname, 'fixtures', 'catalog.json');
 let useFixture = true;
 // Header numbers for the frozen fixture.
-const EXPECT = { 'dead-have': '43', 'dead-of': 'of 346', 'phish-have': '9', 'phish-of': 'of 116',
-  'official-have': '52', 'official-of': 'of 462', 'unofficial-have': '9', 'unofficial-hunting': '14' };
+const EXPECT = { 'dead-have': '43', 'dead-of': 'of 346 · 12%', 'phish-have': '9', 'phish-of': 'of 116 · 8%',
+  'official-have': '52', 'official-of': 'of 462 · 11%', 'unofficial-have': '9', 'unofficial-hunting': '14' };
 
 const server = http.createServer((req, res) => {
   let f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
@@ -46,6 +46,8 @@ server.listen(0, async () => {
     for (const [name, opts] of views) {
       const ctx = await browser.newContext(opts), p = await ctx.newPage(), errors = [], missing = [];
       await ctx.grantPermissions(['clipboard-read', 'clipboard-write']);
+      // GitHub is out of reach for the board checks, so an owner device keeps its edits in this browser.
+      await ctx.route('https://api.github.com/**', r => r.abort('internetdisconnected'));
       p.on('pageerror', e => errors.push(e.message));
       p.on('response', r => { if (r.url().startsWith(B) && r.status() >= 400) missing.push(`${r.status()} ${r.url()}`); });
       await p.goto(B + '/', { waitUntil: 'networkidle' });
@@ -109,6 +111,37 @@ server.listen(0, async () => {
 
       // Editing: change a status, see the counts move, survive a reload, export, reset, import.
       const num = k => p.textContent(`[data-count="${k}"]`).then(x => x.trim());
+
+      // Visitors browse read-only: no edit tools, a details panel with nothing to change, and the write paths refuse.
+      check(`${name} visitor sees no edit tools`, await p.isHidden('.quiet [data-add]') && await p.isHidden('.data-bar') && await p.isHidden('#owner-pill') && await p.isVisible('#owner-login'));
+      check(`${name} visitor sort leaves out Recently acquired`, !(await p.$('.opt[data-sort="acquired"]')));
+      await p.click('.card[data-slug="dicks-picks-volume-8"]'); await p.waitForTimeout(300);
+      check(`${name} visitor details are read-only`, (await p.textContent('#editor h2')).includes("Dick's Picks, Volume 8")
+        && !(await p.$('#editor input, #editor textarea, #editor .ed-seg, #editor [data-reset]')) && /CD · /.test(await p.textContent('#editor .ro-chips')));
+      await p.screenshot({ path: path.join(SHOTS, `details-visitor-${name}.png`) });
+      await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+      const tamper = await p.evaluate(() => { setField('dicks-picks-volume-8', 'cdStatus', 'have'); openAdd(); return [localStorage.getItem('vault-v1') || '', document.querySelector('#add-wrap').hidden]; });
+      check(`${name} visitor write paths refuse`, (await num('official-have')) === '52' && !tamper[0].includes('dicks-picks-volume-8') && tamper[1]);
+      // A browser holding old owner edits shows the published collection until you log in, and keeps the edits stored.
+      await p.evaluate(() => localStorage.setItem('vault-v1', JSON.stringify({ tracking: { 'dicks-picks-volume-8': { cdStatus: 'have', pricePaid: '99' } },
+        custom: [{ slugKey: 'find-test', title: 'Private find', band: 'dead', grp: 'find', isCustom: true, mediums: 'cd', status: 'have', releaseYear: '1977' }] })));
+      await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(800);
+      check(`${name} old owner edits stay hidden and stored`, (await num('official-have')) === '52' && (await p.$$('#grid-finds .card')).length === 0
+        && !(await p.textContent('body')).includes('Private find') && (await p.evaluate(() => localStorage.getItem('vault-v1'))).includes('"99"'));
+      await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await p.click('#owner-login'); await p.waitForTimeout(200);
+      check(`${name} owner login opens in the footer`, await p.isVisible('.site-foot #login') && await p.isVisible('#pw'));
+      await p.click('#login-cancel');
+      // A cover that will not load gives way to the drawn tile.
+      await p.route('**/covers/aoxomoxoa.webp*', r => r.fulfill({ status: 404, body: '' }));
+      await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(800);
+      await p.$eval('.card[data-slug="aoxomoxoa"]', e => e.scrollIntoView()); await p.waitForTimeout(600);
+      check(`${name} broken cover falls back to the tile`, !!(await p.$('.card[data-slug="aoxomoxoa"] .tile')) && !(await p.$('.card[data-slug="aoxomoxoa"] img')));
+      await p.unroute('**/covers/aoxomoxoa.webp*');
+      missing.splice(0, missing.length, ...missing.filter(m => !m.includes('aoxomoxoa')));
+
+      // Owner from here on: this device has a key.
+      await p.evaluate(() => { localStorage.clear(); localStorage.setItem('vault-key', 'test-key'); }); await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(800);
+      check(`${name} owner sees the tools`, await p.isVisible('.quiet [data-add]') && await p.isVisible('#owner-pill') && await p.isHidden('#owner-login') && !!(await p.$('.opt[data-sort="acquired"]')));
       await p.click('.card[data-slug="dicks-picks-volume-8"]'); await p.waitForTimeout(300);
       check(`${name} editor opens`, await p.isVisible('#editor h2') && (await p.textContent('#editor h2')).includes("Dick's Picks, Volume 8"));
       await p.click('#editor .ed-seg[aria-label="CD status"] button[data-value="have"]'); await p.waitForTimeout(200);
@@ -137,7 +170,7 @@ server.listen(0, async () => {
       fs.writeFileSync(path.join(SHOTS, 'bad.json'), '{not json');
       await p.setInputFiles('#import-file', path.join(SHOTS, 'bad.json')); await p.waitForTimeout(300);
       check(`${name} bad import refused`, (await p.textContent('#toast')).includes('not valid JSON') && (await num('official-have')) === '53');
-      await p.evaluate(() => localStorage.clear()); await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(800);
+      await p.evaluate(() => { localStorage.clear(); localStorage.setItem('vault-key', 'test-key'); }); await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(800);
       check(`${name} cleared back to catalog`, (await num('official-have')) === '52');
 
       // Add a find: own section, never counted, survives reload and export/import, deletes cleanly.
@@ -194,7 +227,7 @@ server.listen(0, async () => {
       await p.setInputFiles('#import-file', exported2); await p.waitForTimeout(400);
       await p.click('.imp-go'); await p.waitForTimeout(400);
       check(`${name} disguised find not counted`, (await headerNums()) === baseline && (await p.$$('#grid-finds .card')).length === 1);
-      await p.evaluate(() => localStorage.clear()); await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(800);
+      await p.evaluate(() => { localStorage.clear(); localStorage.setItem('vault-key', 'test-key'); }); await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(800);
       check(`${name} no page errors`, !errors.length, errors.join(' | '));
       check(`${name} no missing files`, !missing.length, missing.join(' | '));
       await p.screenshot({ path: path.join(SHOTS, `header-${name}.png`) });
@@ -302,9 +335,12 @@ async function realCatalog(browser, B) {
   useFixture = false;
   const py = JSON.parse(execFileSync('python3', [path.join(__dirname, 'check_counts.py'), '--json']).toString());
   const ctx = await browser.newContext(), p = await ctx.newPage();
+  // Logged in, offline: the Extras checks below edit a status.
+  await ctx.route('https://api.github.com/**', r => r.abort('internetdisconnected'));
+  await ctx.addInitScript(() => localStorage.setItem('vault-key', 'test-key'));
   await p.goto(B + '/', { waitUntil: 'networkidle' }); await p.waitForTimeout(800);
   const n = k => p.textContent(`[data-count="${k}"]`).then(x => x.trim());
-  const ok = (await n('official-have')) === String(py.have) && (await n('official-of')) === `of ${py.slots}`
+  const ok = (await n('official-have')) === String(py.have) && (await n('official-of')) === `of ${py.slots} · ${Math.round(100 * py.have / py.slots)}%`
     && (await n('dead-have')) === String(py.dead[0]) && (await n('phish-have')) === String(py.phish[0])
     && (await n('unofficial-have')) === String(py.unofficial_have) && (await n('unofficial-hunting')) === String(py.unofficial_hunting);
   check('real catalog header matches check_counts', ok, `${await n('official-have')} ${await n('official-of')}`);
@@ -451,16 +487,17 @@ async function syncTests(browser, B) {
 
   const L = await device({ ...devices['iPhone 13'] });
   await L.p.goto(B + '/', { waitUntil: 'networkidle' }); await L.p.waitForTimeout(300);
-  check('sync: new device shows log in', !(await L.p.isHidden('#login-open')) && (await L.p.isHidden('#disconnect')) && /Log in to sync/.test(await L.p.bar()), await L.p.bar());
-  await L.p.click('.card[data-slug="american-beauty"]'); await L.p.waitForTimeout(300);
-  await L.p.click('#editor .ed-seg[aria-label="CD status"] button[data-value="have"]'); await L.p.keyboard.press('Escape'); await L.p.waitForTimeout(300);
-  await L.p.click('#login-open');
+  check('sync: new device shows only the owner login', !(await L.p.isHidden('#owner-login')) && (await L.p.isHidden('.data-bar')));
+  // This browser has an edit from before it was ever logged in.
+  await L.p.evaluate(() => localStorage.setItem('vault-v1', JSON.stringify({ tracking: { 'american-beauty': { cdStatus: 'have' } }, custom: [] })));
+  await L.p.reload({ waitUntil: 'networkidle' }); await L.p.waitForTimeout(300);
+  await L.p.click('#owner-login');
   check('sync: log in warns about unsynced changes', /1 unsynced change/.test(await L.p.textContent('#login-note')), await L.p.textContent('#login-note'));
   await L.p.fill('#pw', 'copper tuba sunset gravle'); await L.p.click('#login-go');
   await L.p.waitForFunction(() => /did not work/.test(document.querySelector('#login-note').textContent), null, { timeout: 15000 });
   check('sync: wrong password refused', (await L.p.evaluate(() => localStorage.getItem('vault-key'))) === null);
   await L.p.fill('#pw', 'copper tuba sunset gravel');
-  await L.p.evaluate(() => scrollTo(0, document.querySelector('.data-bar').offsetTop - 120)); await L.p.waitForTimeout(200);
+  await L.p.evaluate(() => scrollTo(0, document.querySelector('.site-foot').offsetTop - 120)); await L.p.waitForTimeout(200);
   await L.p.screenshot({ path: path.join(SHOTS, 'sync-login-mobile.png') });
   await L.p.click('#login-go'); await L.p.waitForFunction(() => document.querySelector('#login').hidden, null, { timeout: 15000 }); await L.p.settle();
   await L.p.click('.card[data-slug="dicks-picks-volume-8"]'); await L.p.waitForTimeout(300);
@@ -478,7 +515,13 @@ async function syncTests(browser, B) {
 
   // Log out: the key goes, the data stays.
   await A.p.click('#disconnect'); await A.p.click('#disconnect'); await A.p.waitForTimeout(300);
-  check('sync: log out keeps the data', !(await A.p.isHidden('#login-open')) && (await A.p.evaluate(() => localStorage.getItem('vault-key'))) === null && (await A.p.num('official-have')) === '53' && /saved in this browser|Nothing changed/.test(await A.p.bar()), `${await A.p.num('official-have')} | ${await A.p.bar()}`);
+  const kept = () => A.p.evaluate(() => JSON.parse(localStorage.getItem('vault-v1')).tracking['dicks-picks-volume-8']?.pricePaid);
+  check('sync: log out goes public and keeps the data', !(await A.p.isHidden('#owner-login')) && (await A.p.isHidden('.data-bar')) && (await A.p.evaluate(() => localStorage.getItem('vault-key'))) === null
+    && !(await A.p.evaluate(() => document.body.classList.contains('owner'))) && (await kept()) === '24');
+  await A.p.reload({ waitUntil: 'networkidle' }); await A.p.waitForTimeout(400);
+  await A.p.click('.card[data-slug="dicks-picks-volume-8"]'); await A.p.waitForTimeout(300);
+  check('sync: after log out and refresh, still read-only and private fields hidden', !(await A.p.$('#editor input')) && !(await A.p.textContent('#editor')).includes('Price paid') && (await kept()) === '24');
+  await A.p.keyboard.press('Escape');
 
   check('sync: no page errors', !errors.length, errors.join(' | '));
   for (const d of [A, Bp, C, L]) await d.ctx.close();
