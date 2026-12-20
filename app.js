@@ -1538,10 +1538,13 @@ async function dgCheck({ quiet = false, open = false } = {}) {
   if (!quiet) toast('Reading your Discogs collection...');
   try {
     dg.items = await dgCollection();
+    dg.rejected = false;
     dgReplan();
     if (open || (!quiet && dg.plan)) openDgReview();
   } catch (e) {
-    dg.note = e.status === 401 ? 'Discogs did not accept the saved token. Connect Discogs again with a new one.'
+    // A rejected token is the one time you need to paste a new one, so the Discogs button and notice open the box for it.
+    dg.rejected = e.status === 401;
+    dg.note = e.status === 401 ? 'Discogs stopped accepting your token. Paste a new one from Discogs.'
       : e.status === 429 ? 'Discogs asked us to slow down. Try again in a minute.'
       : e.status === 0 ? 'Could not reach Discogs. Check the connection and try again.' : `${e.message}.`;
     if (!quiet) toast(dg.note);
@@ -1629,7 +1632,7 @@ function renderDgReview() {
     ${section('Have in the Vault, not on Discogs', p.missing, x => `
       <div class="dg-row">${dgCover(x.slug)}<div class="dg-main"><b>${esc(x.title)}</b><span class="dg-sub"><span class="dg-chip">${FMT[x.f]}</span> marked Have here</span></div></div>`,
       { open: !p.haves.length && !p.dates.length && !p.check.length && !p.unmatched.length, hint: 'Just a heads up. Nothing here gets removed. Add them on Discogs, or fix the status in the Vault.' })}
-    <div class="imp-actions dg-foot"><button type="button" data-dg="close">Close</button><button type="button" data-dg="token">Change token</button></div>`;
+    <div class="imp-actions dg-foot"><button type="button" data-dg="close">Close</button></div>`;
 }
 
 let dgFocus = null;
@@ -1673,10 +1676,10 @@ function dgPick(rid, value) { dgData().picks[rid] = value; dgSave(); dgReplan();
 function wireDiscogs() {
   const form = $('#dg-form'), note = $('#dg-note');
   $('#dg-open').addEventListener('click', () => {
-    if (!dgToken()) return openDgForm();
+    if (!dgToken() || dg.rejected) return openDgForm();
     if (dg.plan && !dg.busy) { openDgReview(); dgCheck({ quiet: true }); } else dgCheck({ open: true });
   });
-  $('#dg-notice').addEventListener('click', () => (dg.note && !dg.plan ? openDgForm() : openDgReview()));
+  $('#dg-notice').addEventListener('click', () => (dg.rejected || (dg.note && !dg.plan) ? openDgForm() : openDgReview()));
   $('#dg-cancel').addEventListener('click', () => { form.hidden = true; $('#dg-token').value = ''; note.textContent = ''; });
   form.addEventListener('submit', async e => {
     e.preventDefault();
@@ -1703,7 +1706,6 @@ function wireDiscogs() {
     const a = b.dataset;
     if (a.dg === 'close') closeDgReview();
     else if (a.dg === 'apply') dgApply();
-    else if (a.dg === 'token') { closeDgReview(); openDgForm(); }
     else if (a.dgToggle) { const x = dgRows(dg.plan).find(r => dgKey(r) === a.dgToggle); if (x) { dg.sel[a.dgToggle] = !dgOn(x); renderDgReview(); } }
     else if (a.dgAll || a.dgNone) { for (const x of dgRows(dg.plan)) if (x.kind === (a.dgAll || a.dgNone)) dg.sel[dgKey(x)] = !!a.dgAll; renderDgReview(); }
     else if (a.dgSame) dgPick(a.dgSame, a.slug);

@@ -551,7 +551,7 @@ function fakeDiscogs() {
     const req = route.request();
     if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
     dgx.calls++;
-    if (req.headers().authorization !== `Discogs token=${DG_TOKEN}`) return route.fulfill({ status: 401, headers: cors, body: '{"message":"You must authenticate to access this resource."}' });
+    if (dgx.reject || req.headers().authorization !== `Discogs token=${DG_TOKEN}`) return route.fulfill({ status: 401, headers: cors, body: '{"message":"You must authenticate to access this resource."}' });
     const u = new URL(req.url());
     if (u.pathname === '/oauth/identity') return route.fulfill({ status: 200, headers: cors, contentType: 'application/json', body: '{"id":1,"username":"bobbyburdette"}' });
     const page = Number(u.searchParams.get('page') || 1), per = 4, pages = Math.ceil(dgx.items.length / per);
@@ -678,6 +678,15 @@ async function discogsTests(browser, B) {
   await M.p.screenshot({ path: path.join(SHOTS, 'discogs-review-mobile.png') });
   await M.p.click('#dg-body .ed-close'); await M.p.waitForTimeout(200);
   check('discogs: review closes', await M.p.isHidden('#dg-wrap'));
+  check('discogs: no Change token button', !(await M.p.$('[data-dg="token"]')));
+  // Discogs stops taking the token: the notice says so and the Discogs button opens the box for a new one.
+  dgx.reject = true;
+  await M.p.evaluate(() => dgCheck({ quiet: true })); await M.p.waitForTimeout(300);
+  const rejectNote = await M.p.textContent('#dg-notice');
+  await M.p.evaluate(() => scrollTo(0, document.body.scrollHeight)); await M.p.click('#dg-open'); await M.p.waitForTimeout(200);
+  check('discogs: rejected token opens the paste box', /stopped accepting/.test(rejectNote) && await M.p.isVisible('#dg-form'), rejectNote);
+  await M.p.click('#dg-cancel');
+  dgx.reject = false;
 
   check('discogs: no page errors', !errors.length, errors.join(' | '));
   for (const d of [P, A, M]) await d.ctx.close();
