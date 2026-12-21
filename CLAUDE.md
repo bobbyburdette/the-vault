@@ -32,3 +32,4 @@ Grateful Dead and Phish collection tracker. Sibling of First Last Best: same fon
 - Mock visual options in context before building; build only the approved piece.
 - Nothing bought, published or changed in the owner's accounts without an explicit yes.
 - When counts disagree across systems, explain the gap, do not smooth it over.
+- Home Screen app (Dec 21, 2026): `manifest.webmanifest` (standalone, black) plus `apple-touch-icon.png` (180), `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` (record smaller for Android's crop) and `favicon-32.png`. The icon is the header's splatter record (`record-splatter.webp`) on black with a cream label and red and blue rings; Bobby picked it over a Fraunces V and a record-in-sleeve. On iPhone a Home Screen app has its own storage, so it starts as a visitor until he logs in once there.

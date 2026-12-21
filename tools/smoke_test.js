@@ -15,7 +15,7 @@ const { chromium, devices } = require(process.env.PW || 'playwright');
 const ROOT = path.resolve(__dirname, '..');
 const SHOTS = path.resolve(process.argv[2] || path.join(ROOT, 'screenshots'));
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
-  '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
+  '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
 const FIXTURE = path.join(__dirname, 'fixtures', 'catalog.json');
 let useFixture = true;
 // Header numbers for the frozen fixture.
@@ -52,6 +52,14 @@ server.listen(0, async () => {
       p.on('response', r => { if (r.url().startsWith(B) && r.status() >= 400) missing.push(`${r.status()} ${r.url()}`); });
       await p.goto(B + '/', { waitUntil: 'networkidle' });
       await p.waitForTimeout(900);
+      // Home Screen app: the manifest and every icon it names load.
+      const app = await p.evaluate(async () => {
+        const href = document.querySelector('link[rel="manifest"]')?.getAttribute('href'), touch = document.querySelector('link[rel="apple-touch-icon"]')?.getAttribute('href');
+        const m = await fetch(href).then(r => r.json());
+        const ok = await Promise.all([touch, ...m.icons.map(i => i.src)].map(u => fetch(u).then(r => r.ok && /image\/png/.test(r.headers.get('content-type')))));
+        return { name: m.name, display: m.display, icons: m.icons.length, ok: ok.every(Boolean) };
+      });
+      check(`${name} Home Screen icon and manifest`, app.name === 'The Vault' && app.display === 'standalone' && app.icons === 4 && app.ok, JSON.stringify(app));
       for (const [key, want] of Object.entries(EXPECT)) {
         const got = (await p.textContent(`[data-count="${key}"]`)).trim();
         check(`${name} ${key}`, got === want, got === want ? '' : `got "${got}", want "${want}"`);
