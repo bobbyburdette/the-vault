@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,600,100,1;0,9..144,700,100,1;1,9..144,700,100,1&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/style.css?v=23">
+<link rel="stylesheet" href="/style.css?v=24">
 </head>
 <body>
 <div class="topline" aria-hidden="true"><span class="tl-dead"><i></i><i></i><i></i></span><span class="tl-phish"></span></div>
@@ -28,38 +28,30 @@
     <a href="#data" class="owner-pill owner-only" id="owner-pill">Owner</a>
 
     <div class="counts">
-      <button type="button" class="count-card dead" data-tile="dead" aria-label="Show your Dead haves">
-        <span class="count-label">Dead Have</span>
-        <span class="count-num" data-count="dead-have">0</span>
-        <span class="count-of" data-count="dead-of"></span>
-        <span class="bar"><span class="fill" data-fill="dead"></span></span>
-      </button>
-      <button type="button" class="count-card phish" data-tile="phish" aria-label="Show your Phish haves">
-        <span class="count-label">Phish Have</span>
-        <span class="count-num" data-count="phish-have">0</span>
-        <span class="count-of" data-count="phish-of"></span>
-        <span class="bar"><span class="fill" data-fill="phish"></span></span>
-      </button>
-      <button type="button" class="count-card official" data-tile="official" aria-label="Show everything you have">
-        <span class="count-label">Official</span>
+      <button type="button" class="lead" data-tile="official" aria-label="Show everything you have">
         <span class="count-num" data-count="official-have">0</span>
         <span class="count-of" data-count="official-of"></span>
-        <span class="bar"><span class="fill" data-fill="official"></span></span>
       </button>
+      <div class="rows">
+        <button type="button" class="trow dead" data-tile="dead" aria-label="Show your Dead haves">
+          <span class="tname">Dead</span><span class="bar"><span class="fill" data-fill="dead"></span></span>
+          <span class="tval"><b data-count="dead-have">0</b> <span data-count="dead-of"></span></span>
+        </button>
+        <button type="button" class="trow phish" data-tile="phish" aria-label="Show your Phish haves">
+          <span class="tname">Phish</span><span class="bar"><span class="fill" data-fill="phish"></span></span>
+          <span class="tval"><b data-count="phish-have">0</b> <span data-count="phish-of"></span></span>
+        </button>
+        <p class="tsep">Counted on their own</p>
+        <a class="trow tsub unoff" href="#unofficial" data-jump="unofficial" aria-label="Go to the bootlegs">
+          <span class="tname">Bootlegs</span><span class="bar"><span class="fill" data-fill="unofficial"></span></span>
+          <span class="tval"><b data-count="unofficial-have">0</b> <span data-count="unofficial-of"></span></span>
+        </a>
+        <a class="trow tsub extra" href="#extras" data-jump="extras" aria-label="Go to the singles and bonus discs">
+          <span class="tname">Extras</span><span class="bar"><span class="fill" data-fill="extras"></span></span>
+          <span class="tval"><b data-count="extras-have">0</b> <span data-count="extras-of"></span></span>
+        </a>
+      </div>
     </div>
-
-    <a class="unofficial-strip" href="#unofficial">
-      <span class="us-label">Unofficial</span>
-      <span><b data-count="unofficial-have">0</b> owned</span>
-      <span><b data-count="unofficial-hunting">0</b> hunting</span>
-      <span class="us-link">Bootlegs <span aria-hidden="true">&rarr;</span></span>
-    </a>
-    <a class="unofficial-strip extras-strip" href="#extras">
-      <span class="us-label">Extras</span>
-      <span><b data-count="extras-have">0</b> owned</span>
-      <span><b data-count="extras-hunting">0</b> hunting</span>
-      <span class="us-link">Singles and bonus discs <span aria-hidden="true">→</span></span>
-    </a>
     <button type="button" id="dg-notice" class="dg-notice owner-only" hidden></button>
   </header>
 
@@ -116,8 +108,6 @@
     <div class="grid" id="grid-bonus"></div>
     <div class="sect" id="unofficial"><h2>Unofficial and bootlegs</h2><span>Never counted in official math</span></div>
     <div class="grid" id="grid-unofficial"></div>
-    <div class="sect" id="circulating"><h2>Circulating DVDs</h2><span>Shortlist, not counted</span></div>
-    <div class="grid" id="grid-circulating"></div>
   </section>
 
   <section class="data-bar owner-only" id="data" aria-label="Your data">
@@ -147,7 +137,7 @@
     <div class="appendix-body">
       <h3>Counting rules</h3>
       <p>One card per release title. Each title is tracked in every format it was released in: CD, vinyl, DVD. A format slot counts toward completion only if the title came out in that format and you have not marked it Skip.</p>
-      <p>Official math leaves out unofficial pressings, bootlegs and circulating DVDs. They have their own counts and never touch the official numbers.</p>
+      <p>Official math counts copies: each format a release came out on is one slot, so a CD and an LP of the same album are two. It leaves out unofficial pressings and bootlegs (counted as titles, owned in any format) and Extras (counted by pressing). They have their own counts and never touch the official numbers.</p>
       <div class="fmt-grid" id="fmt-grid"></div>
 
       <h3>Correction from the Muse version</h3>
@@ -194,6 +184,6 @@
 <div id="toast" class="toast" role="status" hidden></div>
 <datalist id="conditions"><option value="Sealed"><option value="M"><option value="NM"><option value="VG+"><option value="VG"><option value="G+"><option value="G"></datalist>
 <button type="button" id="totop" class="totop" aria-label="Back to top" tabindex="-1"><span aria-hidden="true">&uarr;</span> Top</button>
-<script src="/app.js?v=37"></script>
+<script src="/app.js?v=38"></script>
 </body>
 </html>

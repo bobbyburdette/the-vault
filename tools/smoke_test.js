@@ -19,8 +19,8 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 const FIXTURE = path.join(__dirname, 'fixtures', 'catalog.json');
 let useFixture = true;
 // Header numbers for the frozen fixture.
-const EXPECT = { 'dead-have': '43', 'dead-of': 'of 346 · 12%', 'phish-have': '9', 'phish-of': 'of 116 · 8%',
-  'official-have': '52', 'official-of': 'of 462 · 11%', 'unofficial-have': '9', 'unofficial-hunting': '14' };
+const EXPECT = { 'dead-have': '43', 'dead-of': 'of 346', 'phish-have': '9', 'phish-of': 'of 116',
+  'official-have': '52', 'official-of': 'of 462 official copies · 11%', 'unofficial-have': '9', 'unofficial-of': 'of 23 titles' };
 
 const server = http.createServer((req, res) => {
   let f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
@@ -66,10 +66,11 @@ server.listen(0, async () => {
       }
       // Board: every title has one card, toggles and search filter it.
       const visible = sel => p.$$eval(sel, els => els.filter(e => !e.hidden && e.offsetParent !== null).length);
-      check(`${name} 399 cards`, (await p.$$eval('.card', els => els.length)) === 399);
-      check(`${name} grids split 352/23/24`, (await visible('#grid-official .card')) === 352 && (await visible('#grid-unofficial .card')) === 23 && (await visible('#grid-circulating .card')) === 24);
+      check(`${name} 375 cards`, (await p.$$eval('.card', els => els.length)) === 375);
+      check(`${name} grids split 352/23, no circulating`, (await visible('#grid-official .card')) === 352 && (await visible('#grid-unofficial .card')) === 23 && !(await p.$('#grid-circulating')));
+      check(`${name} result line has no circulating`, !/circulating/i.test(await p.textContent('#result')), await p.textContent('#result'));
       const covers = await p.$$eval('.card img.cover', els => els.length);
-      check(`${name} every card has a cover (real or drawn)`, covers === 399, `${covers}`);
+      check(`${name} every card has a cover (real or drawn)`, covers === 375, `${covers}`);
       check(`${name} filters open by default on desktop only`, (await p.isVisible('#fpanel')) === (name === 'desktop'));
       check(`${name} default sort is release year`, await p.isVisible('.opt.on[data-sort="year"]') || (name === 'mobile' && (await p.$eval('.opt.on[data-sort]', e => e.dataset.sort)) === 'year'));
       const years = await p.$$eval('#grid-official .card .meta span:last-child', els => els.slice(0, 40).map(e => Number(e.textContent) || 9999));
@@ -80,7 +81,7 @@ server.listen(0, async () => {
       check(`${name} cards in release year order`, years.every((y, i) => !i || years[i - 1] <= y), years.slice(0, 6).join(','));
       await p.click('[data-band="phish"]'); await p.waitForTimeout(200);
       const phish = await visible('.card');
-      check(`${name} Phish filter`, phish === 97, `${phish}`);
+      check(`${name} Phish filter`, phish === 85, `${phish}`);
       await p.click('[data-band="all"]'); await p.click('[data-own="have"]'); await p.waitForTimeout(200);
       const have = await visible('.card');
       check(`${name} Have filter`, have === 59, `${have}`);
@@ -90,7 +91,7 @@ server.listen(0, async () => {
       await p.fill('#q', 'zzzz nothing'); await p.waitForTimeout(400);
       check(`${name} empty state`, await p.isVisible('#empty'));
       await p.click('#clear'); await p.waitForTimeout(200);
-      check(`${name} clear restores all`, (await visible('.card')) === 399);
+      check(`${name} clear restores all`, (await visible('.card')) === 375);
       // Lists: Need list is the shopping list, Have list is what you own. Numbers match the header math.
       await p.click('.quiet [data-view="need"]'); await p.waitForTimeout(300);
       const needHead = await p.textContent('.lhead p');
@@ -115,7 +116,7 @@ server.listen(0, async () => {
       await p.evaluate(() => window.scrollTo(0, document.querySelector('#board').offsetTop));
       await p.screenshot({ path: path.join(SHOTS, `need-list-${name}.png`) });
       await p.click('[data-view-back]'); await p.waitForTimeout(300);
-      check(`${name} back to board`, (await p.$$eval('.card', els => els.filter(e => !e.hidden && e.offsetParent).length)) === 399);
+      check(`${name} back to board`, (await p.$$eval('.card', els => els.filter(e => !e.hidden && e.offsetParent).length)) === 375);
 
       // Editing: change a status, see the counts move, survive a reload, export, reset, import.
       const num = k => p.textContent(`[data-count="${k}"]`).then(x => x.trim());
@@ -165,7 +166,7 @@ server.listen(0, async () => {
       await dl.saveAs(exported);
       const ex = JSON.parse(fs.readFileSync(exported, 'utf8'));
       const dp8 = ex.titles.find(t => t.slugKey === 'dicks-picks-volume-8');
-      check(`${name} export round-trips`, ex.titles.length === 399 && dp8.cdStatus === 'have' && dp8.pricePaid === '24' && Array.isArray(ex.excluded));
+      check(`${name} export round-trips`, ex.titles.length === 375 && dp8.cdStatus === 'have' && dp8.pricePaid === '24' && Array.isArray(ex.excluded));
       await p.click('.card[data-slug="dicks-picks-volume-8"]'); await p.waitForTimeout(300);
       const foot = await p.textContent('#editor .ed-foot');
       check(`${name} no Reset button or change count`, !(await p.$('#editor [data-reset]')) && !/from the catalog/.test(foot) && /Saves here and syncs|Saved in this browser/.test(foot), foot);
@@ -223,7 +224,7 @@ server.listen(0, async () => {
       await dl2.saveAs(exported2);
       const ex2 = JSON.parse(fs.readFileSync(exported2, 'utf8'));
       const f = ex2.titles.find(t => t.isCustom);
-      check(`${name} find exports`, ex2.titles.length === 400 && f && f.grp === 'find' && f.mediums === 'cd,vinyl,dvd' && f.status === 'need');
+      check(`${name} find exports`, ex2.titles.length === 376 && f && f.grp === 'find' && f.mediums === 'cd,vinyl,dvd' && f.status === 'need');
       await p.click('#grid-finds .card'); await p.waitForTimeout(300);
       await p.click('#editor [data-delete]'); await p.waitForTimeout(100);
       check(`${name} delete asks twice`, (await p.$$('#grid-finds .card')).length === 1);
@@ -255,7 +256,7 @@ server.listen(0, async () => {
       await p.fill('#q', 'winterland'); await p.click('.opt[data-sort="title"]'); await p.waitForTimeout(300);
       await p.click('.card:not([hidden])'); await p.waitForTimeout(300);
       await p.evaluate(() => document.querySelector('.home').click()); await p.waitForTimeout(400);
-      check(`${name} logo resets everything`, (await p.inputValue('#q')) === '' && await p.isHidden('#editor-wrap') && (await visible('.card')) === 399
+      check(`${name} logo resets everything`, (await p.inputValue('#q')) === '' && await p.isHidden('#editor-wrap') && (await visible('.card')) === 375
         && (await p.$eval('.opt.on[data-sort]', e => e.dataset.sort)) === 'year' && (await p.$eval('.opt.on[data-series]', e => e.dataset.series)) === 'any'
         && new URL(p.url()).search === '' && (await p.evaluate(() => scrollY)) === 0 && (await p.isVisible('#fpanel')) === (name === 'desktop'));
       // Count tiles filter the board to what you have. Fixture: 41 Dead titles, 9 Phish, 50 in all.
@@ -277,7 +278,7 @@ server.listen(0, async () => {
         await p.screenshot({ path: path.join(SHOTS, `tile-dead-${name}.png`) });
       }
       await p.click('[data-tile="dead"]'); await p.waitForTimeout(400);
-      check(`${name} clicking the tile again clears it`, (await visible('.card')) === 399 && !(await p.$('[data-tile].on')));
+      check(`${name} clicking the tile again clears it`, (await visible('.card')) === 375 && !(await p.$('[data-tile].on')));
       // Back to top: hidden near the top, shows two screens down, takes you up, hides under the editor.
       const pillShown = () => p.$eval('#totop', e => e.classList.contains('show'));
       await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(300);
@@ -352,9 +353,9 @@ async function realCatalog(browser, B) {
   await ctx.addInitScript(() => localStorage.setItem('vault-key', 'test-key'));
   await p.goto(B + '/', { waitUntil: 'networkidle' }); await p.waitForTimeout(800);
   const n = k => p.textContent(`[data-count="${k}"]`).then(x => x.trim());
-  const ok = (await n('official-have')) === String(py.have) && (await n('official-of')) === `of ${py.slots} · ${Math.round(100 * py.have / py.slots)}%`
+  const ok = (await n('official-have')) === String(py.have) && (await n('official-of')) === `of ${py.slots} official copies · ${Math.round(100 * py.have / py.slots)}%`
     && (await n('dead-have')) === String(py.dead[0]) && (await n('phish-have')) === String(py.phish[0])
-    && (await n('unofficial-have')) === String(py.unofficial_have) && (await n('unofficial-hunting')) === String(py.unofficial_hunting);
+    && (await n('unofficial-have')) === String(py.unofficial_have) && (await n('unofficial-of')) === `of ${py.unofficial_have + py.unofficial_hunting} titles`;
   check('real catalog header matches check_counts', ok, `${await n('official-have')} ${await n('official-of')}`);
   check('real catalog cards', (await p.$$('.card')).length === py.titles);
   await extrasTests(p, py, n);
@@ -730,8 +731,8 @@ async function discogsTests(browser, B) {
 async function extrasTests(p, py, n) {
   const official = async () => `${await n('official-have')} ${await n('official-of')} ${await n('dead-have')} ${await n('phish-have')} ${await n('unofficial-have')}`;
   const base = await official();
-  check('extras strip counts', (await n('extras-have')) === String(py.extras_have) && (await n('extras-hunting')) === String(py.extras_hunting),
-    `${await n('extras-have')} / ${await n('extras-hunting')}`);
+  check('extras row counts pressings', (await n('extras-have')) === String(py.extras_have) && (await n('extras-of')) === `of ${py.extras_have + py.extras_hunting} pressings`,
+    `${await n('extras-have')} ${await n('extras-of')}`);
   const singles = await p.$$eval('#grid-singles .card', els => els.length), bonus = await p.$$eval('#grid-bonus .card', els => els.length);
   check('extras split singles/bonus', singles === 55 && bonus === 40, `${singles}/${bonus}`);
   check('official grid has no extras', (await p.$$('#grid-official .card.extra')).length === 0);

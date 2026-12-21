@@ -4,7 +4,7 @@
 
 const STORE_KEY = 'vault-v1';
 // Same rules as tools/vault.py. tools/check_counts.py guards the numbers.
-const NON_OFFICIAL = new Set(['unofficial', 'bootleg', 'circulating', 'find', 'extra']);
+const NON_OFFICIAL = new Set(['unofficial', 'bootleg', 'find', 'extra']);
 const UNOFFICIAL_STRIP = new Set(['unofficial', 'bootleg']);
 const STATUS_FIELD = { cd: 'cdStatus', vinyl: 'vinylStatus', dvd: 'status' };
 // Extras (singles and bonus discs) carry their own pressings: slots x1 to x8, each with a label and a status.
@@ -79,20 +79,23 @@ const setText = (key, value) => $$(`[data-count="${key}"]`).forEach(el => { el.t
 function renderHeader(c) {
   const dead = c.band.dead || { have: 0, slots: 0 }, phish = c.band.phish || { have: 0, slots: 0 };
   setText('dead-have', dead.have);
-  const of = (have, slots) => `of ${slots} · ${Math.round(pct(have, slots))}%`;
-  setText('dead-of', of(dead.have, dead.slots));
+  // Each row says what it counts: official copies (one per format), bootleg titles, Extras pressings.
+  setText('dead-of', `of ${dead.slots}`);
   setText('phish-have', phish.have);
-  setText('phish-of', of(phish.have, phish.slots));
+  setText('phish-of', `of ${phish.slots}`);
   setText('official-have', c.have);
-  setText('official-of', of(c.have, c.slots));
+  setText('official-of', `of ${c.slots} official copies · ${Math.round(pct(c.have, c.slots))}%`);
+  const unoff = c.unofficialHave + c.unofficialHunting;
   setText('unofficial-have', c.unofficialHave);
-  setText('unofficial-hunting', c.unofficialHunting);
+  setText('unofficial-of', `of ${unoff} titles`);
   setText('extras-have', c.extrasHave);
-  setText('extras-hunting', c.extrasHunting);
+  setText('extras-of', `of ${c.extrasSlots} pressings`);
   setText('official-line', `${c.have} of ${c.slots}`);
-  $('[data-fill="dead"]').style.width = pct(dead.have, dead.slots) + '%';
-  $('[data-fill="phish"]').style.width = pct(phish.have, phish.slots) + '%';
-  $('[data-fill="official"]').style.width = pct(c.have, c.slots) + '%';
+  const fill = (k, have, slots) => { $(`[data-fill="${k}"]`).style.width = (have ? Math.max(pct(have, slots), 1.5) : 0) + '%'; };  // a sliver shows for 1 or 2
+  fill('dead', dead.have, dead.slots);
+  fill('phish', phish.have, phish.slots);
+  fill('unofficial', c.unofficialHave, unoff);
+  fill('extras', c.extrasHave, c.extrasSlots);
 }
 
 const FORMAT_NAMES = { cd: 'CD', vinyl: 'Vinyl', dvd: 'DVD' };
@@ -198,7 +201,7 @@ function subLine(t) {
 
 function cardHtml(t, cover) {
   const unoff = UNOFFICIAL_STRIP.has(t.grp);
-  const label = t.isCustom ? 'Your find' : isExtra(t) ? (t.series === 'Singles' ? 'Single' : 'Bonus disc') : unoff ? (t.grp === 'bootleg' ? 'Bootleg' : 'Unofficial') : t.grp === 'circulating' ? 'Circulating' : (t.band === 'dead' ? 'Dead' : 'Phish');
+  const label = t.isCustom ? 'Your find' : isExtra(t) ? (t.series === 'Singles' ? 'Single' : 'Bonus disc') : unoff ? (t.grp === 'bootleg' ? 'Bootleg' : 'Unofficial') : (t.band === 'dead' ? 'Dead' : 'Phish');
   const chips = formats(t).map(f => {
     const s = statusOf(t, f), l = esc(fmtLabel(t, f));
     return `<span class="chip ${s}" title="${l}: ${s}">${s === 'have' ? '&#10003; ' : ''}${l}</span>`;
@@ -230,8 +233,8 @@ function extraLine(t) {
 
 // A bonus disc shows the cover of the album it came with.
 const artOf = t => coverOf(t.slugKey) || (t.coverFrom && coverOf(t.coverFrom));
-const homeOf = t => t.isCustom ? 'finds' : isExtra(t) ? (t.series === 'Singles' ? 'singles' : 'bonus') : t.grp === 'circulating' ? 'circulating' : UNOFFICIAL_STRIP.has(t.grp) ? 'unofficial' : 'official';
-const HOMES = ['official', 'finds', 'singles', 'bonus', 'unofficial', 'circulating'];
+const homeOf = t => t.isCustom ? 'finds' : isExtra(t) ? (t.series === 'Singles' ? 'singles' : 'bonus') : UNOFFICIAL_STRIP.has(t.grp) ? 'unofficial' : 'official';
+const HOMES = ['official', 'finds', 'singles', 'bonus', 'unofficial'];
 
 // Volume number for numbered series, read from the title: "Dave's Picks, Volume 12", "Road Trips Vol. 2 No. 3",
 // "LP on LP 04", "View from the Vault IV", "Dead in Cornell Volume I". The family is the title before the number.
@@ -331,7 +334,7 @@ function listFormats(t, want) {
 }
 
 function listGroups(view) {
-  const rows = sortCards(cards.filter(c => c.home !== 'circulating' && matches(c)));
+  const rows = sortCards(cards.filter(c => matches(c)));
   const groups = [];
   const add = (key, label, items, note) => { if (items.length) groups.push({ key, label, items, note }); };
   if (view === 'need') {
@@ -405,7 +408,7 @@ function apply({ push = true } = {}) {
   $$('[data-own]').forEach(b => { b.disabled = listing; });
   if (listing) {
     const n = renderList(state.view);
-    for (const id of [...HOMES.map(k => `grid-${k}`), 'finds', 'extras', 'singles', 'bonus', 'unofficial', 'circulating']) $('#' + id).hidden = true;
+    for (const id of [...HOMES.map(k => `grid-${k}`), 'finds', 'extras', 'singles', 'bonus', 'unofficial']) $('#' + id).hidden = true;
     $('#empty').hidden = true;
     $('#result').textContent = `${state.view === 'need' ? 'Need' : 'Have'} list · ${n} title${n === 1 ? '' : 's'}`;
     const extra = ['fmt', 'series'].filter(k => state[k] !== DEFAULTS[k]).length + (state.sort !== DEFAULTS.sort ? 1 : 0);
@@ -429,10 +432,10 @@ function apply({ push = true } = {}) {
   const finds = n => totals.finds ? ` · ${n} find${n === 1 ? '' : 's'}` : '';
   const extras = n => totals.singles + totals.bonus ? ` · ${n} extras` : '';
   $('#result').textContent = filtered
-    ? `Showing ${shown.official} of ${totals.official} official${finds(shown.finds)}${extras(shown.singles + shown.bonus)} · ${shown.unofficial} unofficial · ${shown.circulating} circulating`
-    : `${totals.official} official${finds(totals.finds)}${extras(totals.singles + totals.bonus)} · ${totals.unofficial} unofficial · ${totals.circulating} circulating`;
+    ? `Showing ${shown.official} of ${totals.official} official${finds(shown.finds)}${extras(shown.singles + shown.bonus)} · ${shown.unofficial} unofficial`
+    : `${totals.official} official${finds(totals.finds)}${extras(totals.singles + totals.bonus)} · ${totals.unofficial} unofficial`;
   $('#empty').hidden = Object.values(shown).some(Boolean);
-  for (const k of ['finds', 'singles', 'bonus', 'unofficial', 'circulating']) {
+  for (const k of ['finds', 'singles', 'bonus', 'unofficial']) {
     $(`#${k}`).hidden = !shown[k];
     $(`#grid-${k}`).hidden = !shown[k];
   }
@@ -570,12 +573,15 @@ function wireBoard() {
   });
   const reset = () => { Object.assign(state, DEFAULTS, { sort: state.sort, view: state.view }); q.value = ''; apply(); };
   $('#clear').addEventListener('click', reset);
-  $('.unofficial-strip').addEventListener('click', e => {
+  // Bootlegs and Extras rows clear the filters and jump to their section.
+  $('.counts').addEventListener('click', e => {
+    const a = e.target.closest('[data-jump]');
+    if (!a) return;
     e.preventDefault();
     Object.assign(state, DEFAULTS, { sort: state.sort, view: '' });
     q.value = '';
     apply();
-    $('#unofficial').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    $('#' + a.dataset.jump).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   });
 }
 
@@ -687,7 +693,7 @@ function renderEditor(slug) {
     ['Came with', t.came],
     ['Heads up', t.warning],
   ].filter(([, v]) => v);
-  const unoff = UNOFFICIAL_STRIP.has(t.grp), circ = t.grp === 'circulating';
+  const unoff = UNOFFICIAL_STRIP.has(t.grp);
   const findDetails = t.isCustom ? `
       <section class="ed-group">
         <h3>Your find</h3>
@@ -706,7 +712,7 @@ function renderEditor(slug) {
     <header class="ed-head ${t.band}${unoff ? ' unofficial' : ''}">
       ${cover ? `<img src="${cover}?v=1" alt="" width="120" height="120">` : `<div class="ed-tile"></div>`}
       <div>
-        <p class="ed-eyebrow"><span class="b">${t.band === 'dead' ? 'Grateful Dead' : 'Phish'}</span>${unoff ? ' · Unofficial, not in official math' : circ ? ' · Circulating, not counted' : ''}${t.isCustom ? ' · Your find' : ''}${isExtra(t) ? ` · ${t.series === 'Singles' ? 'Single' : 'Bonus disc'}, Extras count only` : ''}</p>
+        <p class="ed-eyebrow"><span class="b">${t.band === 'dead' ? 'Grateful Dead' : 'Phish'}</span>${unoff ? ' · Unofficial, not in official math' : ''}${t.isCustom ? ' · Your find' : ''}${isExtra(t) ? ` · ${t.series === 'Singles' ? 'Single' : 'Bonus disc'}, Extras count only` : ''}</p>
         <h2 id="ed-title">${esc(t.title)}</h2>
         <p class="ed-sub">${esc(subLine(t))}${t.isCustom ? `${subLine(t) ? ' · ' : ''}Not counted in official math` : ''}</p>
       </div>
@@ -747,7 +753,7 @@ function renderEditor(slug) {
 // What a visitor sees on tapping a card: the release, its status per format, and the catalog facts. Nothing to change.
 function renderDetails(slug) {
   const t = cardFor(slug).t, cover = artOf(t);
-  const unoff = UNOFFICIAL_STRIP.has(t.grp), circ = t.grp === 'circulating';
+  const unoff = UNOFFICIAL_STRIP.has(t.grp);
   const facts = [
     ['Released', [t.releaseLabel || t.releaseYear, t.label].filter(Boolean).join(' · ')],
     ['Recorded', [t.concertLabel, t.venue].filter(Boolean).join(' · ')],
@@ -766,7 +772,7 @@ function renderDetails(slug) {
     <header class="ed-head ${t.band}${unoff ? ' unofficial' : ''}">
       ${cover ? `<img src="${cover}?v=1" alt="" width="120" height="120">` : `<div class="ed-tile"></div>`}
       <div>
-        <p class="ed-eyebrow"><span class="b">${t.band === 'dead' ? 'Grateful Dead' : 'Phish'}</span>${unoff ? ' · Unofficial, not in official math' : circ ? ' · Circulating, not counted' : ''}${isExtra(t) ? ` · ${t.series === 'Singles' ? 'Single' : 'Bonus disc'}, Extras count only` : ''}</p>
+        <p class="ed-eyebrow"><span class="b">${t.band === 'dead' ? 'Grateful Dead' : 'Phish'}</span>${unoff ? ' · Unofficial, not in official math' : ''}${isExtra(t) ? ` · ${t.series === 'Singles' ? 'Single' : 'Bonus disc'}, Extras count only` : ''}</p>
         <h2 id="ed-title">${esc(t.title)}</h2>
         <p class="ed-sub">${esc(isExtra(t) ? extraLine(t) : subLine(t))}</p>
       </div>
@@ -1972,8 +1978,8 @@ async function init() {
   eqWidth = innerWidth;
   drawEq();
   [CATALOG, COVERS] = await Promise.all([
-    fetch('/data/catalog.json?v=2', { cache: 'no-cache' }).then(r => r.json()),
-    fetch('/data/covers.json?v=10').then(r => r.json()),
+    fetch('/data/catalog.json?v=3', { cache: 'no-cache' }).then(r => r.json()),
+    fetch('/data/covers.json?v=11').then(r => r.json()),
   ]);
   BASE = Object.fromEntries(CATALOG.titles.map(t => [t.slugKey, t]));
   STORE = loadStore();

@@ -6,7 +6,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CATALOG = ROOT / 'data' / 'catalog.json'
 
 # Groups that never touch official completion math.
-NON_OFFICIAL = {'unofficial', 'bootleg', 'circulating', 'find', 'extra'}
+NON_OFFICIAL = {'unofficial', 'bootleg', 'find', 'extra'}
 # Groups shown in the tan Unofficial strip.
 UNOFFICIAL_STRIP = {'unofficial', 'bootleg'}
 # Personal fields kept out of the public catalog. They live in the owner's browser storage.
