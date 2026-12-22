@@ -19,7 +19,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 const FIXTURE = path.join(__dirname, 'fixtures', 'catalog.json');
 let useFixture = true;
 // Header numbers for the frozen fixture.
-const EXPECT = { 'dead-have': '43', 'dead-of': 'of 346', 'phish-have': '9', 'phish-of': 'of 116',
+const EXPECT = { 'dead-have': '43', 'dead-of': 'of 346 · 12%', 'phish-have': '9', 'phish-of': 'of 116 · 8%',
   'official-have': '52', 'official-of': 'of 462 official CDs, LPs and DVDs · 11%', 'unofficial-have': '9', 'unofficial-of': 'of 23 titles' };
 
 const server = http.createServer((req, res) => {
@@ -364,6 +364,9 @@ async function realCatalog(browser, B) {
     && (await n('unofficial-have')) === String(py.unofficial_have) && (await n('unofficial-of')) === `of ${py.unofficial_have + py.unofficial_hunting} titles`;
   check('real catalog header matches check_counts', ok, `${await n('official-have')} ${await n('official-of')}`);
   check('real catalog cards', (await p.$$('.card')).length === py.titles);
+  const chips = await p.$$eval('[data-fmts] [data-fmt]', els => els.map(e => `${e.closest('[data-fmts]').dataset.fmts}-${e.dataset.fmt} ${e.querySelector('i').textContent}`));
+  const wantChips = ['dead', 'phish'].flatMap(b => ['cd', 'vinyl', 'dvd'].filter(f => py[`${b}-${f}`]).map(f => `${b}-${f} ${py[`${b}-${f}`][0]}/${py[`${b}-${f}`][1]}`));
+  check('band cards show a chip per format matching check_counts', chips.join('|') === wantChips.join('|'), chips.join('|'));
   await extrasTests(p, py, n);
   await ctx.close();
   useFixture = true;

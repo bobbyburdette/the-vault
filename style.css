@@ -27,35 +27,46 @@ a{color:inherit}
 .eb-phish{color:var(--phish-2)}
 h1{font:600 clamp(52px,8vw,104px)/1 var(--display);letter-spacing:-1.5px;margin:0 0 26px;color:var(--text)}
 
-/* Counts: one headline (official CDs, LPs and DVDs), then a bar per part. Bootlegs and Extras sit under a rule, counted on their own. */
+/* Counts: the official total on one line, a card per band with a chip per format, and the two side counts as pills.
+   Highlights are soft fills, never an outline stroke (his call): gray on hover, the band's own color when its filter is on. */
 .counts{display:grid;gap:14px}
-.lead,.trow{font:inherit;color:inherit;text-align:left;background:none;border:0;cursor:pointer;text-decoration:none;border-radius:var(--radius)}
-.lead:focus-visible,.trow:focus-visible{outline:2px solid var(--text);outline-offset:3px}
-.lead{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;padding:8px 12px;margin:-8px -12px 0;justify-self:start;transition:background .15s}
-/* Soft fills only, never an outline stroke (his call): lighter on hover, a bit stronger when the filter is on. */
-.lead:hover,.trow:hover{background:rgba(255,255,255,.04)}
-.lead.on{background:rgba(247,241,225,.13)}
-.trow.dead.on{background:linear-gradient(90deg,rgba(245,34,45,.24),rgba(245,34,45,.08))}
-.trow.phish.on{background:linear-gradient(90deg,rgba(123,47,247,.28),rgba(200,109,215,.10))}
-.lead .count-num{font:700 clamp(64px,7vw,88px)/.9 var(--display);letter-spacing:-1.5px;color:var(--text)}
-.lead .count-of{font:500 15px/1.2 var(--mono);letter-spacing:1px;color:var(--muted)}
-.lead:hover .count-of,.lead.on .count-of{color:var(--text)}
-.rows{display:grid;grid-template-columns:150px 1fr auto;column-gap:16px;row-gap:4px;border-top:1px solid var(--line);padding-top:10px}
-.trow{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:center;padding:6px 8px;margin:0 -8px;transition:background .15s}
-.tname{font:600 13px/1 var(--mono);letter-spacing:1.4px;text-transform:uppercase}
-.tval{font:500 13px/1 var(--mono);letter-spacing:1px;color:var(--muted);text-align:right;white-space:nowrap}
-.tval b{font:700 22px/1 var(--display);color:var(--text);margin-right:2px}
-.bar{display:block;height:10px;background:#262626;border-radius:var(--radius);overflow:hidden}
+.btot,.bcard{font:inherit;color:inherit;text-align:left;cursor:pointer;transition:background .15s,border-color .15s}
+.btot:focus-visible,.bcard:focus-visible,.bpill:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+.btot{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;justify-self:start;background:none;border:0;border-radius:var(--radius);padding:6px 10px;margin:-6px -10px}
+.btot .count-num{font:700 34px/1 var(--display);letter-spacing:-.5px;color:var(--text)}
+.btot .count-of{font:500 14px/1.3 var(--mono);letter-spacing:1px;color:var(--muted)}
+.btot:hover{background:rgba(255,255,255,.04)}
+.btot.on{background:rgba(247,241,225,.13)}
+.btot:hover .count-of,.btot.on .count-of{color:var(--text)}
+.bands{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.bcard{position:relative;overflow:hidden;display:grid;gap:12px;align-content:start;padding:18px 20px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
+.bcard::before{content:"";position:absolute;inset:0 0 auto 0;height:3px}
+.bcard.dead::before,.bcard.dead .fill{background:var(--rwb)}
+.bcard.phish::before,.bcard.phish .fill{background:var(--rainbow)}
+.bcard:hover{background:#1a1a1a}
+.bcard.dead.on{background:linear-gradient(160deg,rgba(245,34,45,.24),rgba(245,34,45,.06) 70%),var(--panel)}
+.bcard.phish.on{background:linear-gradient(160deg,rgba(123,47,247,.30),rgba(200,109,215,.08) 70%),var(--panel)}
+.bname{font:500 12px/1 var(--mono);letter-spacing:1.6px;text-transform:uppercase;color:var(--muted)}
+.btop{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}
+.bcard .count-num{font:700 clamp(48px,5.5vw,72px)/.9 var(--display);letter-spacing:-1px}
+.bcard.dead .count-num{color:var(--dead-red)}
+.bcard.phish .count-num{background:linear-gradient(90deg,var(--phish-1),var(--phish-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.bcard .count-of{font:500 13px/1.2 var(--mono);letter-spacing:1px;color:var(--muted)}
+.bar{display:block;height:8px;background:#262626;border-radius:var(--radius);overflow:hidden}
 .fill{display:block;height:100%;width:0;border-radius:var(--radius);transition:width .6s ease}
-.trow.dead .tname{color:var(--dead-red)}
-.trow.dead .fill{background:var(--rwb)}
-.trow.phish .tname{color:var(--phish-2)}
-.trow.phish .fill{background:var(--rainbow)}
-.trow.tsub .tname{color:var(--muted)}
-.trow.tsub .bar{height:6px}
-.trow.unoff .fill{background:var(--tan)}
-.trow.extra .fill{background:var(--dead-red-light)}
-.tsep{grid-column:1/-1;margin:6px 0 2px;padding-top:10px;border-top:1px dashed #2c2d2f;font:500 10px/1 var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:#7d7f82}
+.fchips{display:flex;flex-wrap:wrap;gap:8px}
+.fchips span{font:500 11px/1 var(--mono);letter-spacing:1px;color:var(--muted);border:1px solid #2c2d2f;border-radius:4px;padding:6px 8px}
+.fchips i{font-style:normal}
+.fchips b{font-weight:600;color:var(--text)}
+.bside{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.bside-lab{font:500 11px/1 var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:#7d7f82;margin-right:4px}
+.bpill{display:inline-flex;align-items:baseline;gap:8px;padding:8px 14px;border:1px solid #2c2d2f;border-radius:999px;text-decoration:none;
+  font:500 12px/1 var(--mono);letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);transition:background .15s}
+.bpill b{font:700 18px/1 var(--display);letter-spacing:0;color:var(--text)}
+.bpill .ar{color:var(--text)}
+.bpill:hover{background:rgba(255,255,255,.04)}
+.bpill.unoff{border-color:rgba(215,204,184,.45)} .bpill.unoff b{color:var(--tan)}
+.bpill.extra{border-color:rgba(255,90,99,.45)} .bpill.extra b{color:var(--dead-red-light)}
 
 /* Divider: pulsing EQ bars, Dead red white blue on the left, Phish rainbow on the right, record in the middle. */
 /* The divider keeps its height: the record is bigger than the strip and shows through it, top and bottom cropped. */
@@ -283,13 +294,19 @@ body.locked{overflow:hidden}
   .eyebrow{font-size:11px;letter-spacing:1px}
   h1{margin-bottom:18px}
   .counts{gap:10px}
-  .lead .count-num{font-size:64px}
-  .lead .count-of{font-size:12px}
-  .rows{grid-template-columns:auto 1fr auto;column-gap:12px}
-  .trow{padding:6px 6px;margin:0 -6px}
-  .tname{font-size:11px;letter-spacing:1px}
-  .tval{font-size:11px;letter-spacing:.5px}
-  .tval b{font-size:18px}
+  .btot .count-num{font-size:28px}
+  .btot .count-of{font-size:12px}
+  .bands{gap:8px}
+  .bcard{padding:14px 12px;gap:10px}
+  .bcard .count-num{font-size:48px}
+  .btop{flex-direction:column;align-items:flex-start;gap:6px}
+  .bcard .count-of{font-size:11px}
+  .fchips{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+  .fchips span{display:grid;gap:4px;justify-items:center;font-size:9px;padding:6px 2px}
+  .fchips b{font-size:12px}
+  .bside{gap:8px}
+  .bside-lab{flex-basis:100%;font-size:10px}
+  .bpill{font-size:11px;padding:8px 12px}
   .divider{height:28px;gap:9px;margin:2px 0 20px}
   .record{flex-basis:60px;height:60px}
   .eq{gap:2px}

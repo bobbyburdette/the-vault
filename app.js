@@ -79,10 +79,16 @@ const setText = (key, value) => $$(`[data-count="${key}"]`).forEach(el => { el.t
 function renderHeader(c) {
   const dead = c.band.dead || { have: 0, slots: 0 }, phish = c.band.phish || { have: 0, slots: 0 };
   setText('dead-have', dead.have);
-  // Each row says what it counts: official CDs, LPs and DVDs (one per format), bootleg titles, Extras pressings.
-  setText('dead-of', `of ${dead.slots}`);
+  // Each count says what it counts: official CDs, LPs and DVDs (one per format), bootleg titles, Extras pressings.
+  const of = (have, slots) => `of ${slots} · ${Math.round(pct(have, slots))}%`;
+  setText('dead-of', of(dead.have, dead.slots));
   setText('phish-have', phish.have);
-  setText('phish-of', `of ${phish.slots}`);
+  setText('phish-of', of(phish.have, phish.slots));
+  // Band cards: one chip per format the band has, owned of total.
+  for (const b of ['dead', 'phish']) $(`[data-fmts="${b}"]`).innerHTML = ['cd', 'vinyl', 'dvd'].map(f => {
+    const v = c.format[`${b}-${f}`];
+    return v && v.slots ? `<span data-fmt="${f}">${f === 'vinyl' ? 'LP' : FORMAT_NAMES[f]} <i><b>${v.have}</b>/${v.slots}</i></span>` : '';
+  }).join('');
   setText('official-have', c.have);
   setText('official-of', `of ${c.slots} official CDs, LPs and DVDs · ${Math.round(pct(c.have, c.slots))}%`);
   const unoff = c.unofficialHave + c.unofficialHunting;
@@ -94,8 +100,6 @@ function renderHeader(c) {
   const fill = (k, have, slots) => { $(`[data-fill="${k}"]`).style.width = (have ? Math.max(pct(have, slots), 1.5) : 0) + '%'; };  // a sliver shows for 1 or 2
   fill('dead', dead.have, dead.slots);
   fill('phish', phish.have, phish.slots);
-  fill('unofficial', c.unofficialHave, unoff);
-  fill('extras', c.extrasHave, c.extrasSlots);
 }
 
 const FORMAT_NAMES = { cd: 'CD', vinyl: 'Vinyl', dvd: 'DVD' };
