@@ -52,7 +52,8 @@
       <div class="bside">
         <span class="bside-lab">Not in the official count</span>
         <a class="bpill unoff" href="#unofficial" data-jump="unofficial">Bootlegs <b data-count="unofficial-have">0</b> <span data-count="unofficial-of"></span> <span class="ar" aria-hidden="true">&rarr;</span></a>
-        <a class="bpill extra" href="#extras" data-jump="extras">Extras <b data-count="extras-have">0</b> <span data-count="extras-of"></span> <span class="ar" aria-hidden="true">&rarr;</span></a>
+        <a class="bpill extra" href="#singles" data-jump="singles">Singles <b data-count="singles-have">0</b> <span data-count="singles-of"></span> <span class="ar" aria-hidden="true">&rarr;</span></a>
+        <a class="bpill extra" href="#bonus" data-jump="bonus">Bonus discs <b data-count="bonus-have">0</b> <span data-count="bonus-of"></span> <span class="ar" aria-hidden="true">&rarr;</span></a>
       </div>
     </div>
     <button type="button" id="dg-notice" class="dg-notice owner-only" hidden></button>
@@ -104,10 +105,9 @@
     <p class="empty" id="empty" hidden>Nothing matches. <button type="button" id="clear">Clear search and filters</button></p>
     <div class="sect" id="finds"><h2>Your finds</h2><span>Yours, not counted in official math</span></div>
     <div class="grid" id="grid-finds"></div>
-    <div class="sect" id="extras"><h2>Extras</h2><span>Singles and bonus discs. Own count, never in official math</span></div>
-    <div class="xsub" id="singles">Singles <em>every US pressing: original, promo, replica</em></div>
+    <div class="sect" id="singles"><h2>Singles</h2><span>Every US pressing: original, promo, reissue. Counted by pressing, never in official math</span></div>
     <div class="grid" id="grid-singles"></div>
-    <div class="xsub" id="bonus">Bonus discs <em>each one names the release it came with</em></div>
+    <div class="sect" id="bonus"><h2>Bonus discs</h2><span>Each names the release it came with. Never in official math</span></div>
     <div class="grid" id="grid-bonus"></div>
     <div class="sect" id="unofficial"><h2>Unofficial and bootlegs</h2><span>Never counted in official math</span></div>
     <div class="grid" id="grid-unofficial"></div>
@@ -140,14 +140,14 @@
     <div class="appendix-body">
       <h3>Counting rules</h3>
       <p>One card per release title. Each title is tracked in every format it was released in: CD, vinyl, DVD. A format slot counts toward completion only if the title came out in that format and you have not marked it Skip.</p>
-      <p>Official math counts CDs, LPs and DVDs: each format a release came out on is one slot, so a CD and an LP of the same album are two. It leaves out unofficial pressings and bootlegs (counted as titles, owned in any format) and Extras (counted by pressing). They have their own counts and never touch the official numbers.</p>
+      <p>Official math counts CDs, LPs and DVDs: each format a release came out on is one slot, so a CD and an LP of the same album are two. It leaves out unofficial pressings and bootlegs (counted as titles, owned in any format) singles (counted by pressing: original, promo, reissue) and bonus discs. They have their own counts and never touch the official numbers.</p>
       <div class="fmt-grid" id="fmt-grid"></div>
 
       <h3>Correction from the Muse version</h3>
       <p>The Muse board showed 52 of 472 official slots. Ten unofficial Dead DVDs were being counted as official there, which broke the rule above. Fixed Dec 17, 2026: <span data-count="official-line"></span>. The unofficial strip now counts those ten DVDs as hunting, alongside the bootlegs.</p>
 
       <h3>Scope</h3>
-      <p>True box sets and distinct archival volumes get their own cards. Pressings, color variants, remasters and anniversary reissues do not; the edition you own is noted on the card. Reissues and box set inclusions are noted, never double counted. Singles, promo singles and bonus discs are tracked in Extras and counted on their own. Left out entirely: promo LPs and samplers, digital only releases and cassettes. Dave's Picks Vol. 61 is announced for Jan 2027 and stays off until it ships.</p>
+      <p>True box sets and distinct archival volumes get their own cards. Pressings, color variants, remasters and anniversary reissues do not; the edition you own is noted on the card. Reissues and box set inclusions are noted, never double counted. Singles, promo singles and bonus discs have their own sections and counts. Left out entirely: promo LPs and samplers, digital only releases and cassettes. Dave's Picks Vol. 61 is announced for Jan 2027 and stays off until it ships.</p>
 
       <h3>Settled calls</h3>
       <ul>
@@ -187,6 +187,6 @@
 <div id="toast" class="toast" role="status" hidden></div>
 <datalist id="conditions"><option value="Sealed"><option value="M"><option value="NM"><option value="VG+"><option value="VG"><option value="G+"><option value="G"></datalist>
 <div class="jump"><button type="button" id="totop" class="totop" aria-label="Back to top" tabindex="-1"><span aria-hidden="true">&uarr;</span> Top</button><button type="button" id="tobottom" class="totop" aria-label="Jump to the bottom" tabindex="-1"><span aria-hidden="true">&darr;</span> Bottom</button></div>
-<script src="/app.js?v=44"></script>
+<script src="/app.js?v=45"></script>
 </body>
 </html>

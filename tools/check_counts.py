@@ -38,6 +38,7 @@ got = {
     'slots': c['slots'], 'have': c['have'],
     'unofficial_have': c['unofficial_have'], 'unofficial_hunting': c['unofficial_hunting'],
     'extras_have': c['extras_have'], 'extras_hunting': c['extras_hunting'],
+    'single': [c['single']['have'], c['single']['slots']], 'bonus': [c['bonus']['have'], c['bonus']['slots']],
 }
 for band, v in c['band'].items():
     got[band] = [v['have'], v['slots']]

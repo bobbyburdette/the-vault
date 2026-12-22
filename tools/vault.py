@@ -24,7 +24,8 @@ def status(t, fmt):
 
 def counts(titles):
     out = {'slots': 0, 'have': 0, 'band': {}, 'format': {}, 'unofficial_have': 0, 'unofficial_hunting': 0,
-           'extras_have': 0, 'extras_hunting': 0, 'extras_slots': 0}
+           'extras_have': 0, 'extras_hunting': 0, 'extras_slots': 0,
+           'single': {'have': 0, 'slots': 0}, 'bonus': {'have': 0, 'slots': 0}}
     for t in titles:
         if t.get('isCustom'):  # your finds never count
             continue
@@ -40,6 +41,9 @@ def counts(titles):
                 if s not in ('skip', 'na'):
                     out['extras_slots'] += 1
                     out['extras_have' if s == 'have' else 'extras_hunting'] += 1
+                    k = out['single' if t.get('type') == 'single' else 'bonus']  # each has its own header pill
+                    k['slots'] += 1
+                    k['have'] += s == 'have'
         if t['grp'] in NON_OFFICIAL:
             continue
         for f in formats(t):

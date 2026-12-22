@@ -44,7 +44,7 @@ function merged(catalog, store) {
 }
 
 function counts(titles) {
-  const c = { slots: 0, have: 0, band: {}, format: {}, unofficialHave: 0, unofficialHunting: 0, extrasHave: 0, extrasHunting: 0, extrasSlots: 0 };
+  const c = { slots: 0, have: 0, band: {}, format: {}, unofficialHave: 0, unofficialHunting: 0, extrasHave: 0, extrasHunting: 0, extrasSlots: 0, single: { have: 0, slots: 0 }, bonus: { have: 0, slots: 0 } };
   for (const t of titles) {
     // Your finds never count, in official math or the unofficial strip, whatever grp they carry.
     if (t.isCustom) continue;
@@ -59,6 +59,8 @@ function counts(titles) {
         if (s === 'skip' || s === 'na') continue;
         c.extrasSlots++;
         if (s === 'have') c.extrasHave++; else c.extrasHunting++;
+        const k = c[t.type === 'single' ? 'single' : 'bonus'];  // singles and bonus discs each get a pill
+        k.slots++; k.have += s === 'have';
       }
     }
     if (NON_OFFICIAL.has(t.grp)) continue;
@@ -79,7 +81,7 @@ const setText = (key, value) => $$(`[data-count="${key}"]`).forEach(el => { el.t
 function renderHeader(c) {
   const dead = c.band.dead || { have: 0, slots: 0 }, phish = c.band.phish || { have: 0, slots: 0 };
   setText('dead-have', dead.have);
-  // Each count says what it counts: official CDs, LPs and DVDs (one per format), bootleg titles, Extras pressings.
+  // Each count says what it counts: official CDs, LPs and DVDs (one per format), bootleg titles, single pressings, bonus discs.
   const of = (have, slots) => `of ${slots} · ${Math.round(pct(have, slots))}%`;
   setText('dead-of', of(dead.have, dead.slots));
   setText('phish-have', phish.have);
@@ -96,8 +98,10 @@ function renderHeader(c) {
   const unoff = c.unofficialHave + c.unofficialHunting;
   setText('unofficial-have', c.unofficialHave);
   setText('unofficial-of', `of ${unoff} titles`);
-  setText('extras-have', c.extrasHave);
-  setText('extras-of', `of ${c.extrasSlots} pressings`);
+  setText('singles-have', c.single.have);
+  setText('singles-of', `of ${c.single.slots} pressings`);
+  setText('bonus-have', c.bonus.have);
+  setText('bonus-of', `of ${c.bonus.slots}`);
   setText('official-line', `${c.have} of ${c.slots}`);
   const fill = (k, have, slots) => { $(`[data-fill="${k}"]`).style.width = (have ? Math.max(pct(have, slots), 1.5) : 0) + '%'; };  // a sliver shows for 1 or 2
   fill('dead', dead.have, dead.slots);
@@ -351,13 +355,15 @@ function listGroups(view) {
     for (const k of ['must', 'nice', 'completist']) add(k, PRIORITY_GROUP[k], rest.filter(c => (c.t.priorityUser || c.t.prioritySuggested) === k));
     add('other', 'No priority', rest.filter(c => !PRIORITY_GROUP[c.t.priorityUser || c.t.prioritySuggested]));
     add('finds', 'Your finds, hunting', rows.filter(c => c.home === 'finds'), 'Not in official math');
-    add('extras', 'Extras, hunting', rows.filter(c => c.home === 'singles' || c.home === 'bonus'), 'Singles and bonus discs, own count');
+    add('singles', 'Singles, hunting', rows.filter(c => c.home === 'singles'), 'Own count, by pressing');
+    add('bonus', 'Bonus discs, hunting', rows.filter(c => c.home === 'bonus'), 'Own count');
     add('unofficial', 'Unofficial, hunting', rows.filter(c => c.home === 'unofficial'), 'Not in official math');
   } else {
     add('dead', 'Grateful Dead', rows.filter(c => c.home === 'official' && c.t.band === 'dead'));
     add('phish', 'Phish', rows.filter(c => c.home === 'official' && c.t.band === 'phish'));
     add('finds', 'Your finds', rows.filter(c => c.home === 'finds'), 'Not in official math');
-    add('extras', 'Extras', rows.filter(c => c.home === 'singles' || c.home === 'bonus'), 'Singles and bonus discs, own count');
+    add('singles', 'Singles', rows.filter(c => c.home === 'singles'), 'Own count, by pressing');
+    add('bonus', 'Bonus discs', rows.filter(c => c.home === 'bonus'), 'Own count');
     add('unofficial', 'Unofficial and bootlegs', rows.filter(c => c.home === 'unofficial'), 'Not in official math');
   }
   return groups;
@@ -414,7 +420,7 @@ function apply({ push = true } = {}) {
   $$('[data-own]').forEach(b => { b.disabled = listing; });
   if (listing) {
     const n = renderList(state.view);
-    for (const id of [...HOMES.map(k => `grid-${k}`), 'finds', 'extras', 'singles', 'bonus', 'unofficial']) $('#' + id).hidden = true;
+    for (const id of [...HOMES.map(k => `grid-${k}`), 'finds', 'singles', 'bonus', 'unofficial']) $('#' + id).hidden = true;
     $('#empty').hidden = true;
     $('#result').textContent = `${state.view === 'need' ? 'Need' : 'Have'} list · ${n} title${n === 1 ? '' : 's'}`;
     const extra = ['fmt', 'series'].filter(k => state[k] !== DEFAULTS[k]).length + (state.sort !== DEFAULTS.sort ? 1 : 0);
@@ -436,16 +442,15 @@ function apply({ push = true } = {}) {
   cards.forEach(c => totals[c.home]++);
   const filtered = Object.keys(DEFAULTS).some(k => k !== 'sort' && state[k] !== DEFAULTS[k]);
   const finds = n => totals.finds ? ` · ${n} find${n === 1 ? '' : 's'}` : '';
-  const extras = n => totals.singles + totals.bonus ? ` · ${n} extras` : '';
+  const xtra = n => `${totals.singles ? ` · ${n.singles} single${n.singles === 1 ? '' : 's'}` : ''}${totals.bonus ? ` · ${n.bonus} bonus disc${n.bonus === 1 ? '' : 's'}` : ''}`;
   $('#result').textContent = filtered
-    ? `Showing ${shown.official} of ${totals.official} official${finds(shown.finds)}${extras(shown.singles + shown.bonus)} · ${shown.unofficial} unofficial`
-    : `${totals.official} official${finds(totals.finds)}${extras(totals.singles + totals.bonus)} · ${totals.unofficial} unofficial`;
+    ? `Showing ${shown.official} of ${totals.official} official${finds(shown.finds)}${xtra(shown)} · ${shown.unofficial} unofficial`
+    : `${totals.official} official${finds(totals.finds)}${xtra(totals)} · ${totals.unofficial} unofficial`;
   $('#empty').hidden = Object.values(shown).some(Boolean);
   for (const k of ['finds', 'singles', 'bonus', 'unofficial']) {
     $(`#${k}`).hidden = !shown[k];
     $(`#grid-${k}`).hidden = !shown[k];
   }
-  $('#extras').hidden = !(shown.singles || shown.bonus);
   $('#grid-official').hidden = !shown.official;
   $$('[data-band]').forEach(b => b.classList.toggle('on', b.dataset.band === state.band));
   $$('[data-own]').forEach(b => b.classList.toggle('on', b.dataset.own === state.own));
@@ -585,7 +590,7 @@ function wireBoard() {
   });
   const reset = () => { Object.assign(state, DEFAULTS, { sort: state.sort, view: state.view }); q.value = ''; apply(); };
   $('#clear').addEventListener('click', reset);
-  // Bootlegs and Extras rows clear the filters and jump to their section.
+  // The Bootlegs, Singles and Bonus discs pills clear the filters and jump to their section.
   $('.counts').addEventListener('click', e => {
     const a = e.target.closest('[data-jump]');
     if (!a) return;
@@ -724,7 +729,7 @@ function renderEditor(slug) {
     <header class="ed-head ${t.band}${unoff ? ' unofficial' : ''}">
       ${cover ? `<img src="${cover}?v=1" alt="" width="120" height="120">` : `<div class="ed-tile"></div>`}
       <div>
-        <p class="ed-eyebrow"><span class="b">${t.band === 'dead' ? 'Grateful Dead' : 'Phish'}</span>${unoff ? ' · Unofficial, not in official math' : ''}${t.isCustom ? ' · Your find' : ''}${isExtra(t) ? ` · ${t.series === 'Singles' ? 'Single' : 'Bonus disc'}, Extras count only` : ''}</p>
+        <p class="ed-eyebrow"><span class="b">${t.band === 'dead' ? 'Grateful Dead' : 'Phish'}</span>${unoff ? ' · Unofficial, not in official math' : ''}${t.isCustom ? ' · Your find' : ''}${isExtra(t) ? ` · ${t.type === 'single' ? 'Single' : 'Bonus disc'}, not in official math` : ''}</p>
         <h2 id="ed-title">${esc(t.title)}</h2>
         <p class="ed-sub">${esc(subLine(t))}${t.isCustom ? `${subLine(t) ? ' · ' : ''}Not counted in official math` : ''}</p>
       </div>
@@ -784,7 +789,7 @@ function renderDetails(slug) {
     <header class="ed-head ${t.band}${unoff ? ' unofficial' : ''}">
       ${cover ? `<img src="${cover}?v=1" alt="" width="120" height="120">` : `<div class="ed-tile"></div>`}
       <div>
-        <p class="ed-eyebrow"><span class="b">${t.band === 'dead' ? 'Grateful Dead' : 'Phish'}</span>${unoff ? ' · Unofficial, not in official math' : ''}${isExtra(t) ? ` · ${t.series === 'Singles' ? 'Single' : 'Bonus disc'}, Extras count only` : ''}</p>
+        <p class="ed-eyebrow"><span class="b">${t.band === 'dead' ? 'Grateful Dead' : 'Phish'}</span>${unoff ? ' · Unofficial, not in official math' : ''}${isExtra(t) ? ` · ${t.type === 'single' ? 'Single' : 'Bonus disc'}, not in official math` : ''}</p>
         <h2 id="ed-title">${esc(t.title)}</h2>
         <p class="ed-sub">${esc(isExtra(t) ? extraLine(t) : subLine(t))}</p>
       </div>
@@ -1697,7 +1702,7 @@ function dqDone() {
       <p class="dg-hint">Just a heads up. Nothing gets removed. Add them on Discogs, or fix the status in the Vault.</p>
       <div class="dg-list">${p.missing.map(x => `<div class="dg-row">${dgCover(x.slug)}<div class="dg-main"><b>${esc(x.title)}</b><span class="dg-sub"><span class="dg-chip">${FMT[x.f]}</span> marked Have here</span></div></div>`).join('')}</div></details>` : ''}
     ${p.unmatched.length ? `<details class="dq-heads"><summary>${p.unmatched.length} Dead or Phish on your Discogs the Vault doesn't track. <u>See them</u></summary>
-      <p class="dg-hint">Nothing to do. Often it is a pressing the Vault counts under Extras or another name. If one is truly missing, add it with Add a find.</p>
+      <p class="dg-hint">Nothing to do. Often it is a single or bonus disc pressing the Vault tracks under another name. If one is truly missing, add it with Add a find.</p>
       <div class="dg-list">${p.unmatched.map(x => `<div class="dg-row"><span class="dg-tile"></span><div class="dg-main"><b><a href="${dgRelease(x.rid)}" target="_blank" rel="noopener">${esc(x.title)}</a></b><span class="dg-sub">${x.fmts.map(f => `<span class="dg-chip">${FMT[f]}</span>`).join(' ')} ${x.band === 'dead' ? 'Grateful Dead' : 'Phish'}${esc(dgYear(x))}</span></div></div>`).join('')}</div></details>` : ''}
     <p class="dq-fine">${p.total} item${p.total === 1 ? '' : 's'} in your Discogs collection${p.other ? `, ${music} of them Dead or Phish on CD, vinyl or DVD` : ''}. Nothing is ever changed on Discogs.</p>
     <div class="dq-btns one"><button type="button" class="dq-go" data-dg="close">Done</button></div></div>`;

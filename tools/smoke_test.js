@@ -737,8 +737,10 @@ async function discogsTests(browser, B) {
 async function extrasTests(p, py, n) {
   const official = async () => `${await n('official-have')} ${await n('official-of')} ${await n('dead-have')} ${await n('phish-have')} ${await n('unofficial-have')}`;
   const base = await official();
-  check('extras row counts pressings', (await n('extras-have')) === String(py.extras_have) && (await n('extras-of')) === `of ${py.extras_have + py.extras_hunting} pressings`,
-    `${await n('extras-have')} ${await n('extras-of')}`);
+  check('singles and bonus disc pills match check_counts', (await n('singles-have')) === String(py.single[0]) && (await n('singles-of')) === `of ${py.single[1]} pressings`
+    && (await n('bonus-have')) === String(py.bonus[0]) && (await n('bonus-of')) === `of ${py.bonus[1]}` && py.single[1] + py.bonus[1] === py.extras_have + py.extras_hunting,
+    `${await n('singles-have')} ${await n('singles-of')} · ${await n('bonus-have')} ${await n('bonus-of')}`);
+  check('no Extras label left on the page', !/\bextras\b/i.test(await p.textContent('main') + await p.textContent('#result')) && !(await p.$('#extras')));
   const singles = await p.$$eval('#grid-singles .card', els => els.length), bonus = await p.$$eval('#grid-bonus .card', els => els.length);
   check('extras split singles/bonus', singles === 55 && bonus === 40, `${singles}/${bonus}`);
   check('official grid has no extras', (await p.$$('#grid-official .card.extra')).length === 0);
@@ -749,12 +751,12 @@ async function extrasTests(p, py, n) {
   check('bonus disc has badge and parent cover', (await p.isVisible(`${pc} .xbadge`)) && !!(await p.$(`${pc} img`)));
   check('bonus disc names what it came with', /Postcards/i.test(await p.textContent(`${pc} .body`)));
   await p.click(tog); await p.waitForTimeout(300);
-  check('extra editor says Extras count only', (await p.textContent('#editor')).includes('Extras count only'));
+  check('single editor says not in official math', (await p.textContent('#editor')).includes('Single, not in official math'));
   const rows = await p.$$eval('#editor .ed-format', els => els.map(e => Math.round(e.getBoundingClientRect().height)));
   check('extra editor rows do not overlap', rows.length === 7 && rows.every(h => h > 40), rows.join(','));
   await p.locator('#editor .ed-seg').first().locator('button[data-value="have"]').click(); await p.waitForTimeout(200);
-  check('extra edit moves the Extras strip only', (await n('extras-have')) === String(py.extras_have + 1) && (await official()) === base,
-    `${await n('extras-have')} · ${await official()}`);
+  check('single edit moves the Singles pill only', (await n('singles-have')) === String(py.single[0] + 1) && (await n('bonus-have')) === String(py.bonus[0]) && (await official()) === base,
+    `${await n('singles-have')} · ${await official()}`);
   await p.keyboard.press('Escape'); await p.waitForTimeout(300);
   check('extra chip shows have', ((await p.textContent(`${tog} .chip.have`).catch(() => '')) || '').includes('Original 7"'));
   const dg = await p.evaluate(() => { dgBuildIndex(currentTitles()); return dgIndex.words.some(w => w.t.grp === 'extra'); }).catch(e => 'err ' + e.message);
