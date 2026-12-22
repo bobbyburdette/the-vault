@@ -834,7 +834,7 @@ function renderTracks(slug, data) {
   const fold = data.discs.length > BOX_DISCS && data.discs.reduce((a, g) => a + g.t.length, 0) > 40;  // a 5LP with three songs a side stays open
   const head = g => `<span class="tr-gn">${esc(g.n)}</span>${g.title ? `<span class="tr-gt">${esc(g.title)}</span>` : ''}<span class="tr-gs">${fold ? `${g.t.length} track${g.t.length === 1 ? '' : 's'} · ` : ''}${mmss(total(g))}</span>`;
   const show = d => `<a class="tr-show" href="${FLB}/show/${d}/" target="_blank" rel="noopener">${flbDay(d)} on First Last Best <span aria-hidden="true">&rarr;</span></a>`;
-  box.innerHTML = `<h3>Track list <span class="tr-meta">${data.discs.reduce((a, g) => a + g.t.length, 0)} tracks${all ? ` · ${mmss(all)}` : ''}</span></h3>
+  box.innerHTML = `<h3>Track list <span class="tr-meta">${(n => `${n} track${n === 1 ? '' : 's'}`)(data.discs.reduce((a, g) => a + g.t.length, 0))}${all ? ` · ${mmss(all)}` : ''}</span></h3>
     ${data.show ? show(data.show) : ''}
     ${data.discs.map(g => fold
       ? `<details class="tr-group"><summary>${head(g)}</summary>${g.show ? show(g.show) : ''}${trackRows(g)}</details>`

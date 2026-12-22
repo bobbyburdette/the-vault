@@ -139,11 +139,39 @@
  "road-trips-vol-2-no-3-wall-of-sound-june-74": {
   "deaddisc": "disc/Road_Trips_2_3_June_1974_Wall_Of_Sound.htm"
  },
+ "single-birds-of-a-feather": {
+  "wikipedia": "Birds_of_a_Feather_(Phish_song)#Track_listing"
+ },
+ "single-cavern": {
+  "wikipedia": "Cavern_(song)#Track_listing"
+ },
+ "single-chalk-dust-torture": {
+  "wikipedia": "Chalk_Dust_Torture#Track_listing"
+ },
  "single-character-zero": {
   "release": "6f7bee55-2ae2-4e62-92bf-79e09267cc78"
  },
+ "single-down-with-disease": {
+  "wikipedia": "Down_with_Disease#Track_listing",
+  "rename": {
+   "Down with Disease": "Down with Disease (LP Version)"
+  },
+  "note": "The CD promo has the one song; NO2 was on the cassette single only"
+ },
+ "single-fast-enough-for-you": {
+  "wikipedia": "Fast_Enough_for_You#Track_listing",
+  "rename": {
+   "Fast Enough for You": "Fast Enough for You (Edit of LP Version)"
+  }
+ },
  "single-gumbo-live": {
   "release": "caf13ef3-948a-4f69-9841-3b43535c65c0"
+ },
+ "single-julius": {
+  "wikipedia": "Julius_(song)#Track_listing",
+  "rename": {
+   "Julius": "Julius (Edit)"
+  }
  },
  "single-man-smart-woman-smarter-weir-here": {
   "deaddisc": "disc/Man_Smart_Promo.htm"
@@ -159,6 +187,9 @@
  },
  "single-the-golden-road-to-unlimited-devotion-cream-puff-war": {
   "group": "6a9575fb-9fb7-40a5-aa39-313426d1475d"
+ },
+ "single-the-wedge": {
+  "wikipedia": "The_Wedge_(song)#Track_listing"
  },
  "spring-1990-the-other-one": {
   "group": "ccdd5b8d-07e4-4163-8f3b-a6e19b7b28f3"

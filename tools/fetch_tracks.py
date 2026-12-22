@@ -680,6 +680,11 @@ def from_fallback(t, pick, links):
     for g in groups:  # house style: no long dashes on the site
         g['t'] = [dict(r, n=re.sub('\\s*[\u2013\u2014]\\s*', ' - ', r['n'])) for r in g['t']]
     data = {'src': src, 'url': url, 'discs': groups}  # no lengths there: the list still goes up, names only
+    if pick and pick.get('rename'):  # put back what the page says and the parser drops as writer credits ("Julius" (Edit))
+        for g in groups:
+            g['t'] = [dict(r, n=pick['rename'].get(r['n'], r['n'])) for r in g['t']]
+    if pick and pick.get('note'):
+        data['note'] = pick['note']
     if t['band'] == 'dead':
         for g in groups:
             if g.get('title') and links.show(g['title']):
