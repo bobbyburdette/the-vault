@@ -40,6 +40,12 @@
  "live-phish-02-28-03": {
   "wikipedia": "Live_Phish_02.28.03"
  },
+ "live-phish-07-15-03": {
+  "wikipedia": "oldid=1220452246"
+ },
+ "live-phish-07-29-03": {
+  "release": "784d4bc1-c42b-4961-b86a-c19064169f68"
+ },
  "live-phish-island-tour-april-2-1998": {
   "wikipedia": "Live_Phish_04.02.98"
  },
@@ -54,6 +60,47 @@
  },
  "long-strange-trip-soundtrack": {
   "group": "454a64f7-7afd-48e2-ab8b-db1729234c01"
+ },
+ "lp-on-lp-07": {
+  "list": {
+   "src": "Phish Dry Goods",
+   "url": "https://drygoods.phish.com/products/lp-on-lp-07-step-into-the-freezer-112894-vinyl-first-pressing",
+   "note": "One Tweezer fills both sides",
+   "discs": [
+    {
+     "n": "Side A",
+     "t": [
+      "Tweezer (part 1) >"
+     ]
+    },
+    {
+     "n": "Side B",
+     "t": [
+      "Tweezer (part 2)"
+     ]
+    }
+   ]
+  }
+ },
+ "lp-on-lp-08": {
+  "list": {
+   "src": "Phish Dry Goods",
+   "url": "https://drygoods.phish.com/products/lp-on-lp-08-made-of-money-91499-vinyl-first-pressing",
+   "discs": [
+    {
+     "n": "Side A",
+     "t": [
+      "AC/DC Bag >"
+     ]
+    },
+    {
+     "n": "Side B",
+     "t": [
+      "Gumbo"
+     ]
+    }
+   ]
+  }
  },
  "memorial-auditorium-buffalo-may-9-1977": {
   "group": "f6665248-f879-41ae-a9bb-84e027490a40"
@@ -92,11 +139,20 @@
  "road-trips-vol-2-no-3-wall-of-sound-june-74": {
   "deaddisc": "disc/Road_Trips_2_3_June_1974_Wall_Of_Sound.htm"
  },
+ "single-character-zero": {
+  "release": "6f7bee55-2ae2-4e62-92bf-79e09267cc78"
+ },
+ "single-gumbo-live": {
+  "release": "caf13ef3-948a-4f69-9841-3b43535c65c0"
+ },
  "single-man-smart-woman-smarter-weir-here": {
   "deaddisc": "disc/Man_Smart_Promo.htm"
  },
  "single-ramble-on-rose-jack-straw-mr-charlie": {
   "deaddisc": "disc/Ramble_On_Rose_Promo.htm"
+ },
+ "single-side-by-side-record-store-day-single": {
+  "deaddisc": "disc/Iko_Iko_RSD.htm"
  },
  "single-slow-train": {
   "deaddisc": "disc/Slow_Train_Promo.htm"

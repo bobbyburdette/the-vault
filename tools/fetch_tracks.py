@@ -542,11 +542,16 @@ WP = 'https://en.wikipedia.org/wiki/'
 NUMWORD = {w: i for i, w in enumerate('one two three four five six seven eight nine ten eleven twelve'.split(), 1)}
 
 
+def wp_url(article):
+    """An article, or "oldid=N" for an old version of one that has since been merged away (Live Phish 07.15.03)."""
+    return f'https://en.wikipedia.org/w/index.php?{article}' if article.startswith('oldid=') else WP + urllib.parse.quote(article, safe="#_().,'")
+
+
 def wp_tracks(article, links, dead):
     """The "Track listing" section of a Wikipedia album article: discs or sides, names, lengths and segues.
     Only used for an article named in track_picks.json, so nothing is matched by guesswork."""
     article, _, anchor = article.partition('#')  # "The_Baker's_Dozen_(residency)#Track_listing_2": the album's section of a bigger article
-    page = web(WP + article)
+    page = web(wp_url(article))
     i = page.find(f'id="{anchor or "Track_listing"}"')
     if i < 0:
         return []
@@ -628,9 +633,16 @@ def from_fallback(t, pick, links):
     kind = 'Single' if t.get('type') == 'single' else 'Album'
     if pick and pick.get('parts'):
         return from_parts(t, pick['parts'], links)
+    if pick and pick.get('list'):  # typed in from a page that is not a list (the band's store copy), which the pick names
+        L = pick['list']
+        groups = [{'n': g['n'], 't': [dict({'n': x.rstrip(' >')}, **({'g': 1} if x.endswith(' >') else {})) for x in g['t']]} for g in L['discs']]
+        data = {'src': L['src'], 'url': L['url'], 'discs': groups}
+        if L.get('note'):
+            data['note'] = L['note']
+        return data, L['src']
     if pick and pick.get('wikipedia'):
         hit = (pick['wikipedia'], pick['wikipedia'].replace('_', ' '))
-        groups, src, url = wp_tracks(pick['wikipedia'], links, t['band'] == 'dead'), 'Wikipedia', WP + urllib.parse.quote(pick['wikipedia'], safe="#_().,'")
+        groups, src, url = wp_tracks(pick['wikipedia'], links, t['band'] == 'dead'), 'Wikipedia', wp_url(pick['wikipedia'])
     elif t['band'] == 'dead':
         hit = (pick['deaddisc'], dd_index().get(pick['deaddisc'], '')) if pick and pick.get('deaddisc') else best(t, dd_index(), kind)
         if not hit:
@@ -647,9 +659,7 @@ def from_fallback(t, pick, links):
         groups[0]['n'] = 'Tracks'
     for g in groups:  # house style: no long dashes on the site
         g['t'] = [dict(r, n=re.sub('\\s*[\u2013\u2014]\\s*', ' - ', r['n'])) for r in g['t']]
-    data = {'src': src, 'url': url, 'discs': groups}
-    if not any(r.get('s') for g in groups for r in g['t']):
-        data['note'] = 'Song lengths are not listed there.'
+    data = {'src': src, 'url': url, 'discs': groups}  # no lengths there: the list still goes up, names only
     if t['band'] == 'dead':
         for g in groups:
             if g.get('title') and links.show(g['title']):
@@ -661,7 +671,7 @@ def from_fallback(t, pick, links):
     return data, hit[1]
 
 
-FALLBACK_KEYS = {'deaddisc', 'phishnet', 'wikipedia', 'parts', 'none'}
+FALLBACK_KEYS = {'deaddisc', 'phishnet', 'wikipedia', 'parts', 'list', 'none'}
 
 
 def from_musicbrainz(t, pick, links):
