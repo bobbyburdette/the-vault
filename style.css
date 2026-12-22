@@ -30,8 +30,8 @@ h1{font:600 clamp(52px,8vw,104px)/1 var(--display);letter-spacing:-1.5px;margin:
 /* Counts: the official total on one line, a card per band with a chip per format, and the two side counts as pills.
    Highlights are soft fills, never an outline stroke (his call): gray on hover, the band's own color when its filter is on. */
 .counts{display:grid;gap:14px}
-.btot,.bcard{font:inherit;color:inherit;text-align:left;cursor:pointer;transition:background .15s,border-color .15s}
-.btot:focus-visible,.bcard:focus-visible,.bpill:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+.btot,.bmain,.fchips button{font:inherit;color:inherit;text-align:left;cursor:pointer;transition:background .15s,border-color .15s}
+.btot:focus-visible,.bmain:focus-visible,.fchips button:focus-visible,.bpill:focus-visible{outline:2px solid var(--text);outline-offset:3px}
 .btot{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;justify-self:start;background:none;border:0;border-radius:var(--radius);padding:6px 10px;margin:-6px -10px}
 .btot .count-num{font:700 34px/1 var(--display);letter-spacing:-.5px;color:var(--text)}
 .btot .count-of{font:500 14px/1.3 var(--mono);letter-spacing:1px;color:var(--muted)}
@@ -39,13 +39,14 @@ h1{font:600 clamp(52px,8vw,104px)/1 var(--display);letter-spacing:-1.5px;margin:
 .btot.on{background:rgba(247,241,225,.13)}
 .btot:hover .count-of,.btot.on .count-of{color:var(--text)}
 .bands{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.bcard{position:relative;overflow:hidden;display:grid;gap:12px;align-content:start;padding:18px 20px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
+.bcard{position:relative;overflow:hidden;display:grid;align-content:start;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);transition:background .15s}
+.bmain{display:grid;gap:12px;padding:18px 20px 12px;background:none;border:0;border-radius:0}
 .bcard::before{content:"";position:absolute;inset:0 0 auto 0;height:3px}
 .bcard.dead::before,.bcard.dead .fill{background:var(--rwb)}
 .bcard.phish::before,.bcard.phish .fill{background:var(--rainbow)}
-.bcard:hover{background:#1a1a1a}
-.bcard.dead.on{background:linear-gradient(160deg,rgba(245,34,45,.24),rgba(245,34,45,.06) 70%),var(--panel)}
-.bcard.phish.on{background:linear-gradient(160deg,rgba(123,47,247,.30),rgba(200,109,215,.08) 70%),var(--panel)}
+.bcard:has(.bmain:hover){background:#1a1a1a}
+.bcard.dead:has(.bmain.on){background:linear-gradient(160deg,rgba(245,34,45,.24),rgba(245,34,45,.06) 70%),var(--panel)}
+.bcard.phish:has(.bmain.on){background:linear-gradient(160deg,rgba(123,47,247,.30),rgba(200,109,215,.08) 70%),var(--panel)}
 .bname{font:500 12px/1 var(--mono);letter-spacing:1.6px;text-transform:uppercase;color:var(--muted)}
 .btop{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}
 .bcard .count-num{font:700 clamp(48px,5.5vw,72px)/.9 var(--display);letter-spacing:-1px}
@@ -54,8 +55,11 @@ h1{font:600 clamp(52px,8vw,104px)/1 var(--display);letter-spacing:-1.5px;margin:
 .bcard .count-of{font:500 13px/1.2 var(--mono);letter-spacing:1px;color:var(--muted)}
 .bar{display:block;height:8px;background:#262626;border-radius:var(--radius);overflow:hidden}
 .fill{display:block;height:100%;width:0;border-radius:var(--radius);transition:width .6s ease}
-.fchips{display:flex;flex-wrap:wrap;gap:8px}
-.fchips span{font:500 11px/1 var(--mono);letter-spacing:1px;color:var(--muted);border:1px solid #2c2d2f;border-radius:4px;padding:6px 8px}
+.fchips{display:flex;flex-wrap:wrap;gap:8px;padding:0 20px 18px}
+.fchips button{font:500 11px/1 var(--mono);letter-spacing:1px;color:var(--muted);background:none;border:1px solid #2c2d2f;border-radius:4px;padding:6px 8px}
+.fchips button:hover{background:rgba(255,255,255,.06)}
+.bcard.dead .fchips button.on{background:rgba(245,34,45,.28);border-color:rgba(245,34,45,.5);color:var(--text)}
+.bcard.phish .fchips button.on{background:rgba(123,47,247,.34);border-color:rgba(160,90,240,.55);color:var(--text)}
 .fchips i{font-style:normal}
 .fchips b{font-weight:600;color:var(--text)}
 .bside{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
@@ -297,12 +301,12 @@ body.locked{overflow:hidden}
   .btot .count-num{font-size:28px}
   .btot .count-of{font-size:12px}
   .bands{gap:8px}
-  .bcard{padding:14px 12px;gap:10px}
+  .bmain{padding:14px 12px 10px;gap:10px}
   .bcard .count-num{font-size:48px}
   .btop{flex-direction:column;align-items:flex-start;gap:6px}
   .bcard .count-of{font-size:11px}
-  .fchips{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
-  .fchips span{display:grid;gap:4px;justify-items:center;font-size:9px;padding:6px 2px}
+  .fchips{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:0 12px 14px}
+  .fchips button{display:grid;gap:4px;justify-items:center;font-size:9px;padding:6px 2px}
   .fchips b{font-size:12px}
   .bside{gap:8px}
   .bside-lab{flex-basis:100%;font-size:10px}

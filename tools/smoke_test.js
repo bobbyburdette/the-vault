@@ -262,7 +262,8 @@ server.listen(0, async () => {
       // Count tiles filter the board to what you have. Fixture: 41 Dead titles, 9 Phish, 50 in all.
       const officialShown = () => p.$$eval('#grid-official .card:not([hidden])', els => els.length);
       const tileChecks = [];
-      for (const [tile, n, band] of [['dead', 41, 'dead'], ['phish', 9, 'phish'], ['official', 50, 'all']]) {
+      // Format chips on the band cards filter to that band's haves in that format. Fixture: 33 Dead LPs.
+      for (const [tile, n, band] of [['dead', 41, 'dead'], ['phish', 9, 'phish'], ['official', 50, 'all'], ['dead-vinyl', 33, 'dead']]) {
         await p.click(`[data-tile="${tile}"]`); await p.waitForTimeout(400);
         tileChecks.push(`${tile}:${await officialShown()}`);
         const ok = (await officialShown()) === n && await p.$eval(`[data-tile="${tile}"]`, e => e.classList.contains('on'))

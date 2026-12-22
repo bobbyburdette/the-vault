@@ -87,8 +87,10 @@ function renderHeader(c) {
   // Band cards: one chip per format the band has, owned of total.
   for (const b of ['dead', 'phish']) $(`[data-fmts="${b}"]`).innerHTML = ['cd', 'vinyl', 'dvd'].map(f => {
     const v = c.format[`${b}-${f}`];
-    return v && v.slots ? `<span data-fmt="${f}">${f === 'vinyl' ? 'LP' : FORMAT_NAMES[f]} <i><b>${v.have}</b>/${v.slots}</i></span>` : '';
+    const name = f === 'vinyl' ? 'LP' : FORMAT_NAMES[f];
+    return v && v.slots ? `<button type="button" data-fmt="${f}" data-tile="${b}-${f}" aria-label="Show your ${BAND_NAMES[b]} ${name}s">${name} <i><b>${v.have}</b>/${v.slots}</i></button>` : '';
   }).join('');
+  $$('[data-tile]').forEach(el => el.classList.toggle('on', tileOn(el.dataset.tile)));  // chips are redrawn, so mark the one that is on
   setText('official-have', c.have);
   setText('official-of', `of ${c.slots} official CDs, LPs and DVDs · ${Math.round(pct(c.have, c.slots))}%`);
   const unoff = c.unofficialHave + c.unofficialHunting;
@@ -462,9 +464,10 @@ function pushState() {
 }
 
 // Count tiles: click one to see just what you have for that band (Official is both). Click again to clear.
-const tileBand = tile => tile === 'official' ? 'all' : tile;
-const tileOn = tile => !state.view && state.own === 'have' && state.band === tileBand(tile)
-  && !state.q && state.fmt === DEFAULTS.fmt && state.series === DEFAULTS.series;
+// A tile is a band ('dead', 'phish', 'official' for both) or a band and a format chip ('dead-cd', 'phish-vinyl').
+const tileOf = tile => { const [b, fmt = 'all'] = tile.split('-'); return { band: b === 'official' ? 'all' : b, fmt }; };
+const tileOn = tile => { const { band, fmt } = tileOf(tile);
+  return !state.view && state.own === 'have' && state.band === band && state.fmt === fmt && !state.q && state.series === DEFAULTS.series; };
 
 // Top and Bottom pills, lower right. Top shows once you are about two screens down; Bottom shows once you
 // start scrolling and hides when you are almost there. Both hide while a dialog is open.
@@ -509,7 +512,7 @@ function wireBoard() {
     const b = e.target.closest('[data-tile]');
     if (!b) return;
     const on = tileOn(b.dataset.tile);
-    Object.assign(state, DEFAULTS, { sort: state.sort }, on ? {} : { band: tileBand(b.dataset.tile), own: 'have' });
+    Object.assign(state, DEFAULTS, { sort: state.sort }, on ? {} : { ...tileOf(b.dataset.tile), own: 'have' });
     q.value = '';
     apply();
     if (!on) $('#board').scrollIntoView({ behavior: 'smooth' });
