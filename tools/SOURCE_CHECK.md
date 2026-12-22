@@ -14,7 +14,7 @@ Both are Shopify stores, so `/products.json` lists every product. dead.net, rhin
 - **New release**: a physical Dead or Phish album in a store that matches no catalog title.
 - **New format**: a store sells a catalog title in a format the catalog does not track yet. The official store wins, so this is proposed as a fix. It adds a slot, so the report shows the count change.
 - **Question**: something a person has to decide (an audio-only Blu-ray, for example).
-- **New single or bonus disc**: a 7-inch single or bonus disc in a store that is not in Extras yet. Replica 7" volumes match by volume number. Anything else matches when every real word of an Extras title is in the store title. Extras never count toward official math.
+- **New single or bonus disc**: a 7-inch single or bonus disc in a store that is not in Extras yet. 7" Singles Collection volumes (Rhino, 2017 on) match by volume number. Anything else matches when every real word of an Extras title is in the store title. Extras never count toward official math.
 - **Could not tell which album**: a store item that could be more than one catalog title.
 - **Left out on purpose**: side projects, digital, bundles and merch, listed once so nothing hides.
 

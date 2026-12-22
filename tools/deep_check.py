@@ -189,9 +189,9 @@ def song_key(s):
 def in_extras(r, band, extras):
     """Is this single or bonus disc already in Extras?"""
     title = r['title']
-    m = re.match(r'^Vol\.?\s*(\d+):', title)  # the singles page lists Replica 7" volumes as "Vol. 4: ..."
+    m = re.match(r'^Vol\.?\s*(\d+):', title)  # the singles page lists the 7" Singles Collection volumes as "Vol. 4: ..."
     if m:
-        want = f'Replica 7" Vol. {int(m[1])}'
+        want = f'7" Singles Collection Vol. {int(m[1])}'
         return any(t[f'{f}Label'] == want for t in extras for f in vault.formats(t))
     if re.search(r'promotional', title, re.I):  # "Touch Of Grey / Touch Of Grey promotional 7" single": a Promo slot
         side = re.sub(r'\s*\((?:mono|stereo)\)|\s*(?:\d+["\u201d]\s*)?promotional.*$', '', title.split(' / ')[0], flags=re.I)

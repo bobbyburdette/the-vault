@@ -218,10 +218,10 @@ REPLICA = re.compile(r'7["\u201d]? singles(?: collection)? vol\.? ?(\d+)', re.I)
 
 
 def extra_match(title, band, extras):
-    """Is this store single or bonus 7-inch already in Extras? The Replica 7" series matches by volume number."""
+    """Is this store single or bonus 7-inch already in Extras? The 7" Singles Collection matches by volume number."""
     m = REPLICA.search(title)
     if m:
-        want = f'Replica 7" Vol. {int(m[1])}'
+        want = f'7" Singles Collection Vol. {int(m[1])}'
         return any(t[f'{f}Label'] == want for t in extras for f in vault.formats(t))
     # Otherwise every real word of an Extras title must be in the store title ("Farmhouse Japanese Bonus 7"
     # is the store's "Farmhouse Japanese 7 Bonus Vinyl"). Format words and band names don't count.
