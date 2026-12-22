@@ -31,9 +31,7 @@ h1{font:600 clamp(52px,8vw,104px)/1 var(--display);letter-spacing:-1.5px;margin:
 .counts{display:grid;gap:14px}
 .lead,.trow{font:inherit;color:inherit;text-align:left;background:none;border:0;cursor:pointer;text-decoration:none;border-radius:var(--radius)}
 .lead:focus-visible,.trow:focus-visible{outline:2px solid var(--text);outline-offset:3px}
-.lead{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;padding:8px 12px;margin:-8px -12px 0;justify-self:start;transition:background .15s}
-.lead:hover{background:rgba(255,255,255,.04)}
-.lead.on{background:var(--panel);box-shadow:inset 0 0 0 1px var(--text)}
+.lead{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;padding:0;justify-self:start}
 .lead .count-num{font:700 clamp(64px,7vw,88px)/.9 var(--display);letter-spacing:-1.5px;color:var(--text)}
 .lead .count-of{font:500 15px/1.2 var(--mono);letter-spacing:1px;color:var(--muted)}
 .lead:hover .count-of,.lead.on .count-of{color:var(--text)}
