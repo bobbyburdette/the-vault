@@ -34,7 +34,9 @@ h1{font:600 clamp(52px,8vw,104px)/1 var(--display);letter-spacing:-1.5px;margin:
 .lead{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;padding:8px 12px;margin:-8px -12px 0;justify-self:start;transition:background .15s}
 /* Soft fills only, never an outline stroke (his call): lighter on hover, a bit stronger when the filter is on. */
 .lead:hover,.trow:hover{background:rgba(255,255,255,.04)}
-.lead.on,.trow.on{background:rgba(255,255,255,.08)}
+.lead.on{background:rgba(247,241,225,.13)}
+.trow.dead.on{background:linear-gradient(90deg,rgba(245,34,45,.24),rgba(245,34,45,.08))}
+.trow.phish.on{background:linear-gradient(90deg,rgba(123,47,247,.28),rgba(200,109,215,.10))}
 .lead .count-num{font:700 clamp(64px,7vw,88px)/.9 var(--display);letter-spacing:-1.5px;color:var(--text)}
 .lead .count-of{font:500 15px/1.2 var(--mono);letter-spacing:1px;color:var(--muted)}
 .lead:hover .count-of,.lead.on .count-of{color:var(--text)}
