@@ -2,3 +2,4 @@ screenshots/
 private/
 *.full.json
 __pycache__/
+.cache/

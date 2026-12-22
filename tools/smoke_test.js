@@ -127,7 +127,24 @@ server.listen(0, async () => {
       await p.click('.card[data-slug="dicks-picks-volume-8"]'); await p.waitForTimeout(300);
       check(`${name} visitor details are read-only`, (await p.textContent('#editor h2')).includes("Dick's Picks, Volume 8")
         && !(await p.$('#editor input, #editor textarea, #editor .ed-seg, #editor [data-reset]')) && /CD · /.test(await p.textContent('#editor .ro-chips')));
+      // Track list: loaded when the panel opens, Dead songs link to First Last Best, a single show gets its show link.
+      await p.waitForSelector('#ed-tracks:not([hidden]) .tr-list', { timeout: 4000 }).catch(() => {});
+      const tl = await p.evaluate(() => ({ n: document.querySelectorAll('#ed-tracks .tr-list li').length, groups: document.querySelectorAll('#ed-tracks .tr-group').length,
+        song: document.querySelector('#ed-tracks .tr-t a')?.href || '', show: document.querySelector('#ed-tracks .tr-show')?.href || '', src: document.querySelector('#ed-tracks .tr-src a')?.href || '' }));
+      check(`${name} details show the track list`, tl.n >= 20 && tl.groups === 3 && /^https:\/\/firstlastbest\.com\/song\/[a-z0-9-]+\/$/.test(tl.song)
+        && tl.show === 'https://firstlastbest.com/show/1970-05-02/' && /musicbrainz\.org\/release\//.test(tl.src), JSON.stringify(tl));
       await p.screenshot({ path: path.join(SHOTS, `details-visitor-${name}.png`) });
+      await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+      // A big box folds each disc shut; a title with no track list says so instead of guessing.
+      await p.evaluate(() => openEditor('30-trips-around-the-sun-80-cd-box'));
+      await p.waitForSelector('#ed-tracks:not([hidden]) details', { timeout: 4000 }).catch(() => {});
+      const box = await p.$$eval('#ed-tracks details', els => [els.length, els.filter(e => e.open).length]);
+      check(`${name} a box folds its discs`, box[0] === 80 && box[1] === 0, box.join('/'));
+      await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+      // A title not in data/tracks/index.json says so without asking for a file (fare-thee-well-complete has none on MusicBrainz).
+      const asked = []; p.on('request', q => { if (q.url().includes('/data/tracks/fare-thee-well-complete')) asked.push(q.url()); });
+      await p.evaluate(() => openEditor('fare-thee-well-complete')); await p.waitForTimeout(500);
+      check(`${name} missing track list says not found`, /Track list not found yet/.test(await p.textContent('#ed-tracks').catch(() => '')) && await p.isVisible('#ed-tracks') && !asked.length);
       await p.keyboard.press('Escape'); await p.waitForTimeout(300);
       const tamper = await p.evaluate(() => { setField('dicks-picks-volume-8', 'cdStatus', 'have'); openAdd(); return [localStorage.getItem('vault-v1') || '', document.querySelector('#add-wrap').hidden]; });
       check(`${name} visitor write paths refuse`, (await num('official-have')) === '52' && !tamper[0].includes('dicks-picks-volume-8') && tamper[1]);

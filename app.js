@@ -664,7 +664,7 @@ function refreshTitle(slug) {
   renderAppendix(CATALOG, c);
   renderDataBar();
   apply({ push: false });
-  if (editing === slug) renderEditor(slug);
+  if (editing === slug) refreshEditor(slug);
 }
 
 function seg(name, options, value, extra = '') {
@@ -745,6 +745,7 @@ function renderEditor(slug) {
           </div>`).join('')}
         ${dgLinks(t)}
       </section>
+      <section class="ed-group ed-tracks" id="ed-tracks" hidden></section>
       <section class="ed-group ed-grid">
         <label class="ed-field"><span>Condition</span><input data-field="condition" list="conditions" value="${esc(t.condition)}" placeholder="e.g. VG+/VG"></label>
         <label class="ed-field"><span>Price paid</span><input data-field="pricePaid" inputmode="decimal" value="${esc(t.pricePaid)}" placeholder="$"></label>
@@ -801,9 +802,62 @@ function renderDetails(slug) {
         ${dgLinks(t, {})}
         ${hunting && t.priorityUser ? `<p class="ed-hint">Hunting priority: ${esc(PRIORITY_GROUP[t.priorityUser] || t.priorityUser)}</p>` : ''}
       </section>
+      <section class="ed-group ed-tracks" id="ed-tracks" hidden></section>
       ${facts.length ? `<section class="ed-group ed-facts"><h3>About this release</h3><dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
         ${(t.sources || []).length ? `<p class="ed-sources">${t.sources.map(u => { try { return `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(new URL(u).hostname.replace(/^www\./, ''))}</a>`; } catch { return ''; } }).join('')}</p>` : ''}</section>` : ''}
     </div>`;
+}
+
+// Track lists: one small file per title in data/tracks, built by tools/fetch_tracks.py from MusicBrainz.
+// Loaded only when a panel opens. Dead songs link to their First Last Best page, single-show albums to the show.
+const TRACKS = {}, TRACKS_V = 1;  // bump TRACKS_V after rebuilding data/tracks
+let trackIndex = null;  // data/tracks/index.json: which titles have a track list, so no title asks for a file that is not there
+const FLB = 'https://firstlastbest.com';
+const BOX_DISCS = 6;  // more discs than this and each disc folds shut
+const mmss = s => s ? `${Math.floor(s / 3600) ? `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}` : Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : '';
+const flbDay = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+function trackRows(g) {
+  return `<ol class="tr-list">${g.t.map((r, i) => `<li><span class="tr-n">${i + 1}</span><span class="tr-t">${r.l
+    ? `<a href="${FLB}/song/${esc(r.l)}/" target="_blank" rel="noopener">${esc(r.n)}</a>` : esc(r.n)}${r.g ? '<i class="tr-seg" title="Goes straight into the next song"> &gt;</i>' : ''}</span><span class="tr-s">${mmss(r.s)}</span></li>`).join('')}</ol>`;
+}
+function renderTracks(slug, data) {
+  const box = $('#ed-tracks');
+  if (!box || editing !== slug) return;
+  const t = cardFor(slug).t;
+  if (!data) {  // official titles say so; everything else just leaves the section out
+    box.hidden = NON_OFFICIAL.has(t.grp) || t.isCustom;
+    box.innerHTML = '<h3>Track list</h3><p class="ed-hint">Track list not found yet.</p>';
+    return;
+  }
+  const total = g => g.t.reduce((a, r) => a + (r.s || 0), 0);
+  const all = data.discs.reduce((a, g) => a + total(g), 0);
+  const fold = data.discs.length > BOX_DISCS;
+  const head = g => `<span class="tr-gn">${esc(g.n)}</span>${g.title ? `<span class="tr-gt">${esc(g.title)}</span>` : ''}<span class="tr-gs">${fold ? `${g.t.length} tracks · ` : ''}${mmss(total(g))}</span>`;
+  const show = d => `<a class="tr-show" href="${FLB}/show/${d}/" target="_blank" rel="noopener">${flbDay(d)} on First Last Best <span aria-hidden="true">&rarr;</span></a>`;
+  box.innerHTML = `<h3>Track list <span class="tr-meta">${data.discs.reduce((a, g) => a + g.t.length, 0)} tracks${all ? ` · ${mmss(all)}` : ''}</span></h3>
+    ${data.show ? show(data.show) : ''}
+    ${data.discs.map(g => fold
+      ? `<details class="tr-group"><summary>${head(g)}</summary>${g.show ? show(g.show) : ''}${trackRows(g)}</details>`
+      : `<div class="tr-group">${data.discs.length > 1 ? `<p class="tr-head">${head(g)}</p>` : ''}${trackRows(g)}</div>`).join('')}
+    <p class="tr-src">From <a href="${esc(data.url)}" target="_blank" rel="noopener">${esc(data.src)}</a>${data.from ? `, the ${esc(data.from)}` : ''}${data.note ? `. ${esc(data.note)}` : ''}</p>`;
+  box.hidden = false;
+}
+// Redraws the panel and puts the track list back (it is loaded once, then kept).
+function refreshEditor(slug) {
+  const open = [...$$('#ed-tracks details')].map(d => d.open);
+  renderEditor(slug);
+  if (slug in TRACKS) { renderTracks(slug, TRACKS[slug]); $$('#ed-tracks details').forEach((d, i) => { d.open = !!open[i]; }); }
+}
+async function loadTracks(slug) {
+  if (!(slug in TRACKS)) {
+    try {
+      trackIndex = trackIndex || fetch(`/data/tracks/index.json?v=${TRACKS_V}`).then(r => r.ok ? r.json() : Promise.reject()).then(a => new Set(a));
+      const have = await trackIndex;
+      const r = have.has(slug) ? await fetch(`/data/tracks/${encodeURIComponent(slug)}.json?v=${TRACKS_V}`) : null;
+      TRACKS[slug] = r && r.ok ? await r.json() : null;
+    } catch { trackIndex = null; return; }  // offline: leave the section out rather than say it does not exist
+  }
+  renderTracks(slug, TRACKS[slug]);
 }
 
 function openEditor(slug) {
@@ -811,6 +865,7 @@ function openEditor(slug) {
   editing = slug;
   lastFocus = document.activeElement;
   renderEditor(slug);
+  loadTracks(slug);
   const dlg = $('#editor-wrap');
   dlg.hidden = false;
   $('#editor').scrollTop = 0; // every album starts at the top, not where the last one was left
@@ -1182,7 +1237,7 @@ async function syncNow({ first = false } = {}) {
       rebuildAll();
       // Never redraw the editor under someone mid-typing; it picks up the change when they move on.
       const typing = document.activeElement && document.activeElement.closest('#editor') && /input|textarea/i.test(document.activeElement.tagName);
-      if (editing && cardFor(editing) && !typing) renderEditor(editing);
+      if (editing && cardFor(editing) && !typing) refreshEditor(editing);
     } else renderDataBar();
     if (sync.again) { sync.again = false; queueSync(500); }
   }
