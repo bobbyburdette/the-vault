@@ -1,4 +1,10 @@
 {
+ "all-the-years-combine": {
+  "deaddisc": "vi/All_The_Years_Combine.htm"
+ },
+ "backstage-pass": {
+  "deaddisc": "vi/Backstage.htm"
+ },
  "birth-of-the-dead-volume-one-the-studio-sides": {
   "group": "9a1f3d7e-b03e-3576-ab11-dc00f9ca16b0",
   "disc": 1
@@ -7,8 +13,44 @@
   "group": "9a1f3d7e-b03e-3576-ab11-dc00f9ca16b0",
   "disc": 2
  },
+ "dark-star-paris-may-4-1972": {
+  "deaddisc": "disc/Dark_Star_RSD.htm"
+ },
+ "dead-zone-the-grateful-dead-cd-collection-1977-1987": {
+  "deaddisc": "disc/Dead_Zone.htm"
+ },
+ "fare-thee-well-complete": {
+  "deaddisc": "disc/FTW_Complete.htm"
+ },
+ "festival-express": {
+  "deaddisc": "vi/Festival_Express.htm"
+ },
+ "grateful-dead-movie": {
+  "deaddisc": "vi/Movie.htm"
+ },
+ "live-at-hampton-coliseum-may-4-1979": {
+  "deaddisc": "disc/Live_At_Hampton_Coliseum_1979.htm"
+ },
  "live-at-the-cow-palace": {
   "group": "351191f9-96d1-3b84-9fcd-2e3aed6bd6be"
+ },
+ "live-in-concert-box": {
+  "deaddisc": "vi/Live_Dead.htm"
+ },
+ "live-phish-02-28-03": {
+  "wikipedia": "Live_Phish_02.28.03"
+ },
+ "live-phish-island-tour-april-2-1998": {
+  "wikipedia": "Live_Phish_04.02.98"
+ },
+ "live-phish-island-tour-april-3-1998": {
+  "wikipedia": "Live_Phish_04.03.98"
+ },
+ "live-phish-island-tour-april-4-1998": {
+  "wikipedia": "Live_Phish_04.04.98"
+ },
+ "live-phish-island-tour-april-5-1998": {
+  "wikipedia": "Live_Phish_04.05.98"
  },
  "long-strange-trip-soundtrack": {
   "group": "454a64f7-7afd-48e2-ab8b-db1729234c01"
@@ -19,6 +61,25 @@
  "new-years-eve-1993-live-at-worcester-centrum": {
   "group": "13ab79af-23d2-454a-b017-cc6bee62f1b3"
  },
+ "night-at-family-dog": {
+  "deaddisc": "vi/Night_At_The_Family_Dog.htm"
+ },
+ "phish-joy-box": {
+  "parts": [
+   {
+    "file": "joy",
+    "title": "Joy"
+   },
+   {
+    "page": "https://phish.com/news/party-time-tracklisting",
+    "title": "Party Time"
+   },
+   {
+    "page": "https://phish.com/news/the-joy-box-dvd-tracklisting/",
+    "title": "Joy: The DVD"
+   }
+  ]
+ },
  "phish-live-in-utica": {
   "group": "49d8858d-9ead-421d-b680-62ba315e3564"
  },
@@ -28,16 +89,39 @@
  "road-trips-vol-2-no-1-madison-square-garden-september-90": {
   "group": "5a26abd8-c1cf-3d1a-824c-cf3505af9f89"
  },
+ "road-trips-vol-2-no-3-wall-of-sound-june-74": {
+  "deaddisc": "disc/Road_Trips_2_3_June_1974_Wall_Of_Sound.htm"
+ },
+ "single-man-smart-woman-smarter-weir-here": {
+  "deaddisc": "disc/Man_Smart_Promo.htm"
+ },
+ "single-ramble-on-rose-jack-straw-mr-charlie": {
+  "deaddisc": "disc/Ramble_On_Rose_Promo.htm"
+ },
+ "single-slow-train": {
+  "deaddisc": "disc/Slow_Train_Promo.htm"
+ },
  "single-the-golden-road-to-unlimited-devotion-cream-puff-war": {
   "group": "6a9575fb-9fb7-40a5-aa39-313426d1475d"
  },
  "spring-1990-the-other-one": {
   "group": "ccdd5b8d-07e4-4163-8f3b-a6e19b7b28f3"
  },
+ "the-bakers-dozen-live-at-madison-square-garden": {
+  "wikipedia": "The_Baker's_Dozen_(residency)#Track_listing_2"
+ },
  "the-best-of-fare-thee-well": {
   "group": "18e7b86c-32df-41bd-89e1-9bc8c698b1ae"
  },
+ "the-story-of-the-grateful-dead": "none",
+ "through-the-years": "none",
  "view-from-the-vault-1": {
   "group": "aabc85fa-ba09-3f67-ab87-b5a853902c39"
+ },
+ "view-vault-123-box": {
+  "deaddisc": "vi/View_From_The_Vault_Box.htm"
+ },
+ "winterland-may-30-1971": {
+  "deaddisc": "disc/Winterland_30th_May_1971.htm"
  }
 }

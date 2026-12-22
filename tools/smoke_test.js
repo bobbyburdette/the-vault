@@ -141,9 +141,17 @@ server.listen(0, async () => {
       const box = await p.$$eval('#ed-tracks details', els => [els.length, els.filter(e => e.open).length]);
       check(`${name} a box folds its discs`, box[0] === 80 && box[1] === 0, box.join('/'));
       await p.keyboard.press('Escape'); await p.waitForTimeout(300);
-      // A title not in data/tracks/index.json says so without asking for a file (fare-thee-well-complete has none on MusicBrainz).
-      const asked = []; p.on('request', q => { if (q.url().includes('/data/tracks/fare-thee-well-complete')) asked.push(q.url()); });
-      await p.evaluate(() => openEditor('fare-thee-well-complete')); await p.waitForTimeout(500);
+      // A list from deaddisc.com (no MusicBrainz release) shows its sides, show link and source, with no song lengths.
+      await p.evaluate(() => openEditor('boston-garden-may-7-1977'));
+      await p.waitForSelector('#ed-tracks:not([hidden]) .tr-list', { timeout: 4000 }).catch(() => {});
+      const dd = await p.evaluate(() => ({ n: document.querySelectorAll('#ed-tracks .tr-list li').length, groups: document.querySelectorAll('#ed-tracks .tr-group').length,
+        show: document.querySelector('#ed-tracks .tr-show')?.href || '', src: document.querySelector('#ed-tracks .tr-src a')?.href || '',
+        times: [...document.querySelectorAll('#ed-tracks .tr-s')].filter(e => e.textContent.trim()).length }));
+      check(`${name} deaddisc track list`, dd.n === 20 && dd.groups === 10 && dd.show.endsWith('/show/1977-05-07/') && dd.src.includes('deaddisc.com') && dd.times === 0, JSON.stringify(dd));
+      await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+      // A title not in data/tracks/index.json says so without asking for a file (long-strange-trip: no source lists its songs).
+      const asked = []; p.on('request', q => { if (q.url().includes('/data/tracks/long-strange-trip')) asked.push(q.url()); });
+      await p.evaluate(() => openEditor('long-strange-trip')); await p.waitForTimeout(500);
       check(`${name} missing track list says not found`, /Track list not found yet/.test(await p.textContent('#ed-tracks').catch(() => '')) && await p.isVisible('#ed-tracks') && !asked.length);
       await p.keyboard.press('Escape'); await p.waitForTimeout(300);
       const tamper = await p.evaluate(() => { setField('dicks-picks-volume-8', 'cdStatus', 'have'); openAdd(); return [localStorage.getItem('vault-v1') || '', document.querySelector('#add-wrap').hidden]; });

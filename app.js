@@ -810,7 +810,7 @@ function renderDetails(slug) {
 
 // Track lists: one small file per title in data/tracks, built by tools/fetch_tracks.py from MusicBrainz.
 // Loaded only when a panel opens. Dead songs link to their First Last Best page, single-show albums to the show.
-const TRACKS = {}, TRACKS_V = 1;  // bump TRACKS_V after rebuilding data/tracks
+const TRACKS = {}, TRACKS_V = 2;  // bump TRACKS_V after rebuilding data/tracks
 let trackIndex = null;  // data/tracks/index.json: which titles have a track list, so no title asks for a file that is not there
 const FLB = 'https://firstlastbest.com';
 const BOX_DISCS = 6;  // more discs than this and each disc folds shut
@@ -831,8 +831,8 @@ function renderTracks(slug, data) {
   }
   const total = g => g.t.reduce((a, r) => a + (r.s || 0), 0);
   const all = data.discs.reduce((a, g) => a + total(g), 0);
-  const fold = data.discs.length > BOX_DISCS;
-  const head = g => `<span class="tr-gn">${esc(g.n)}</span>${g.title ? `<span class="tr-gt">${esc(g.title)}</span>` : ''}<span class="tr-gs">${fold ? `${g.t.length} tracks · ` : ''}${mmss(total(g))}</span>`;
+  const fold = data.discs.length > BOX_DISCS && data.discs.reduce((a, g) => a + g.t.length, 0) > 40;  // a 5LP with three songs a side stays open
+  const head = g => `<span class="tr-gn">${esc(g.n)}</span>${g.title ? `<span class="tr-gt">${esc(g.title)}</span>` : ''}<span class="tr-gs">${fold ? `${g.t.length} track${g.t.length === 1 ? '' : 's'} · ` : ''}${mmss(total(g))}</span>`;
   const show = d => `<a class="tr-show" href="${FLB}/show/${d}/" target="_blank" rel="noopener">${flbDay(d)} on First Last Best <span aria-hidden="true">&rarr;</span></a>`;
   box.innerHTML = `<h3>Track list <span class="tr-meta">${data.discs.reduce((a, g) => a + g.t.length, 0)} tracks${all ? ` · ${mmss(all)}` : ''}</span></h3>
     ${data.show ? show(data.show) : ''}
