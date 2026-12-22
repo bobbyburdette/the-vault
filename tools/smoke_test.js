@@ -20,7 +20,7 @@ const FIXTURE = path.join(__dirname, 'fixtures', 'catalog.json');
 let useFixture = true;
 // Header numbers for the frozen fixture.
 const EXPECT = { 'dead-have': '43', 'dead-of': 'of 346', 'phish-have': '9', 'phish-of': 'of 116',
-  'official-have': '52', 'official-of': 'of 462 official copies · 11%', 'unofficial-have': '9', 'unofficial-of': 'of 23 titles' };
+  'official-have': '52', 'official-of': 'of 462 official CDs, LPs and DVDs · 11%', 'unofficial-have': '9', 'unofficial-of': 'of 23 titles' };
 
 const server = http.createServer((req, res) => {
   let f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
@@ -353,7 +353,7 @@ async function realCatalog(browser, B) {
   await ctx.addInitScript(() => localStorage.setItem('vault-key', 'test-key'));
   await p.goto(B + '/', { waitUntil: 'networkidle' }); await p.waitForTimeout(800);
   const n = k => p.textContent(`[data-count="${k}"]`).then(x => x.trim());
-  const ok = (await n('official-have')) === String(py.have) && (await n('official-of')) === `of ${py.slots} official copies · ${Math.round(100 * py.have / py.slots)}%`
+  const ok = (await n('official-have')) === String(py.have) && (await n('official-of')) === `of ${py.slots} official CDs, LPs and DVDs · ${Math.round(100 * py.have / py.slots)}%`
     && (await n('dead-have')) === String(py.dead[0]) && (await n('phish-have')) === String(py.phish[0])
     && (await n('unofficial-have')) === String(py.unofficial_have) && (await n('unofficial-of')) === `of ${py.unofficial_have + py.unofficial_hunting} titles`;
   check('real catalog header matches check_counts', ok, `${await n('official-have')} ${await n('official-of')}`);

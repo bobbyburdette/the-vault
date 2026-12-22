@@ -79,12 +79,12 @@ const setText = (key, value) => $$(`[data-count="${key}"]`).forEach(el => { el.t
 function renderHeader(c) {
   const dead = c.band.dead || { have: 0, slots: 0 }, phish = c.band.phish || { have: 0, slots: 0 };
   setText('dead-have', dead.have);
-  // Each row says what it counts: official copies (one per format), bootleg titles, Extras pressings.
+  // Each row says what it counts: official CDs, LPs and DVDs (one per format), bootleg titles, Extras pressings.
   setText('dead-of', `of ${dead.slots}`);
   setText('phish-have', phish.have);
   setText('phish-of', `of ${phish.slots}`);
   setText('official-have', c.have);
-  setText('official-of', `of ${c.slots} official copies · ${Math.round(pct(c.have, c.slots))}%`);
+  setText('official-of', `of ${c.slots} official CDs, LPs and DVDs · ${Math.round(pct(c.have, c.slots))}%`);
   const unoff = c.unofficialHave + c.unofficialHunting;
   setText('unofficial-have', c.unofficialHave);
   setText('unofficial-of', `of ${unoff} titles`);
