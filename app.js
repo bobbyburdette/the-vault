@@ -1602,7 +1602,7 @@ function dgQueue(p, skip = new Set()) {
   }
   q.push(...Object.values(haves));
   for (const x of p.dates) if (!haves[x.slug]) q.push({ ...x, key: `date:${x.slug}`, kind: 'date' });
-  for (const x of p.unmatched) q.push({ ...x, key: `find:${x.rid}`, kind: 'find' });
+  // Records the Vault does not recognize are never asked about; the done screen lists them (Bobby, Dec 22, 2026).
   return q.filter(x => !skip.has(x.key));
 }
 
@@ -1652,7 +1652,7 @@ function dqCard(x, done, total) {
       ${why("Why it's asking:", x.why)}
       <h2 class="dq-q" id="dg-title">Same record?</h2>
       ${btns('Yes, same', 'No, different')}
-      <p class="dq-fine">${said.length ? `Yes ${dgAnd(said)}.` : 'Yes links your Discogs copy to it.'} No sends it to Not in the Vault.</p>`;
+      <p class="dq-fine">${said.length ? `Yes ${dgAnd(said)}.` : 'Yes links your Discogs copy to it.'} No leaves it unmatched; it shows in the list at the end.</p>`;
   } else if (x.kind === 'which') {
     body = `${kicker('On your Discogs')}
       <div class="dq-head">${dqPic(x.img, x.title)}<div><p class="dq-title">${yours}</p><p class="dq-meta">${dgFmt(x.fmts)}${x.year ? ` ${esc(String(x.year))}` : ""}</p></div></div>
@@ -1660,7 +1660,7 @@ function dqCard(x, done, total) {
       <h2 class="dq-q" id="dg-title">Which one do you have?</h2>
       <div class="dq-pick">${x.alts.map(s => `<button type="button" data-dq="pick" data-slug="${esc(s)}">${dqVault(s)}<span>${esc(dgTitleOf(s))}</span></button>`).join('')}
         <button type="button" class="none" data-dq="no">None of these</button></div>
-      <p class="dq-fine">Picking one marks it owned and fills in the date if it is blank. None of these sends it to Not in the Vault.</p>`;
+      <p class="dq-fine">Picking one marks it owned and fills in the date if it is blank. None of these leaves it unmatched; it shows in the list at the end.</p>`;
   } else if (x.kind === 'have') {
     const t = cardFor(x.slug).t, lab = STATUS_LABEL[x.from] || 'Not tracked';
     body = `${kicker('On your Discogs')}${dqVault(x.slug)}
@@ -1669,19 +1669,12 @@ function dqCard(x, done, total) {
       <h2 class="dq-q" id="dg-title">The Vault has ${x.fs.length > 1 ? `your ${dgAnd(x.fs.map(f => FMT[f]))}` : 'this'} as <b>${lab}</b>. Mark it owned?</h2>
       ${btns('Yes, I own it', 'No')}
       ${x.date ? `<p class="dq-fine">Date acquired fills in as ${esc(dgDay(x.date))}. Private, never on the public site.</p>` : ''}`;
-  } else if (x.kind === 'date') {
+  } else {
     body = `${kicker('You own this')}${dqVault(x.slug)}
       <p class="dq-title">${esc(dgTitleOf(x.slug))}</p><p class="dq-meta">No date acquired yet</p>
       <h2 class="dq-q" id="dg-title">You added it to Discogs on <b>${esc(dgDay(x.date))}</b>. Use that as the day you got it?</h2>
       ${btns(`Use ${esc(dgShortDay(x.date))}`, 'Leave blank')}
       <p class="dq-fine">Private, never on the public site.</p>`;
-  } else {
-    body = `${kicker('On your Discogs')}${dqPic(x.img, x.title)}
-      <p class="dq-title">${yours}</p><p class="dq-meta">${dgFmt(x.fmts)} ${x.band === 'dead' ? 'Grateful Dead' : 'Phish'}${esc(dgYear(x))}</p>
-      ${why("Why it's here:", x.why)}
-      <h2 class="dq-q" id="dg-title">The Vault doesn't have this one. Keep it on your own list?</h2>
-      ${btns('Add to my finds', 'Leave it off')}
-      <p class="dq-fine">Finds are yours. They show in their own section and never count toward the official numbers.</p>`;
   }
   return `<div class="dq-card dq-${x.kind}">
     <div class="dq-top"><span class="dq-step">${done + 1} of ${total}</span><span class="dq-bar"><i style="width:${pct}%"></i></span></div>
@@ -1696,13 +1689,16 @@ function dqDone() {
   const music = p.total - p.other;
   return `<div class="dq-card dq-done">
     <h2 id="dg-title">${skipped ? 'Done for now' : 'All caught up'}</h2>
-    ${answered ? `<ul class="dq-sum">${line('Matched to the Vault', did.linked)}${line('Marked owned', did.owned)}${line('Dates filled in', did.dates)}${line('Added to finds', did.finds)}
+    ${answered ? `<ul class="dq-sum">${line('Matched to the Vault', did.linked)}${line('Marked owned', did.owned)}${line('Dates filled in', did.dates)}
       <li><span>Official have</span><b>${s.start.have}${now.have !== s.start.have ? ` <i>&rarr;</i> <span class="new">${now.have}</span>` : ''}</b></li></ul>`
       : skipped ? '' : '<p class="dq-ok">The Vault already matches Discogs for everything it can line up.</p>'}
     ${skipped ? `<p>${skipped} skipped. ${skipped === 1 ? 'It comes' : 'They come'} back next time you open Discogs.</p>` : ''}
     ${p.missing.length ? `<details class="dq-heads"><summary>${p.missing.length} marked Have here but not on your Discogs. <u>See them</u></summary>
       <p class="dg-hint">Just a heads up. Nothing gets removed. Add them on Discogs, or fix the status in the Vault.</p>
       <div class="dg-list">${p.missing.map(x => `<div class="dg-row">${dgCover(x.slug)}<div class="dg-main"><b>${esc(x.title)}</b><span class="dg-sub"><span class="dg-chip">${FMT[x.f]}</span> marked Have here</span></div></div>`).join('')}</div></details>` : ''}
+    ${p.unmatched.length ? `<details class="dq-heads"><summary>${p.unmatched.length} Dead or Phish on your Discogs the Vault doesn't track. <u>See them</u></summary>
+      <p class="dg-hint">Nothing to do. Often it is a pressing the Vault counts under Extras or another name. If one is truly missing, add it with Add a find.</p>
+      <div class="dg-list">${p.unmatched.map(x => `<div class="dg-row"><span class="dg-tile"></span><div class="dg-main"><b><a href="${dgRelease(x.rid)}" target="_blank" rel="noopener">${esc(x.title)}</a></b><span class="dg-sub">${x.fmts.map(f => `<span class="dg-chip">${FMT[f]}</span>`).join(' ')} ${x.band === 'dead' ? 'Grateful Dead' : 'Phish'}${esc(dgYear(x))}</span></div></div>`).join('')}</div></details>` : ''}
     <p class="dq-fine">${p.total} item${p.total === 1 ? '' : 's'} in your Discogs collection${p.other ? `, ${music} of them Dead or Phish on CD, vinyl or DVD` : ''}. Nothing is ever changed on Discogs.</p>
     <div class="dq-btns one"><button type="button" class="dq-go" data-dg="close">Done</button></div></div>`;
 }
@@ -1789,13 +1785,7 @@ function dqDo(x, act, slug) {
     writeField(x.slug, 'dateAcquired', x.date);
     return { dates: 1 };
   }
-  if (!yes) { d.picks[x.rid] = 'ignore'; return {}; }
-  const t = makeFind({ title: x.title, band: x.band, fmts: x.fmts, year: String(x.year || ''), recorded: '', status: 'have' });
-  if (x.date) t.dateAcquired = x.date;
-  STORE.custom.push(t);
-  STORE.findsDirty = true;
-  d.picks[x.rid] = t.slugKey;
-  return { finds: 1 };
+  return {};
 }
 
 function wireDiscogs() {
