@@ -810,7 +810,7 @@ function renderDetails(slug) {
 
 // Track lists: one small file per title in data/tracks, built by tools/fetch_tracks.py from MusicBrainz.
 // Loaded only when a panel opens. Dead songs link to their First Last Best page, single-show albums to the show.
-const TRACKS = {}, TRACKS_V = 2;  // bump TRACKS_V after rebuilding data/tracks
+const TRACKS = {}, TRACKS_V = 3;  // bump TRACKS_V after rebuilding data/tracks
 let trackIndex = null;  // data/tracks/index.json: which titles have a track list, so no title asks for a file that is not there
 const FLB = 'https://firstlastbest.com';
 const BOX_DISCS = 6;  // more discs than this and each disc folds shut
@@ -838,7 +838,7 @@ function renderTracks(slug, data) {
     ${data.show ? show(data.show) : ''}
     ${data.discs.map(g => fold
       ? `<details class="tr-group"><summary>${head(g)}</summary>${g.show ? show(g.show) : ''}${trackRows(g)}</details>`
-      : `<div class="tr-group">${data.discs.length > 1 ? `<p class="tr-head">${head(g)}</p>` : ''}${trackRows(g)}</div>`).join('')}
+      : `<div class="tr-group">${data.discs.length > 1 ? `<p class="tr-head">${head(g)}</p>` : ''}${g.show ? show(g.show) : ''}${trackRows(g)}</div>`).join('')}
     <p class="tr-src">From <a href="${esc(data.url)}" target="_blank" rel="noopener">${esc(data.src)}</a>${data.from ? `, the ${esc(data.from)}` : ''}${data.note ? `. ${esc(data.note)}` : ''}</p>`;
   box.hidden = false;
 }

@@ -305,7 +305,7 @@ ALIAS = {  # MusicBrainz spellings for songs First Last Best files under another
     'lovelight': 'turn-on-your-love-light', 'brown-eyed-woman': 'brown-eyed-women', 'hurts-me-too': 'it-hurts-me-too',
     'walk-me-out-in-the-mornin-dew': 'morning-dew', 'dancin-in-the-streets': 'dancing-in-the-street',
     'we-bid-you-goodnight': 'and-we-bid-you-goodnight', 'in-the-midnight-hour': 'midnight-hour',
-    'caution': 'caution-do-not-stop-on-the-tracks', 'new-new-minglewood-blues': 'new-minglewood-blues', 'other-one': 'the-other-one',
+    'caution': 'caution-do-not-stop-on-the-tracks', 'new-new-minglewood-blues': 'new-minglewood-blues', 'other-one': 'the-other-one', 'saint-stephen': 'st-stephen',
 }
 
 
@@ -597,8 +597,9 @@ def page_list(url, links, dead):
     return rows
 
 
-def from_parts(t, parts, links):
-    """A box put together disc by disc, from track files already written and from the band's own pages (track_picks.json)."""
+def from_parts(t, parts, links, src=None):
+    """A box put together disc by disc, from track files already written and from the band's own pages (track_picks.json).
+    src ({src, url, note}) credits the page that says what is in the box when every disc comes from a track file."""
     groups, srcs = [], []
     for part in parts:
         if part.get('file'):
@@ -610,13 +611,19 @@ def from_parts(t, parts, links):
             srcs.append((urllib.parse.urlparse(part['page']).netloc.removeprefix('www.'), part['page']))
         if not rows:
             return None
-        groups.append({'n': f'Disc {len(groups) + 1}', 'title': part['title'], 't': rows})
+        groups.append({'n': part['n'], 't': rows} if part.get('n') else {'n': f'Disc {len(groups) + 1}', 'title': part['title'], 't': rows})
+        if part.get('file') and d.get('show'):
+            groups[-1]['show'] = d['show']
     page = next((x for x in srcs if x[0] != 'MusicBrainz'), srcs[0])
     data = {'src': page[0], 'url': page[1], 'discs': groups}
     others = sorted({x[0] for x in srcs} - {page[0]})
-    if others:
+    if src:
+        data = {'src': src['src'], 'url': src['url'], 'discs': groups}
+        if src.get('note'):
+            data['note'] = src['note']
+    elif others:
         data['note'] = f'Disc {next(i for i, x in enumerate(srcs, 1) if x[0] == others[0])} from {others[0]}'
-    return data, ' + '.join(p['title'] for p in parts)
+    return data, ' + '.join(p.get('title') or p['n'] for p in parts)
 
 
 def best(t, options, kind):
@@ -632,10 +639,23 @@ def from_fallback(t, pick, links):
     """(data, what it matched) from deaddisc.com or phish.net, or None."""
     kind = 'Single' if t.get('type') == 'single' else 'Album'
     if pick and pick.get('parts'):
-        return from_parts(t, pick['parts'], links)
+        return from_parts(t, pick['parts'], links, pick.get('src'))
     if pick and pick.get('list'):  # typed in from a page that is not a list (the band's store copy), which the pick names
         L = pick['list']
-        groups = [{'n': g['n'], 't': [dict({'n': x.rstrip(' >')}, **({'g': 1} if x.endswith(' >') else {})) for x in g['t']]} for g in L['discs']]
+        dead = t['band'] == 'dead'
+        groups = []
+        for g in L['discs']:
+            rows = []
+            for x in g['t']:
+                row = {'n': x.rstrip(' >')}
+                if x.endswith(' >'):
+                    row['g'] = 1
+                if dead and links.song(row['n']):
+                    row['l'] = links.song(row['n'])
+                rows.append(row)
+            groups.append({'n': g['n'], 't': rows})
+            if dead and links.show(g['n']):  # a group named for a show ("Passaic, NJ, November 24, 1978") links to it
+                groups[-1]['show'] = links.show(g['n'])
         data = {'src': L['src'], 'url': L['url'], 'discs': groups}
         if L.get('note'):
             data['note'] = L['note']

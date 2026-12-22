@@ -169,8 +169,101 @@
  "the-best-of-fare-thee-well": {
   "group": "18e7b86c-32df-41bd-89e1-9bc8c698b1ae"
  },
- "the-story-of-the-grateful-dead": "none",
- "through-the-years": "none",
+ "the-story-of-the-grateful-dead": {
+  "parts": [
+   {
+    "file": "live-dead",
+    "n": "Live/Dead"
+   },
+   {
+    "file": "workingmans-dead",
+    "n": "Workingman's Dead"
+   },
+   {
+    "file": "american-beauty",
+    "n": "American Beauty"
+   },
+   {
+    "file": "europe-72",
+    "n": "Europe '72"
+   },
+   {
+    "file": "wake-of-the-flood",
+    "n": "Wake of the Flood"
+   },
+   {
+    "file": "terrapin-station",
+    "n": "Terrapin Station"
+   },
+   {
+    "file": "reckoning",
+    "n": "Reckoning"
+   },
+   {
+    "file": "without-a-net",
+    "n": "Without a Net"
+   }
+  ],
+  "src": {
+   "src": "deaddisc.com",
+   "url": "https://www.deaddisc.com/disc/Story_Of_The_GD.htm",
+   "note": "Each album as first pressed, songs and lengths from MusicBrainz"
+  }
+ },
+ "through-the-years": {
+  "list": {
+   "src": "deaddisc.com",
+   "url": "https://www.deaddisc.com/vi/Through_The_Years.htm",
+   "discs": [
+    {
+     "n": "1968 short film by Robert Nelson",
+     "t": [
+      "Grateful Dead"
+     ]
+    },
+    {
+     "n": "Copenhagen, Denmark, April 17, 1972",
+     "t": [
+      "Hurts Me Too"
+     ]
+    },
+    {
+     "n": "Passaic, NJ, November 24, 1978",
+     "t": [
+      "Estimated Prophet"
+     ]
+    },
+    {
+     "n": "New York City, NY, October 29, 1980",
+     "t": [
+      "China Cat Sunflower >",
+      "I Know You Rider"
+     ]
+    },
+    {
+     "n": "San Francisco, CA, December 27, 1983",
+     "t": [
+      "Scarlet Begonias >",
+      "Fire on the Mountain"
+     ]
+    },
+    {
+     "n": "Official music video",
+     "t": [
+      "Hell in a Bucket"
+     ]
+    },
+    {
+     "n": "East Rutherford, NJ, July 9, 1989",
+     "t": [
+      "Shakedown Street >",
+      "Jack Straw >",
+      "West L.A. Fadeaway"
+     ]
+    }
+   ]
+  }
+ },
  "view-from-the-vault-1": {
   "group": "aabc85fa-ba09-3f67-ab87-b5a853902c39"
  },
