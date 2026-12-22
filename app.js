@@ -462,16 +462,18 @@ const tileBand = tile => tile === 'official' ? 'all' : tile;
 const tileOn = tile => !state.view && state.own === 'have' && state.band === tileBand(tile)
   && !state.q && state.fmt === DEFAULTS.fmt && state.series === DEFAULTS.series;
 
-// Back to top: shows once you are about two screens down, hides while a dialog is open.
+// Top and Bottom pills, lower right. Top shows once you are about two screens down; Bottom shows once you
+// start scrolling and hides when you are almost there. Both hide while a dialog is open.
 function wireToTop() {
-  const b = $('#totop');
+  const b = $('#totop'), d = $('#tobottom');
   let queued = false;
+  const set = (el, show) => { el.classList.toggle('show', show); el.tabIndex = show ? 0 : -1; };
   const update = () => {
     queued = false;
     const open = ['#editor-wrap', '#import-wrap', '#add-wrap'].some(id => !$(id).hidden);
-    const show = scrollY > innerHeight * 2 && !open;
-    b.classList.toggle('show', show);
-    b.tabIndex = show ? 0 : -1;
+    const left = document.documentElement.scrollHeight - innerHeight - scrollY;
+    set(b, scrollY > innerHeight * 2 && !open);
+    set(d, scrollY > innerHeight / 2 && left > innerHeight * 1.5 && !open);
   };
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
   addEventListener('scroll', queue, { passive: true });
@@ -480,6 +482,9 @@ function wireToTop() {
   b.addEventListener('click', () => {
     scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     $('.home').focus({ preventScroll: true });
+  });
+  d.addEventListener('click', () => {
+    scrollTo({ top: document.documentElement.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   });
   update();
 }

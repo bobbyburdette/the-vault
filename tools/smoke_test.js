@@ -282,7 +282,7 @@ server.listen(0, async () => {
       // Back to top: hidden near the top, shows two screens down, takes you up, hides under the editor.
       const pillShown = () => p.$eval('#totop', e => e.classList.contains('show'));
       await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(300);
-      const hiddenAtTop = !(await pillShown());
+      const hiddenAtTop = !(await pillShown()) && !(await p.$eval('#tobottom', e => e.classList.contains('show')));
       await p.evaluate(() => scrollTo(0, innerHeight * 6)); await p.waitForTimeout(500);
       const shownDown = await pillShown();
       await p.screenshot({ path: path.join(SHOTS, `totop-${name}.png`) });
@@ -292,7 +292,13 @@ server.listen(0, async () => {
       // Closing the editor leaves you where you were, even if a tile had focus before.
       check(`${name} closing the editor keeps your place`, (await p.evaluate(() => scrollY)) > 0, String(await p.evaluate(() => scrollY)));
       const backAfterEditor = await pillShown();
-      if (backAfterEditor) { await p.click('#totop'); await p.waitForTimeout(1500); }
+      // Bottom: shows partway down, takes you to the end, then hides.
+      const bottomShown = () => p.$eval('#tobottom', e => e.classList.contains('show'));
+      const bottomDown = await bottomShown();
+      if (bottomDown) { await p.click('#tobottom'); await p.waitForTimeout(1800); }
+      const atEnd = await p.evaluate(() => document.documentElement.scrollHeight - innerHeight - scrollY < 4);
+      check(`${name} bottom pill`, bottomDown && atEnd && !(await bottomShown()) && await pillShown(), `shown:${bottomDown} end:${atEnd}`);
+      if (backAfterEditor) { await p.click('#totop'); await p.waitForTimeout(2500); }
       check(`${name} back to top pill`, hiddenAtTop && shownDown && hiddenUnderEditor && backAfterEditor && (await p.evaluate(() => scrollY)) === 0 && !(await pillShown()),
         `top:${hiddenAtTop} down:${shownDown} editor:${hiddenUnderEditor} back:${backAfterEditor} y:${await p.evaluate(() => scrollY)}`);
       await p.evaluate(() => window.scrollTo(0, 0));

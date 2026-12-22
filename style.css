@@ -372,17 +372,19 @@ body.locked{overflow:hidden}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0}
 @media (max-width:650px){.login{grid-template-columns:1fr}.login-actions,.login-note{grid-column:1}}
 .data-actions button[hidden]{display:none}
-/* Back to top: a floating pill, lower right, once you are about two screens down. */
-.totop{position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:35;
-  display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px;border-radius:999px;
+/* Top and Bottom: floating pills stacked in the lower right. A hidden one takes no room, so the one showing sits low. */
+.jump{position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:35;
+  display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
+.totop{display:none;align-items:center;justify-content:center;min-width:120px;gap:8px;height:44px;padding:0 18px;border-radius:999px;
   background:rgba(17,17,17,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid #3a3a3a;box-shadow:0 8px 24px rgba(0,0,0,.55);
   color:var(--text);font:500 12px/1 var(--mono);letter-spacing:1.4px;text-transform:uppercase;cursor:pointer;
-  opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .2s ease,transform .2s ease,border-color .15s}
+  transition:border-color .15s}
 .totop span{font-size:14px;letter-spacing:0}
-.totop.show{opacity:1;transform:none;pointer-events:auto}
+.totop.show{display:inline-flex;pointer-events:auto;animation:jump-in .2s ease}
+@keyframes jump-in{from{opacity:0;transform:translateY(10px)}}
 .totop:hover{border-color:var(--text)}
 .totop:focus-visible{outline:2px solid var(--text);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){.totop{transition:none}}
+@media (prefers-reduced-motion:reduce){.totop.show{animation:none}}
 /* Phones: iPhone Safari zooms in on any text box under 16px and stays zoomed, which leaves the page
    loose and sliding sideways. 16px boxes stop the zoom; the root guard stops any sideways overflow. */
 html{overflow-x:hidden}
