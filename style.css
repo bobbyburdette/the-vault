@@ -32,14 +32,14 @@ h1{font:600 clamp(52px,8vw,104px)/1 var(--display);letter-spacing:-1.5px;margin:
 .lead,.trow{font:inherit;color:inherit;text-align:left;background:none;border:0;cursor:pointer;text-decoration:none;border-radius:var(--radius)}
 .lead:focus-visible,.trow:focus-visible{outline:2px solid var(--text);outline-offset:3px}
 .lead{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;padding:8px 12px;margin:-8px -12px 0;justify-self:start;transition:background .15s}
-.lead:hover,.lead.on{background:rgba(255,255,255,.05)}  /* soft fill only, no stroke: his call */
+/* Soft fills only, never an outline stroke (his call): lighter on hover, a bit stronger when the filter is on. */
+.lead:hover,.trow:hover{background:rgba(255,255,255,.04)}
+.lead.on,.trow.on{background:rgba(255,255,255,.08)}
 .lead .count-num{font:700 clamp(64px,7vw,88px)/.9 var(--display);letter-spacing:-1.5px;color:var(--text)}
 .lead .count-of{font:500 15px/1.2 var(--mono);letter-spacing:1px;color:var(--muted)}
 .lead:hover .count-of,.lead.on .count-of{color:var(--text)}
 .rows{display:grid;grid-template-columns:150px 1fr auto;column-gap:16px;row-gap:4px;border-top:1px solid var(--line);padding-top:10px}
 .trow{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:center;padding:6px 8px;margin:0 -8px;transition:background .15s}
-.trow:hover{background:rgba(255,255,255,.04)}
-.trow.on{background:var(--panel);box-shadow:inset 0 0 0 1px var(--text)}
 .tname{font:600 13px/1 var(--mono);letter-spacing:1.4px;text-transform:uppercase}
 .tval{font:500 13px/1 var(--mono);letter-spacing:1px;color:var(--muted);text-align:right;white-space:nowrap}
 .tval b{font:700 22px/1 var(--display);color:var(--text);margin-right:2px}
