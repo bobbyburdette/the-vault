@@ -407,5 +407,139 @@
  },
  "winterland-may-30-1971": {
   "deaddisc": "disc/Winterland_30th_May_1971.htm"
+ },
+ "phish-specimens-of-beauty": {
+  "list": {
+   "src": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Specimens_of_Beauty",
+   "note": "First pressing of Undermind with the film on a bonus DVD; CD songs and lengths from MusicBrainz",
+   "discs": [
+    {
+     "n": "CD: Undermind",
+     "t": [
+      [
+       "Scents and Subtle Sounds (intro)",
+       "1:37"
+      ],
+      [
+       "Undermind",
+       "4:58"
+      ],
+      [
+       "The Connection",
+       "2:26"
+      ],
+      [
+       "A Song I Heard the Ocean Sing",
+       "6:24"
+      ],
+      [
+       "Army of One",
+       "5:02"
+      ],
+      [
+       "Crowd Control",
+       "3:34"
+      ],
+      [
+       "Maggie’s Revenge",
+       "1:44"
+      ],
+      [
+       "Nothing",
+       "4:08"
+      ],
+      [
+       "Two Versions of Me",
+       "3:46"
+      ],
+      [
+       "Access Me",
+       "2:39"
+      ],
+      [
+       "Scents and Subtle Sounds",
+       "5:06"
+      ],
+      [
+       "Tomorrow’s Song",
+       "1:56"
+      ],
+      [
+       "Secret Smile",
+       "6:41"
+      ],
+      [
+       "Grind",
+       "0:59"
+      ]
+     ]
+    },
+    {
+     "n": "Bonus DVD",
+     "t": [
+      "Specimens of Beauty (26-minute film, recording Undermind at the Barn)"
+     ]
+    }
+   ]
+  }
+ },
+ "phish-bittersweet-motel": {
+  "list": {
+   "src": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Bittersweet_Motel",
+   "note": "Songs in the order they appear in the film",
+   "discs": [
+    {
+     "n": "In the film",
+     "t": [
+      "Brian and Robert",
+      "Roses Are Free",
+      "Down with Disease",
+      "Waste",
+      "New Year's Countdown >",
+      "Auld Lang Syne >",
+      "Tweezer",
+      "When the Circus Comes",
+      "Water in the Sky (soundcheck)",
+      "Frankenstein",
+      "Wilson",
+      "Hello My Baby",
+      "Punch You in the Eye (audio only)",
+      "Character Zero",
+      "The Squirming Coil",
+      "Simple",
+      "Also Sprach Zarathustra",
+      "Loving Cup",
+      "Art Jam"
+     ]
+    },
+    {
+     "n": "Bonus footage",
+     "t": [
+      "Punch You in the Eye",
+      "Big Black Furry Creatures from Mars",
+      "Dirt",
+      "Maze",
+      "Lawn Boy"
+     ]
+    }
+   ]
+  }
+ },
+ "single-strange-design-live": {
+  "list": {
+   "src": "Discogs",
+   "url": "https://www.discogs.com/release/10435410-Phish-Strange-Design",
+   "note": "Recorded at Madison Square Garden, New Year's Eve 1995",
+   "discs": [
+    {
+     "n": "Tracks",
+     "t": [
+      "Strange Design"
+     ]
+    }
+   ]
+  }
  }
 }
