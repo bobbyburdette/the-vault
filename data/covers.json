@@ -264,10 +264,13 @@
   "owned": false
  },
  "bonus-daves-picks-bonus-cd-2019": {
-  "source": "generated",
-  "style": "poster",
+  "source": "web",
+  "sourceUrl": "https://www.deaddisc.com/disc/Daves_Picks_Bonus_2019.htm",
+  "note": "Front cover, from deaddisc; small original (130x115), upscaled",
   "file": "/covers/bonus-daves-picks-bonus-cd-2019.webp",
-  "review": "approved"
+  "review": "approved",
+  "approvedOn": "2026-12-23",
+  "approvedBy": "standing go-ahead (real over drawn)"
  },
  "bonus-daves-picks-bonus-cd-2020": {
   "source": "caa",
@@ -324,10 +327,13 @@
   "owned": false
  },
  "bonus-daves-picks-bonus-cd-2026": {
-  "source": "generated",
-  "style": "poster",
+  "source": "web",
+  "sourceUrl": "https://www.deaddisc.com/disc/Daves_Picks_Bonus_2026.htm",
+  "note": "Front cover, from deaddisc; small original (130x115), upscaled",
   "file": "/covers/bonus-daves-picks-bonus-cd-2026.webp",
-  "review": "approved"
+  "review": "approved",
+  "approvedOn": "2026-12-23",
+  "approvedBy": "standing go-ahead (real over drawn)"
  },
  "bonus-farmhouse-japanese-bonus-7": {
   "source": "drygoods",
@@ -340,10 +346,13 @@
   "owned": false
  },
  "bonus-road-trips-2011-bonus-disc": {
-  "source": "generated",
-  "style": "poster",
+  "source": "web",
+  "sourceUrl": "https://www.deaddisc.com/disc/Road_Trips_2011_Bonus_Disc.htm",
+  "note": "Front cover, from deaddisc; small original (130x113), upscaled",
   "file": "/covers/bonus-road-trips-2011-bonus-disc.webp",
-  "review": "approved"
+  "review": "approved",
+  "approvedOn": "2026-12-23",
+  "approvedBy": "standing go-ahead (real over drawn)"
  },
  "bonus-road-trips-vol-1-number-1-fall-1979-bonus-cd": {
   "source": "caa",
@@ -386,10 +395,13 @@
   "owned": false
  },
  "bonus-searching-for-the-sound-bonus-cd": {
-  "source": "generated",
-  "style": "poster",
+  "source": "web",
+  "sourceUrl": "https://www.deaddisc.com/disc/Searching_For_The_Sound_Bonus_CD.htm",
+  "note": "The disc, from deaddisc; small original (130x131), upscaled",
   "file": "/covers/bonus-searching-for-the-sound-bonus-cd.webp",
-  "review": "approved"
+  "review": "approved",
+  "approvedOn": "2026-12-23",
+  "approvedBy": "standing go-ahead (real over drawn)"
  },
  "bonus-the-clifford-ball-flatbed-jam-lp": {
   "source": "drygoods",
@@ -3384,14 +3396,13 @@
   "review": "approved"
  },
  "single-alabama-getaway-far-from-me": {
-  "source": "generated",
-  "style": "vinyl",
+  "source": "web",
+  "sourceUrl": "https://www.deaddisc.com/disc/Alabama_Far.htm",
+  "note": "US picture sleeve, from deaddisc; small original (150x139), upscaled",
   "file": "/covers/single-alabama-getaway-far-from-me.webp",
   "review": "approved",
-  "rejectedReal": {
-   "why": "Shows a Shakedown Street reissue label.",
-   "triedSource": "https://musicbrainz.org/release/2d624029-c73b-447d-8a4a-02cd577c9b8f"
-  }
+  "approvedOn": "2026-12-23",
+  "approvedBy": "standing go-ahead (real over drawn)"
  },
  "single-alabama-getaway-shakedown-street": {
   "source": "caa",
@@ -3412,10 +3423,13 @@
   "owned": false
  },
  "single-american-beauty-5-track-ep": {
-  "source": "generated",
-  "style": "vinyl",
+  "source": "web",
+  "sourceUrl": "https://www.deaddisc.com/disc/American_Beauty_5_Track.htm",
+  "note": "Jukebox EP sleeve, from deaddisc; small original (130x128), upscaled",
   "file": "/covers/single-american-beauty-5-track-ep.webp",
-  "review": "approved"
+  "review": "approved",
+  "approvedOn": "2026-12-23",
+  "approvedBy": "standing go-ahead (real over drawn)"
  },
  "single-back-on-the-train": {
   "source": "generated",
@@ -3424,10 +3438,13 @@
   "review": "approved"
  },
  "single-birds-of-a-feather": {
-  "source": "generated",
-  "style": "cd",
+  "source": "web",
+  "sourceUrl": "https://en.wikipedia.org/wiki/Birds_of_a_Feather_(Phish_song)",
+  "note": "Promo single cover, from Wikipedia",
   "file": "/covers/single-birds-of-a-feather.webp",
-  "review": "approved"
+  "review": "approved",
+  "approvedOn": "2026-12-23",
+  "approvedBy": "standing go-ahead (real over drawn)"
  },
  "single-bouncing-around-the-room-live": {
   "source": "generated",
@@ -3442,10 +3459,13 @@
   "review": "approved"
  },
  "single-chalk-dust-torture": {
-  "source": "generated",
-  "style": "cd",
+  "source": "web",
+  "sourceUrl": "https://en.wikipedia.org/wiki/Chalk_Dust_Torture",
+  "note": "Promo single cover, from Wikipedia",
   "file": "/covers/single-chalk-dust-torture.webp",
-  "review": "approved"
+  "review": "approved",
+  "approvedOn": "2026-12-23",
+  "approvedBy": "standing go-ahead (real over drawn)"
  },
  "single-character-zero": {
   "source": "generated",
@@ -3505,10 +3525,13 @@
   "owned": false
  },
  "single-fast-enough-for-you": {
-  "source": "generated",
-  "style": "cd",
+  "source": "web",
+  "sourceUrl": "https://en.wikipedia.org/wiki/Fast_Enough_for_You",
+  "note": "Promo single cover, from Wikipedia",
   "file": "/covers/single-fast-enough-for-you.webp",
-  "review": "approved"
+  "review": "approved",
+  "approvedOn": "2026-12-23",
+  "approvedBy": "standing go-ahead (real over drawn)"
  },
  "single-foolish-heart-we-can-run": {
   "source": "caa",
@@ -3559,30 +3582,31 @@
   "review": "approved"
  },
  "single-hell-in-a-bucket-west-l-a-fadeaway": {
-  "source": "generated",
-  "style": "vinyl",
+  "source": "web",
+  "sourceUrl": "https://en.wikipedia.org/wiki/Hell_in_a_Bucket",
+  "note": "US promo picture sleeve (12-inch), from Wikipedia; same sleeve as deaddisc shows",
   "file": "/covers/single-hell-in-a-bucket-west-l-a-fadeaway.webp",
-  "review": "approved"
+  "review": "approved",
+  "approvedOn": "2026-12-23",
+  "approvedBy": "standing go-ahead (real over drawn)"
  },
  "single-johnny-b-goode-so-fine": {
-  "source": "generated",
-  "style": "vinyl",
+  "source": "web",
+  "sourceUrl": "https://www.deaddisc.com/disc/JBG_So_Fine.htm",
+  "note": "Side A label (no picture sleeve), from deaddisc; small original (130x130), upscaled",
   "file": "/covers/single-johnny-b-goode-so-fine.webp",
   "review": "approved",
-  "rejectedReal": {
-   "why": "Shows a Truckin' reissue label.",
-   "triedSource": "https://musicbrainz.org/release/4ff83069-6cb2-41ea-a41d-81b1c2f9f397"
-  }
+  "approvedOn": "2026-12-23",
+  "approvedBy": "standing go-ahead (real over drawn)"
  },
  "single-johnny-b-goode-truckin": {
-  "source": "generated",
-  "style": "vinyl",
+  "source": "web",
+  "sourceUrl": "https://www.deaddisc.com/disc/JBG_Truckin.htm",
+  "note": "Side A label (no picture sleeve), from deaddisc; small original (130x130), upscaled",
   "file": "/covers/single-johnny-b-goode-truckin.webp",
   "review": "approved",
-  "rejectedReal": {
-   "why": "Shows a Truckin' reissue label.",
-   "triedSource": "https://musicbrainz.org/release/4ff83069-6cb2-41ea-a41d-81b1c2f9f397"
-  }
+  "approvedOn": "2026-12-23",
+  "approvedBy": "standing go-ahead (real over drawn)"
  },
  "single-julius": {
   "source": "generated",
@@ -3591,20 +3615,22 @@
   "review": "approved"
  },
  "single-let-me-sing-your-blues-away-here-comes-sunshine": {
-  "source": "generated",
-  "style": "vinyl",
+  "source": "web",
+  "sourceUrl": "https://www.deaddisc.com/disc/Let_Me_Sing_HCS.htm",
+  "note": "Side A label (no picture sleeve), from deaddisc; small original (150x150), upscaled",
   "file": "/covers/single-let-me-sing-your-blues-away-here-comes-sunshine.webp",
   "review": "approved",
-  "rejectedReal": {
-   "why": "UK Atlantic sleeve, not the US Grateful Dead Records pressing.",
-   "triedSource": "https://musicbrainz.org/release/961478f9-601e-4eff-b3c1-a867f6dd9ebd"
-  }
+  "approvedOn": "2026-12-23",
+  "approvedBy": "standing go-ahead (real over drawn)"
  },
  "single-man-smart-woman-smarter-weir-here": {
-  "source": "generated",
-  "style": "cd",
+  "source": "web",
+  "sourceUrl": "https://www.deaddisc.com/disc/Man_Smart_Promo.htm",
+  "note": "The promo disc, from deaddisc; small original (130x130), upscaled",
   "file": "/covers/single-man-smart-woman-smarter-weir-here.webp",
-  "review": "approved"
+  "review": "approved",
+  "approvedOn": "2026-12-23",
+  "approvedBy": "standing go-ahead (real over drawn)"
  },
  "single-passenger-terrapin-station": {
   "source": "caa",
@@ -3616,28 +3642,40 @@
   "owned": false
  },
  "single-radio-spots-for-grateful-dead-american-beauty": {
-  "source": "generated",
-  "style": "vinyl",
+  "source": "web",
+  "sourceUrl": "https://www.deaddisc.com/disc/Radio_Spots_AB.htm",
+  "note": "Label (no picture sleeve), from deaddisc; small original (130x130), upscaled",
   "file": "/covers/single-radio-spots-for-grateful-dead-american-beauty.webp",
-  "review": "approved"
+  "review": "approved",
+  "approvedOn": "2026-12-23",
+  "approvedBy": "standing go-ahead (real over drawn)"
  },
  "single-radio-spots-for-grateful-dead-workingmans-dead": {
-  "source": "generated",
-  "style": "vinyl",
+  "source": "web",
+  "sourceUrl": "https://www.deaddisc.com/disc/Radio_Spots_WD.htm",
+  "note": "Label (no picture sleeve), from deaddisc; small original (130x130), upscaled",
   "file": "/covers/single-radio-spots-for-grateful-dead-workingmans-dead.webp",
-  "review": "approved"
+  "review": "approved",
+  "approvedOn": "2026-12-23",
+  "approvedBy": "standing go-ahead (real over drawn)"
  },
  "single-radio-spots-for-warner-brothers-album-live-dead": {
-  "source": "generated",
-  "style": "vinyl",
+  "source": "web",
+  "sourceUrl": "https://www.deaddisc.com/disc/Radio_Spots_LD.htm",
+  "note": "Label (no picture sleeve), from deaddisc; small original (130x130), upscaled",
   "file": "/covers/single-radio-spots-for-warner-brothers-album-live-dead.webp",
-  "review": "approved"
+  "review": "approved",
+  "approvedOn": "2026-12-23",
+  "approvedBy": "standing go-ahead (real over drawn)"
  },
  "single-ramble-on-rose-jack-straw-mr-charlie": {
-  "source": "generated",
-  "style": "vinyl",
+  "source": "web",
+  "sourceUrl": "https://www.deaddisc.com/disc/Ramble_On_Rose_Promo.htm",
+  "note": "Side 1 label (no picture sleeve), from deaddisc; small original (130x130), upscaled",
   "file": "/covers/single-ramble-on-rose-jack-straw-mr-charlie.webp",
-  "review": "approved"
+  "review": "approved",
+  "approvedOn": "2026-12-23",
+  "approvedBy": "standing go-ahead (real over drawn)"
  },
  "single-sample-in-a-jar": {
   "source": "generated",
@@ -3655,16 +3693,22 @@
   "owned": false
  },
  "single-side-by-side-record-store-day-single": {
-  "source": "generated",
-  "style": "vinyl",
+  "source": "web",
+  "sourceUrl": "https://www.deaddisc.com/disc/Iko_Iko_RSD.htm",
+  "note": "Record Store Day sleeve, from deaddisc; small original (130x128), upscaled",
   "file": "/covers/single-side-by-side-record-store-day-single.webp",
-  "review": "approved"
+  "review": "approved",
+  "approvedOn": "2026-12-23",
+  "approvedBy": "standing go-ahead (real over drawn)"
  },
  "single-slow-train": {
-  "source": "generated",
-  "style": "cd",
+  "source": "web",
+  "sourceUrl": "https://www.deaddisc.com/disc/Slow_Train_Promo.htm",
+  "note": "Promo CD sleeve, from deaddisc; small original (130x128), upscaled",
   "file": "/covers/single-slow-train.webp",
-  "review": "approved"
+  "review": "approved",
+  "approvedOn": "2026-12-23",
+  "approvedBy": "standing go-ahead (real over drawn)"
  },
  "single-stealin-dont-ease-me-in": {
   "source": "owner",
@@ -3697,10 +3741,13 @@
   "review": "approved"
  },
  "single-the-golden-road-to-unlimited-devotion-cream-puff-war": {
-  "source": "generated",
-  "style": "vinyl",
+  "source": "web",
+  "sourceUrl": "https://www.deaddisc.com/disc/Golden_Road_Cream_Puff.htm",
+  "note": "Side A label (no picture sleeve), from deaddisc; small original (130x130), upscaled",
   "file": "/covers/single-the-golden-road-to-unlimited-devotion-cream-puff-war.webp",
-  "review": "approved"
+  "review": "approved",
+  "approvedOn": "2026-12-23",
+  "approvedBy": "standing go-ahead (real over drawn)"
  },
  "single-the-music-never-stopped-help-on-the-way": {
   "source": "caa",
@@ -3718,10 +3765,13 @@
   "review": "approved"
  },
  "single-throwing-stones-when-push-comes-to-shove": {
-  "source": "generated",
-  "style": "vinyl",
+  "source": "web",
+  "sourceUrl": "https://www.deaddisc.com/disc/Throwing_Shove.htm",
+  "note": "US picture sleeve, from deaddisc; small original (130x129), upscaled",
   "file": "/covers/single-throwing-stones-when-push-comes-to-shove.webp",
-  "review": "approved"
+  "review": "approved",
+  "approvedOn": "2026-12-23",
+  "approvedBy": "standing go-ahead (real over drawn)"
  },
  "single-touch-of-grey-my-brother-esau": {
   "source": "caa",
@@ -3751,14 +3801,13 @@
   "owned": false
  },
  "single-truckin-sugar-magnolia": {
-  "source": "generated",
-  "style": "vinyl",
+  "source": "web",
+  "sourceUrl": "https://www.deaddisc.com/disc/Truckin_Sug.htm",
+  "note": "Side A label (no picture sleeve), from deaddisc; small original (130x130), upscaled",
   "file": "/covers/single-truckin-sugar-magnolia.webp",
   "review": "approved",
-  "rejectedReal": {
-   "why": "Shows the 1971 Truckin' / Ripple sleeve.",
-   "triedSource": "https://musicbrainz.org/release/ed1c66fb-61ee-448b-aa5d-0ce6622eedbf"
-  }
+  "approvedOn": "2026-12-23",
+  "approvedBy": "standing go-ahead (real over drawn)"
  },
  "single-two-soundchecks": {
   "source": "generated",
@@ -3951,10 +4000,13 @@
   "review": "approved"
  },
  "sunshine-daydream-songs": {
-  "source": "generated",
-  "style": "poster",
+  "source": "web",
+  "sourceUrl": "https://www.find-dvd.co.uk/classicalmusic14.htm",
+  "note": "DVD front, from a retailer listing; small original (113x160), upscaled",
   "file": "/covers/sunshine-daydream-songs.webp",
-  "review": "approved"
+  "review": "approved",
+  "approvedOn": "2026-12-23",
+  "approvedBy": "standing go-ahead (real over drawn)"
  },
  "terrapin-station": {
   "file": "/covers/terrapin-station.webp",
@@ -4184,10 +4236,13 @@
   "review": "approved"
  },
  "through-the-years": {
-  "source": "generated",
-  "style": "poster",
+  "source": "web",
+  "sourceUrl": "https://www.deaddisc.com/vi/Through_The_Years.htm",
+  "note": "The disc, from deaddisc (it came inside the Scrapbook); small original (130x130), upscaled",
   "file": "/covers/through-the-years.webp",
-  "review": "approved"
+  "review": "approved",
+  "approvedOn": "2026-12-23",
+  "approvedBy": "standing go-ahead (real over drawn)"
  },
  "ticket-to-new-years": {
   "file": "/covers/ticket-to-new-years.webp",
