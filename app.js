@@ -739,7 +739,7 @@ function renderEditor(slug) {
         <h3>Status</h3>
         ${formats(t).map(f => `
           <div class="ed-format${isExtra(t) ? ' ed-pressing' : ''}">
-            <span class="ed-flabel">${esc(fmtLabel(t, f))}</span>
+            <div class="ed-fhead"><span class="ed-flabel">${esc(fmtLabel(t, f))}</span>${ebLinks(t, f)}</div>
             ${seg(`${esc(fmtLabel(t, f))} status`, STATUSES.map(k => [k, STATUS_LABEL[k]]), statusOf(t, f), `data-field="${STATUS_FIELD[f]}"`)}
             ${EDITION_FIELD[f] ? `<label class="ed-field ed-edition"><span>Edition owned</span><input data-field="${EDITION_FIELD[f]}" value="${esc(t[EDITION_FIELD[f]])}" placeholder="${f === 'vinyl' ? 'e.g. 2023 RSD 180g' : f === 'cd' ? 'e.g. 2001 HDCD reissue' : 'e.g. 2003 US 2-DVD'}"></label>` : ''}
           </div>`).join('')}
@@ -798,7 +798,7 @@ function renderDetails(slug) {
     <div class="ed-body ed-ro">
       <section class="ed-group">
         <h3>On the shelf</h3>
-        <div class="ro-chips">${formats(t).map(f => { const s = statusOf(t, f); return `<span class="chip ${s}">${s === 'have' ? '&#10003; ' : ''}${esc(fmtLabel(t, f))} · ${STATUS_LABEL[s] || s}</span>`; }).join('')}</div>
+        <div class="ro-rows">${formats(t).map(f => { const s = statusOf(t, f); return `<div class="ro-row"><span class="chip ${s}">${s === 'have' ? '&#10003; ' : ''}${esc(fmtLabel(t, f))} · ${STATUS_LABEL[s] || s}</span>${ebLinks(t, f)}</div>`; }).join('')}</div>
         ${dgLinks(t, {})}
         ${hunting && t.priorityUser ? `<p class="ed-hint">Hunting priority: ${esc(PRIORITY_GROUP[t.priorityUser] || t.priorityUser)}</p>` : ''}
       </section>
@@ -1906,6 +1906,24 @@ function dgLinks(t, links = ((STORE.discogs || {}).links || {})[t.slugKey] || {}
     out.push(`<a href="${esc(master || `${DG.web}/search/?q=${encodeURIComponent(q)}&type=all`)}" target="_blank" rel="noopener">Find on Discogs <span aria-hidden="true">&nearr;</span></a>`);
   }
   return `<p class="ed-dg">${out.join('')}</p>`;
+}
+
+// eBay links for one format: a search in that format's eBay category, and the same search's sold listings.
+const EBAY = 'https://www.ebay.com/sch/i.html';
+const EBAY_CAT = { cd: 176984, vinyl: 176985, dvd: 617, cassette: 176983 };  // CDs, Vinyl Records, DVDs & Blu-ray Discs, Cassettes
+function ebKind(t, f) {
+  if (FMT[f]) return f;
+  const label = fmtLabel(t, f);  // singles and bonus discs: "Promo CD", "Original 7\"", "Cassette single"
+  return /cassette/i.test(label) ? 'cassette' : /dvd/i.test(label) ? 'dvd' : /\bcd\b/i.test(label) ? 'cd' : 'vinyl';
+}
+function ebUrl(t, f) {
+  const label = fmtLabel(t, f);
+  const q = [t.band === 'dead' ? 'Grateful Dead' : 'Phish', t.title, /promo/i.test(label) ? 'promo' : '', /singles collection/i.test(label) ? 'singles collection' : ''].filter(Boolean).join(' ');
+  return `${EBAY}?_nkw=${encodeURIComponent(q)}&_sacat=${EBAY_CAT[ebKind(t, f)]}`;
+}
+function ebLinks(t, f) {
+  const url = ebUrl(t, f), label = esc(fmtLabel(t, f));
+  return `<span class="eb"><a href="${esc(url)}" target="_blank" rel="noopener" aria-label="${label} on eBay">eBay <span aria-hidden="true">&nearr;</span></a><a class="eb-sold" href="${esc(url)}&amp;LH_Sold=1&amp;LH_Complete=1" target="_blank" rel="noopener" aria-label="${label} sold on eBay">Sold</a></span>`;
 }
 
 // Export and import. The file is the same shape as the Muse export, so it always round-trips.

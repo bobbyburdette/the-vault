@@ -126,7 +126,11 @@ server.listen(0, async () => {
       check(`${name} visitor sort leaves out Recently acquired`, !(await p.$('.opt[data-sort="acquired"]')));
       await p.click('.card[data-slug="dicks-picks-volume-8"]'); await p.waitForTimeout(300);
       check(`${name} visitor details are read-only`, (await p.textContent('#editor h2')).includes("Dick's Picks, Volume 8")
-        && !(await p.$('#editor input, #editor textarea, #editor .ed-seg, #editor [data-reset]')) && /CD · /.test(await p.textContent('#editor .ro-chips')));
+        && !(await p.$('#editor input, #editor textarea, #editor .ed-seg, #editor [data-reset]')) && /CD · /.test(await p.textContent('#editor .ro-rows')));
+      // eBay: each format's row has a search in that format's category and the same search's sold listings.
+      const eb = await p.$$eval('#editor .ro-row', rows => rows.map(r => [r.querySelector('.chip').textContent, ...[...r.querySelectorAll('.eb a')].map(a => a.href)]));
+      check(`${name} visitor eBay links per format`, eb.length >= 1 && eb.every(([c, find, sold]) => find && sold && find.startsWith('https://www.ebay.com/sch/i.html?_nkw=Grateful%20Dead%20Dick')
+        && sold === find + '&LH_Sold=1&LH_Complete=1' && (!/^CD/.test(c) || find.endsWith('&_sacat=176984')) && (!/^LP/.test(c) || find.endsWith('&_sacat=176985'))), JSON.stringify(eb));
       // Track list: loaded when the panel opens, Dead songs link to First Last Best, a single show gets its show link.
       await p.waitForSelector('#ed-tracks:not([hidden]) .tr-list', { timeout: 4000 }).catch(() => {});
       const tl = await p.evaluate(() => ({ n: document.querySelectorAll('#ed-tracks .tr-list li').length, groups: document.querySelectorAll('#ed-tracks .tr-group').length,
@@ -779,6 +783,9 @@ async function extrasTests(p, py, n) {
   check('single editor says not in official math', (await p.textContent('#editor')).includes('Single, not in official math'));
   const rows = await p.$$eval('#editor .ed-format', els => els.map(e => Math.round(e.getBoundingClientRect().height)));
   check('extra editor rows do not overlap', rows.length === 7 && rows.every(h => h > 40), rows.join(','));
+  const ebx = await p.$$eval('#editor .ed-fhead', hs => hs.map(h => [h.querySelector('.ed-flabel').textContent, ...[...h.querySelectorAll('.eb a')].map(a => a.href)]));
+  check('pressing eBay links: vinyl or CD category, promo searched as promo', ebx.length === 7 && ebx.every(([l, find, sold]) => find && sold
+    && find.includes(/\bCD\b/.test(l) ? '_sacat=176984' : /Cassette/.test(l) ? '_sacat=176983' : '_sacat=176985') && (/promo/i.test(l) === /%20promo&/.test(find))), JSON.stringify(ebx));
   await p.locator('#editor .ed-seg').first().locator('button[data-value="have"]').click(); await p.waitForTimeout(200);
   check('single edit moves the Singles pill only', (await n('singles-have')) === String(py.single[0] + 1) && (await n('bonus-have')) === String(py.bonus[0]) && (await official()) === base,
     `${await n('singles-have')} · ${await official()}`);

@@ -223,11 +223,12 @@ body.locked{overflow:hidden}
 .ed-body{padding:6px 20px 28px}
 .ed-group{padding:16px 0;border-bottom:1px solid #1e1f20}
 .ed-group h3{margin:0 0 10px;font:500 11px/1 var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:#8d8f91}
-.ed-format{display:grid;grid-template-columns:44px 1fr;align-items:center;gap:8px 10px;margin-bottom:14px}
+.ed-format{display:grid;grid-template-columns:1fr;align-items:center;gap:8px 10px;margin-bottom:14px}
+.ed-fhead{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .ed-format:last-child{margin-bottom:0}
 .ed-format.ed-pressing{grid-template-columns:1fr;gap:6px} /* Extras: pressing names are long, so the name sits above its buttons */
 .ed-flabel{font:600 12px/1 var(--mono);letter-spacing:1.2px}
-.ed-edition{grid-column:2}
+.ed-edition{grid-column:1}
 .ed-seg{width:max-content;max-width:100%}
 .ed-seg button{height:34px;padding:0 12px}
 .ed-seg button.on.have{background:var(--text);color:#050505}
@@ -567,6 +568,15 @@ body.owner .visitor-only{display:none !important}
 .site-foot #owner-login{all:unset;cursor:pointer;font:500 11px/1 var(--mono);letter-spacing:1.2px;text-transform:uppercase;color:#6b6d70;padding:8px 0}
 .site-foot #owner-login:hover,.site-foot #owner-login:focus-visible{color:var(--text)}
 .site-foot .login{border-top:0;padding-top:4px}
+.ro-rows{display:flex;flex-direction:column;gap:8px}
+.ro-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ro-row .chip{font-size:12px;padding:8px 11px}
+/* eBay links beside each format: a soft fill on the search, plain text for sold, a lighter fill on hover */
+.eb{display:inline-flex;gap:6px;flex:none}
+.eb a{font:500 11px/1 var(--mono);letter-spacing:1.2px;text-transform:uppercase;color:var(--text);text-decoration:none;border-radius:var(--radius);padding:9px 11px;background:rgba(255,255,255,.07)}
+.eb a.eb-sold{color:var(--muted);background:none}
+.eb a:hover{background:rgba(255,255,255,.13);color:var(--text)}
+.eb a:focus-visible{outline:2px solid var(--text);outline-offset:2px}
 .ro-chips{display:flex;flex-wrap:wrap;gap:8px}
 .ro-chips .chip{font-size:12px;padding:8px 11px}
 @media (max-width:650px){.owner-pill{top:64px}}
