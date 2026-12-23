@@ -306,7 +306,31 @@ ALIAS = {  # MusicBrainz spellings for songs First Last Best files under another
     'walk-me-out-in-the-mornin-dew': 'morning-dew', 'dancin-in-the-streets': 'dancing-in-the-street',
     'we-bid-you-goodnight': 'and-we-bid-you-goodnight', 'in-the-midnight-hour': 'midnight-hour',
     'caution': 'caution-do-not-stop-on-the-tracks', 'new-new-minglewood-blues': 'new-minglewood-blues', 'other-one': 'the-other-one', 'saint-stephen': 'st-stephen',
+    'caution-do-not-stop-on-tracks': 'caution-do-not-stop-on-the-tracks', 'caution-do-not-step-on-tracks': 'caution-do-not-stop-on-the-tracks',
+    'the-promised-land': 'promised-land', 'ive-been-all-around-this-world': 'been-all-around-this-world',
+    'good-mornin-little-school-girl': 'good-morning-little-schoolgirl', 'all-new-minglewood-blues': 'new-minglewood-blues',
+    'minglewood-blues': 'new-minglewood-blues', 'rosa-lee-mcfall': 'rosalie-mcfall', 'sampson-and-delilah': 'samson-and-delilah',
+    'candy-man': 'candyman', 'beat-it-down-the-line': 'beat-it-on-down-the-line',
 }
+
+
+def song_names(name):
+    """The name, then shorter forms of it that still name one song, most exact first: a trailing note dropped one at a time
+    ("Althea (live at Nassau Coliseum ...)", "China Doll (studio outtake)"), a part number ("Not Fade Away, Pt. 1"),
+    a suite's parts ("That's It for the Other One: I. Cryptical Envelopment ..."), then the first song of a medley
+    ("China Cat Sunflower / I Know You Rider"). Never a near spelling: a guess could link the wrong song."""
+    n = re.sub(r'\s*>\s*', ' ', name).strip()
+    out = [n]
+    while re.search(r'\)\s*$', n) and '(' in n:
+        n = re.sub(r'\s*\([^()]*\)\s*$', '', n).strip()
+        out.append(n)
+    for x in list(out):
+        out.append(re.sub(r',?\s+(?:pt\.?|part)\s+(?:\d+|[ivx]+)\s*$', '', x, flags=re.I))
+        if ':' in x:
+            out.append(x.split(':')[0])
+        if '/' in x:
+            out.append(re.sub(r'\s*\([^()]*\)\s*$', '', x.split('/')[0]).strip())
+    return [x for i, x in enumerate(out) if x and x not in out[:i]]
 
 
 class Links:
@@ -317,8 +341,12 @@ class Links:
         self.shows = {s['d'] for s in flb_json('shows.json')}
 
     def song(self, name):
-        k = song_key(name)
-        return self.songs.get(k) or (ALIAS[k] if ALIAS.get(k) in self.slugs else None)
+        for n in song_names(name):
+            k = song_key(n)
+            hit = self.songs.get(k) or (ALIAS[k] if ALIAS.get(k) in self.slugs else None)
+            if hit:
+                return hit
+        return None
 
     def show(self, text):
         for d in dates(text or '')[0]:
@@ -647,7 +675,11 @@ def from_fallback(t, pick, links):
         for g in L['discs']:
             rows = []
             for x in g['t']:
+                x, length = (x, None) if isinstance(x, str) else x  # ["Song", "m:ss"] when the page gives a length
                 row = {'n': x.rstrip(' >')}
+                if length:
+                    m, sec = length.split(':')
+                    row['s'] = int(m) * 60 + int(sec)
                 if x.endswith(' >'):
                     row['g'] = 1
                 if dead and links.song(row['n']):

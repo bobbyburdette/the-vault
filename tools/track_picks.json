@@ -139,8 +139,43 @@
  "road-trips-vol-2-no-3-wall-of-sound-june-74": {
   "deaddisc": "disc/Road_Trips_2_3_June_1974_Wall_Of_Sound.htm"
  },
+ "single-back-on-the-train": {
+  "list": {
+   "src": "Discogs",
+   "url": "https://www.discogs.com/release/4825748-Phish-Back-On-The-Train",
+   "discs": [
+    {
+     "n": "Tracks",
+     "t": [
+      [
+       "Back on the Train",
+       "3:03"
+      ],
+      "Call Out Hook"
+     ]
+    }
+   ]
+  }
+ },
  "single-birds-of-a-feather": {
   "wikipedia": "Birds_of_a_Feather_(Phish_song)#Track_listing"
+ },
+ "single-bouncing-around-the-room-live": {
+  "list": {
+   "src": "Discogs",
+   "url": "https://www.discogs.com/release/10301900-Phish-Bouncing-Around-The-Room",
+   "discs": [
+    {
+     "n": "Tracks",
+     "t": [
+      [
+       "Bouncing Around the Room",
+       "3:45"
+      ]
+     ]
+    }
+   ]
+  }
  },
  "single-cavern": {
   "wikipedia": "Cavern_(song)#Track_listing"
@@ -167,6 +202,24 @@
  "single-gumbo-live": {
   "release": "caf13ef3-948a-4f69-9841-3b43535c65c0"
  },
+ "single-heavy-things": {
+  "list": {
+   "src": "Discogs",
+   "url": "https://www.discogs.com/release/11204504-Phish-Heavy-Things",
+   "discs": [
+    {
+     "n": "Tracks",
+     "t": [
+      [
+       "Heavy Things (Radio Edit)",
+       "3:50"
+      ],
+      "Call Out Hook"
+     ]
+    }
+   ]
+  }
+ },
  "single-julius": {
   "wikipedia": "Julius_(song)#Track_listing",
   "rename": {
@@ -179,17 +232,68 @@
  "single-ramble-on-rose-jack-straw-mr-charlie": {
   "deaddisc": "disc/Ramble_On_Rose_Promo.htm"
  },
+ "single-sample-in-a-jar": {
+  "list": {
+   "src": "Discogs",
+   "url": "https://www.discogs.com/release/8955773-Phish-Sample-In-A-Jar",
+   "discs": [
+    {
+     "n": "Tracks",
+     "t": [
+      [
+       "Sample in a Jar",
+       "4:38"
+      ]
+     ]
+    }
+   ]
+  }
+ },
  "single-side-by-side-record-store-day-single": {
   "deaddisc": "disc/Iko_Iko_RSD.htm"
  },
  "single-slow-train": {
   "deaddisc": "disc/Slow_Train_Promo.htm"
  },
+ "single-the-connection": {
+  "list": {
+   "src": "Discogs",
+   "url": "https://www.discogs.com/release/5096612-Phish-The-Connection",
+   "discs": [
+    {
+     "n": "Tracks",
+     "t": [
+      [
+       "The Connection",
+       "2:23"
+      ]
+     ]
+    }
+   ]
+  }
+ },
  "single-the-golden-road-to-unlimited-devotion-cream-puff-war": {
   "group": "6a9575fb-9fb7-40a5-aa39-313426d1475d"
  },
  "single-the-wedge": {
   "wikipedia": "The_Wedge_(song)#Track_listing"
+ },
+ "single-wading-in-the-velvet-sea": {
+  "list": {
+   "src": "Discogs",
+   "url": "https://www.discogs.com/release/5096882-Phish-Wading-In-The-Velvet-Sea",
+   "discs": [
+    {
+     "n": "Tracks",
+     "t": [
+      [
+       "Wading in the Velvet Sea (Edit)",
+       "3:17"
+      ]
+     ]
+    }
+   ]
+  }
  },
  "spring-1990-the-other-one": {
   "group": "ccdd5b8d-07e4-4163-8f3b-a6e19b7b28f3"

@@ -810,7 +810,7 @@ function renderDetails(slug) {
 
 // Track lists: one small file per title in data/tracks, built by tools/fetch_tracks.py from MusicBrainz.
 // Loaded only when a panel opens. Dead songs link to their First Last Best page, single-show albums to the show.
-const TRACKS = {}, TRACKS_V = 3;  // bump TRACKS_V after rebuilding data/tracks
+const TRACKS = {}, TRACKS_V = 4;  // bump TRACKS_V after rebuilding data/tracks
 let trackIndex = null;  // data/tracks/index.json: which titles have a track list, so no title asks for a file that is not there
 const FLB = 'https://firstlastbest.com';
 const BOX_DISCS = 6;  // more discs than this and each disc folds shut
