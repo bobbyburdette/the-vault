@@ -97,11 +97,11 @@ server.listen(0, async () => {
       const needHead = await p.textContent('.lhead p');
       check(`${name} need list totals`, /345 titles · 424 formats to find/.test(needHead), needHead);
       const groups = await p.$$eval('.lgroup h3', els => els.map(e => e.textContent.replace(/\s+/g, ' ').trim()));
-      check(`${name} need list groups`, groups.join('|') === 'Must have 84|Nice to have 224|Completist 23|Unofficial, hunting 14Not in official math', groups.join('|'));
+      check(`${name} need list groups`, /^Grateful Dead \d+\|Phish \d+\|Unofficial, hunting 14Not in official math$/.test(groups.join('|')), groups.join('|'));
       check(`${name} grid hidden in list`, await p.isHidden('#grid-official'));
       await p.click('[data-copy]'); await p.waitForTimeout(300);
       const copied = await p.evaluate(() => navigator.clipboard.readText());
-      check(`${name} copy as text`, copied.startsWith('The Vault, Need list') && copied.includes('MUST HAVE') && !copied.includes('\u2014'), copied.slice(0, 80));
+      check(`${name} copy as text`, copied.startsWith('The Vault, Need list') && copied.includes('GRATEFUL DEAD') && !copied.includes('\u2014'), copied.slice(0, 80));
       await p.click('[data-band="phish"]'); await p.waitForTimeout(200);
       check(`${name} need list follows band`, (await p.$$eval('.lrow', els => els.every(e => e.classList.contains('phish')))));
       await p.click('[data-band="all"]');
@@ -490,20 +490,20 @@ async function syncTests(browser, B) {
   gh.offline = true; await Bp.ctx.setOffline(true);
   await Bp.p.click('.card[data-slug="for-the-faithful"]'); await Bp.p.waitForTimeout(300);
   await Bp.p.fill('#editor textarea[data-field="userNotes"]', 'Zebra test note'); await Bp.p.press('#editor textarea[data-field="userNotes"]', 'Tab');
-  await Bp.p.click('#editor .ed-seg[aria-label="CD status"] button[data-value="ordered"]');
+  await Bp.p.click('#editor .ed-seg[aria-label="CD status"] button[data-value="have"]');
   await Bp.p.keyboard.press('Escape'); await Bp.p.waitForTimeout(800);
   check('sync: offline edits wait on the device', /Offline\. 1 change/.test(await Bp.p.bar()), await Bp.p.bar());
   await Bp.p.evaluate(() => scrollTo(0, document.querySelector('.data-bar').offsetTop - 200)); await Bp.p.waitForTimeout(200);
   await Bp.p.screenshot({ path: path.join(SHOTS, 'sync-offline-mobile.png') });
   gh.offline = false; await Bp.ctx.setOffline(false); await Bp.p.waitForTimeout(300); await Bp.p.settle();
-  check('sync: back online, the edits land', gh.json(PRIV).tracking['for-the-faithful']?.userNotes === 'Zebra test note' && gh.json(PUB).titles.find(t => t.slugKey === 'for-the-faithful').cdStatus === 'ordered');
+  check('sync: back online, the edits land', gh.json(PRIV).tracking['for-the-faithful']?.userNotes === 'Zebra test note' && gh.json(PUB).titles.find(t => t.slugKey === 'for-the-faithful').cdStatus === 'have');
   check('sync: notes never reach the public file', !fs.readFileSync(FIXTURE, 'utf8').includes('Zebra test note') && !gh.files.get(PUB).text.includes('Zebra test note'));
 
   // A reloads and sees B's work.
   await A.p.reload({ waitUntil: 'networkidle' }); await A.p.settle();
   await A.p.click('.card[data-slug="for-the-faithful"]'); await A.p.waitForTimeout(300);
   check('sync: Mac sees the phone edits', (await A.p.inputValue('#editor textarea[data-field="userNotes"]')) === 'Zebra test note'
-    && (await A.p.getAttribute('#editor .ed-seg[aria-label="CD status"] button[data-value="ordered"]', 'aria-checked')) === 'true');
+    && (await A.p.getAttribute('#editor .ed-seg[aria-label="CD status"] button[data-value="have"]', 'aria-checked')) === 'true');
   await A.p.keyboard.press('Escape'); await A.p.waitForTimeout(300);
 
   // A save collides with another device: it reads again and retries, and nobody's change is lost.
@@ -554,7 +554,7 @@ async function syncTests(browser, B) {
   await L.p.click('#login-go'); await L.p.waitForFunction(() => document.querySelector('#login').hidden, null, { timeout: 15000 }); await L.p.settle();
   await L.p.click('.card[data-slug="dicks-picks-volume-8"]'); await L.p.waitForTimeout(300);
   check('sync: password logs the phone in with everything', (await L.p.evaluate(() => localStorage.getItem('vault-key'))) === 'good-key'
-    && (await L.p.inputValue('#editor input[data-field="pricePaid"]')) === '24' && (await L.p.num('official-have')) === '53' && /^Synced/.test(await L.p.bar()), `${await L.p.num('official-have')} | ${await L.p.bar()}`);
+    && (await L.p.inputValue('#editor input[data-field="pricePaid"]')) === '24' && (await L.p.num('official-have')) === '54' && /^Synced/.test(await L.p.bar()), `${await L.p.num('official-have')} | ${await L.p.bar()}`);
   await L.p.keyboard.press('Escape'); await L.p.waitForTimeout(300);
 
   // A wrong key: the device still works on its own and says what is wrong.

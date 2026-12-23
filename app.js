@@ -20,7 +20,8 @@ const statusOf = (t, f) => t[STATUS_FIELD[f]];
 // Fields you own. Everything else in a title is catalog fact and comes from the repo.
 const TRACKING = ['cdStatus', 'vinylStatus', 'status', ...XSLOTS.map(x => `${x}Status`), 'cdEdition', 'vinylEdition', 'editionOwned',
   'condition', 'pricePaid', 'dateAcquired', 'priorityUser', 'userNotes'];
-const STATUSES = ['have', 'need', 'ordered', 'skip'];
+const STATUSES = ['have', 'need'];  // the buttons each format offers
+const KNOWN_STATUSES = ['have', 'need', 'ordered', 'skip'];  // what older data and exports may still hold
 let CATALOG, STORE, COVERS, BASE;
 
 function loadStore() {
@@ -184,8 +185,7 @@ const SERIES = [
   ['films', 'Films and docs', t => t.grp === 'official' || t.grp === 'documentary'],
 ];
 const FORMATS = [['all', 'All'], ['cd', 'CD'], ['vinyl', 'Vinyl'], ['dvd', 'DVD']];
-const SORTS = [['year', 'Release year'], ['played', 'Date played'], ['priority', 'Priority'], ['acquired', 'Recently acquired'], ['title', 'Title']];
-const PRIORITY = { must: 0, nice: 1, completist: 2 };
+const SORTS = [['year', 'Release year'], ['played', 'Date played'], ['acquired', 'Recently acquired'], ['title', 'Title']];
 const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
 const DEFAULTS = { q: '', band: 'all', own: '', fmt: 'all', series: 'any', sort: 'year', view: '' };
 const state = { ...DEFAULTS };
@@ -283,7 +283,6 @@ function cardModel(t) {
     text: norm([t.title, t.venue, t.concertLabel, t.series, t.came, ...formats(t).map(f => fmtLabel(t, f)), t.catalogNo, t.releaseLabel, t.label, t.highlights, t.releaseYear, t.userNotes, t.cdEdition, t.vinylEdition, t.editionOwned].join(' ')),
     played: playedKey(t),
     vol: volumeOf(t.title),
-    priority: PRIORITY[t.priorityUser || t.prioritySuggested] ?? 3,
   };
 }
 
@@ -322,7 +321,6 @@ const SORTERS = {
     const [ka, kb] = [yearKey(a), yearKey(b)];
     return ka[0].localeCompare(kb[0]) || ka[1].localeCompare(kb[1]) || ka[2] - kb[2] || a.played.localeCompare(b.played);
   },
-  priority: (a, b) => a.priority - b.priority || a.played.localeCompare(b.played),
   acquired: (a, b) => (b.t.dateAcquired || '').localeCompare(a.t.dateAcquired || '') || a.played.localeCompare(b.played),
   title: (a, b) => a.t.title.localeCompare(b.t.title),
 };
@@ -336,7 +334,6 @@ function renderOpts() {
 }
 
 // Have and Need lists: compact rows, grouped, built from the same filters as the board.
-const PRIORITY_GROUP = { must: 'Must have', nice: 'Nice to have', completist: 'Completist' };
 
 function listFormats(t, want) {
   const pool = state.fmt === 'all' ? formats(t) : formats(t).filter(f => f === state.fmt);
@@ -348,12 +345,8 @@ function listGroups(view) {
   const groups = [];
   const add = (key, label, items, note) => { if (items.length) groups.push({ key, label, items, note }); };
   if (view === 'need') {
-    const official = rows.filter(c => c.home === 'official');
-    const ordered = official.filter(c => listFormats(c.t, ['ordered']).length);
-    const rest = official.filter(c => !ordered.includes(c));
-    add('ordered', 'On the way', ordered, 'Ordered');
-    for (const k of ['must', 'nice', 'completist']) add(k, PRIORITY_GROUP[k], rest.filter(c => (c.t.priorityUser || c.t.prioritySuggested) === k));
-    add('other', 'No priority', rest.filter(c => !PRIORITY_GROUP[c.t.priorityUser || c.t.prioritySuggested]));
+    add('dead', 'Grateful Dead', rows.filter(c => c.home === 'official' && c.t.band === 'dead'));
+    add('phish', 'Phish', rows.filter(c => c.home === 'official' && c.t.band === 'phish'));
     add('finds', 'Your finds, hunting', rows.filter(c => c.home === 'finds'), 'Not in official math');
     add('singles', 'Singles, hunting', rows.filter(c => c.home === 'singles'), 'Own count, by pressing');
     add('bonus', 'Bonus discs, hunting', rows.filter(c => c.home === 'bonus'), 'Own count');
@@ -604,7 +597,6 @@ function wireBoard() {
 
 
 // Editor: tap a card to change its tracking. Every change saves to browser storage right away.
-const PRIORITIES = [['must', 'Must'], ['nice', 'Nice'], ['completist', 'Completist']];
 const EDITION_FIELD = { cd: 'cdEdition', vinyl: 'vinylEdition', dvd: 'editionOwned' };
 const STATUS_LABEL = { have: 'Have', need: 'Need', ordered: 'Ordered', skip: 'Skip' };
 let editing = null, lastFocus = null;
@@ -752,11 +744,6 @@ function renderEditor(slug) {
         <label class="ed-field"><span>Date acquired</span><input data-field="dateAcquired" type="date" value="${esc(t.dateAcquired)}"></label>
       </section>
       <section class="ed-group">
-        <h3>Priority</h3>
-        ${seg('Priority', PRIORITIES, t.priorityUser || '', 'data-field="priorityUser"')}
-        ${t.prioritySuggested && !t.priorityUser ? `<p class="ed-hint">Suggested: ${esc(t.prioritySuggested)}</p>` : ''}
-      </section>
-      <section class="ed-group">
         <label class="ed-field"><span>Your notes</span><textarea data-field="userNotes" rows="3">${esc(t.userNotes)}</textarea></label>
       </section>
       ${facts.length ? `<section class="ed-group ed-facts"><h3>About this release</h3><dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
@@ -784,7 +771,6 @@ function renderDetails(slug) {
     ['Came with', t.came],
     ['Heads up', t.warning],
   ].filter(([, v]) => v);
-  const hunting = formats(t).some(f => statusOf(t, f) === 'need');
   $('#editor').innerHTML = `
     <div class="ed-x"><button type="button" class="ed-close" data-close aria-label="Close"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
     <header class="ed-head ${t.band}${unoff ? ' unofficial' : ''}">
@@ -800,7 +786,6 @@ function renderDetails(slug) {
         <h3>On the shelf</h3>
         <div class="ro-rows">${formats(t).map(f => { const s = statusOf(t, f); return `<div class="ro-row"><span class="chip ${s}">${s === 'have' ? '&#10003; ' : ''}${esc(fmtLabel(t, f))} · ${STATUS_LABEL[s] || s}</span>${ebLinks(t, f)}</div>`; }).join('')}</div>
         ${dgLinks(t, {})}
-        ${hunting && t.priorityUser ? `<p class="ed-hint">Hunting priority: ${esc(PRIORITY_GROUP[t.priorityUser] || t.priorityUser)}</p>` : ''}
       </section>
       <section class="ed-group ed-tracks" id="ed-tracks" hidden></section>
       ${facts.length ? `<section class="ed-group ed-facts"><h3>About this release</h3><dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
@@ -919,10 +904,7 @@ function wireEditor() {
     const b = e.target.closest('.ed-seg button');
     if (b) {
       const field = b.closest('.ed-seg').querySelector('[data-field]').dataset.field;
-      const t = cardFor(editing).t;
-      // Tapping the chosen priority again clears it; status always has a value.
-      const value = field === 'priorityUser' && t.priorityUser === b.dataset.value ? '' : b.dataset.value;
-      setField(editing, field, value);
+      setField(editing, field, b.dataset.value);
     }
   });
   wrap.addEventListener('change', e => {
@@ -1052,7 +1034,7 @@ function wireAdd() {
 }
 
 // Sync. Optional, per device. A setup link (#k=<key>) saves a GitHub key in this browser. Then:
-//  - status and priority edits publish to the public catalog (data/catalog.json in the site repo), so anyone
+//  - status edits publish to the public catalog (data/catalog.json in the site repo), so anyone
 //    looking at the site sees what you have and need;
 //  - everything personal (price, date, condition, notes, editions) and your finds sync to a private repo.
 // Edits always save in the browser first. Sync runs a few seconds after you stop editing, when the page
@@ -1162,7 +1144,7 @@ async function syncNow({ first = false } = {}) {
     const localSig = () => JSON.stringify([STORE.tracking, STORE.custom, STORE.discogs, STORE.dirty, STORE.findsDirty, STORE.discogsDirty]);
     const snap = localSig();
 
-    // 1. Public: status and priority.
+    // 1. Public: status (and priorityUser, which no screen sets any more).
     const dirty = STORE.dirty || {};
     const wanted = [];
     for (const [slug, fields] of Object.entries(dirty)) for (const f of fields) {
@@ -1947,7 +1929,7 @@ function planImport(data) {
   const tracking = {}, custom = [], unknown = [], bad = [];
   for (const t of data.titles) {
     if (!t || !t.slugKey) { bad.push('(no slugKey)'); continue; }
-    for (const f of ['cdStatus', 'vinylStatus', 'status']) if (t[f] && t[f] !== 'na' && !STATUSES.includes(t[f])) bad.push(`${t.slugKey}: ${f} "${t[f]}"`);
+    for (const f of ['cdStatus', 'vinylStatus', 'status']) if (t[f] && t[f] !== 'na' && !KNOWN_STATUSES.includes(t[f])) bad.push(`${t.slugKey}: ${f} "${t[f]}"`);
     if (t.isCustom) {
       const fmts = String(t.mediums || '').split(',').filter(Boolean);
       if (!t.title || !['dead', 'phish'].includes(t.band) || !fmts.length || fmts.some(f => !FMT[f])) { bad.push(`find "${t.title || t.slugKey}"`); continue; }
