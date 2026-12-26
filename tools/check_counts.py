@@ -6,7 +6,7 @@
 The owner's Have/Need edits publish straight to data/catalog.json from the app, so the have counts
 move on purpose and are not pinned here. What must never drift without a reason:
 - the number of titles (399 approved Dec 17, 2026, plus 93 Extras added Dec 18, 2026 and 2 on Dec 19, 2026: 494;
-  the 24 circulating DVDs were cut Dec 21, 2026: 470);
+  the 24 circulating DVDs were cut Dec 21, 2026: 470; Vintage Dead added to Bootlegs Dec 26, 2026: 471);
 - Extras (grp extra: singles and bonus discs) never count in official math; they have their own strip,
   counted by pressing (144 when added), and each pressing slot x1 to x8 has a label;
 - the official slot rule: grp unofficial, bootleg and extra, and the owner's finds, never count.
@@ -25,7 +25,7 @@ import sys
 
 from vault import NON_OFFICIAL, PERSONAL, counts, formats, load, status
 
-TITLES = 470
+TITLES = 471
 EXTRAS_SLOTS = 146  # pressings across all Extras, before any Skip
 OFFICIAL_SLOTS = 466  # before any Skip
 STATUS_VALUES = {'have', 'need', 'ordered', 'skip', 'na'}

@@ -48,9 +48,10 @@
   "date": "2026-12-19"
  },
  "https://www.deaddisc.com/disc/Vintage_Dead.htm": {
-  "verdict": "out",
-  "why": "Sunflower label release of 1966 tapes. Not a band release, or no album to collect.",
-  "date": "2026-12-19"
+  "verdict": "same",
+  "slug": "vintage-dead",
+  "why": "Added to Bootlegs Dec 26, 2026 at Bobby's yes: the companion to Historic Dead (same Sunflower label, same 1966 tapes). The Dec 19 call to leave it out was wrong.",
+  "date": "2026-12-26"
  },
  "https://www.deaddisc.com/disc/Vault_Box.htm": {
   "verdict": "out",

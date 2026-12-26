@@ -4379,6 +4379,15 @@
   "file": "/covers/view-vault-4-russian.webp",
   "review": "approved"
  },
+ "vintage-dead": {
+  "source": "web",
+  "sourceUrl": "https://www.deaddisc.com/disc/Vintage_Dead.htm",
+  "note": "Front cover, from deaddisc; small original (125x125), upscaled",
+  "file": "/covers/vintage-dead.webp",
+  "review": "approved",
+  "approvedOn": "2026-12-26",
+  "approvedBy": "standing go-ahead (real over drawn)"
+ },
  "wake-of-the-flood": {
   "file": "/covers/wake-of-the-flood.webp",
   "source": "muse",
