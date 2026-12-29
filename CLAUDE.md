@@ -1,5 +1,7 @@
 # The Vault
 
+**Start here:** The Vault is a sub-project of First Last Best. Status for both lives in `STATUS.md` in `bobbyburdette/first-last-best` (also at https://firstlastbest.com/STATUS.md). Read it first, and update it there before finishing a session that changed or decided anything. If that repo is not attached to the session, say so and give the owner the line to add.
+
 Grateful Dead and Phish collection tracker. Sibling of First Last Best: same fonts, tokens and no-build setup. Hosted on GitHub Pages from `main` at thevault.firstlastbest.com, same setup as First Last Best: a push to `main` is live in about a minute. The repo is public, so nothing personal ever goes in it. Design rules are in `DESIGN.md`.
 
 - No build system. `index.html`, `app.js`, `style.css` and `data/` are served as-is. Asset and data paths stay root-absolute (`/app.js`, `/data/catalog.json`).
